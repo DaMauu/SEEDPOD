@@ -156,7 +156,7 @@ function makeCookieStore(dataDir) {
   function importMany(items, db) {
     const listIn = Array.isArray(items) ? items : [];
     let saved = 0, skipped = 0;
-    listIn.slice(0, 200).forEach(function (it) {
+    listIn.slice(0, 1000).forEach(function (it) {
       const h = String((it && it.host) || '').trim().toLowerCase();
       const c = String((it && it.cookie) || '').trim();
       if (!h || !validHost(h) || !c || c.length > 4096) { skipped++; return; }

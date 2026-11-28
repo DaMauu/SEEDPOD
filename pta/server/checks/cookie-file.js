@@ -102,6 +102,10 @@ function need(c, m) { if (!c) throw new Error(m); }
       ], db);
       need(r.saved === 1 && r.skipped === 2, '批量导入计数不对：' + JSON.stringify(r));
       need(store.get('a.example').cookie === 'sid=a', '批量导入读不出');
+      const many = [];
+      for (let i = 0; i < 201; i++) many.push({ host: 'bulk' + i + '.example', cookie: 'sid=' + i });
+      const big = store.importMany(many, db);
+      need(big.saved === 201 && big.skipped === 0, '超过 200 条不能静默丢：' + JSON.stringify(big));
     });
   } finally {
     try { db.close(); } catch (e) { /* 已关 */ }

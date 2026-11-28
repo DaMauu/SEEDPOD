@@ -456,12 +456,14 @@ async function selfcheckAll() {
   if (!hosts.length) { toast('还没有站点存过 cookie'); return }
   busy.selfcheck = true
   let ok = 0, bad = 0
-  for (const host of hosts) {
+  for (let i = 0; i < hosts.length; i++) {
     try {
-      const j = await (await fetch('/api/sites/' + encodeURIComponent(host) + '/session-test', { method: 'POST', credentials: 'same-origin' })).json()
+      const j = await (await fetch('/api/sites/' + encodeURIComponent(hosts[i]) + '/session-test', { method: 'POST', credentials: 'same-origin' })).json()
       if (j && j.ok && j.data && j.data.pass) ok++
       else bad++
     } catch (e) { bad++ }
+    /* 站与站之间留 1.2 秒，避免一串请求把 Cloudflare 惹毛 */
+    if (i < hosts.length - 1) await new Promise(function (r) { setTimeout(r, 1200) })
   }
   busy.selfcheck = false
   toast('自检完成：可用 ' + ok + ' · 失效 ' + bad)
