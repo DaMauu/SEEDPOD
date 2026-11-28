@@ -1,6 +1,7 @@
 const sizeLib = require('./size');
 const rowTagLib = require('./row-tags');
 const rowTags = rowTagLib.rowTags;
+const { attrValue } = require('./attrs');
 
 /* NexusPHP 站点适配：只做解析与 URL 拼装，不发任何请求。
    所有函数都是纯函数，输入 HTML/配置，输出结构化数据，方便用夹具回归。 */
@@ -9,7 +10,11 @@ function decode(s) {
   return String(s == null ? '' : s)
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(Number(d)); });
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#39;/g, "'")
+    .replace(/&#x([0-9a-f]+);/gi, function (_, d) { return String.fromCharCode(parseInt(d, 16)); })
+    .replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(Number(d)); })
+    .replace(/&mdash;/gi, '—').replace(/&ndash;/gi, '–').replace(/&hellip;/gi, '…')
+    .replace(/&lsquo;/gi, '‘').replace(/&rsquo;/gi, '’');
 }
 function text(s) { return decode(String(s || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim(); }
 /* 行内文本：把 <br> 当空格（NexusPHP 常把「9.07<br>GB」拆成两行），再去标签 */
@@ -73,18 +78,18 @@ function parseDataRows(src) {
     seen[id] = 1;
     const inner = m[4];
     const attr = function (name) {
-      const re = new RegExp('\\b' + name + '\\s*=\\s*["\u0027]([^"\u0027]*)["\u0027]', 'i');
-      const r = re.exec(attrs);
-      return r ? decode(r[1]).trim() : '';
+      const v = attrValue(attrs, name);
+      return v ? decode(v).trim() : '';
     };
     let title = attr('data-title') || attr('data-name') || '';
-    if (!title) {
-      const t = /<a\b[^>]*?title=["']([^"']+)["']/i.exec(inner);
-      if (t) title = decode(t[1]);
-    }
-    if (!title) {
+    if (!title) title = decode(attrValue(inner, 'title'));
+    /* 属性被截断成 L 这类极短值时，退回链接文字，别把半截当标题 */
+    if (!title || title.length < 4) {
       const a = /<a\b[^>]*href=["'][^"']*(?<![a-z0-9])details\.php\?id=\d+[^"']*["'][^>]*>([\s\S]{1,300}?)<\/a>/i.exec(inner);
-      if (a) title = text(a[1]);
+      if (a) {
+        const t = text(a[1]);
+        if (t.length > title.length) title = t;
+      }
     }
     let sizeBytes = Number(attr('data-size-bytes')) || sizeLib.parseSize(attr('data-size')) || 0;
     let size = sizeBytes ? bytesToSize(sizeBytes) : '';
@@ -149,7 +154,7 @@ function parseList(html) {
     const attrs = m[1] + ' ' + m[4];
     const r = rec(id);
     if (!dIdx[id]) dIdx[id] = { idx: m.index, end: dRe.lastIndex };
-    const titleAttr = (/title=["']([^"']+)["']/i.exec(attrs) || [])[1];
+    const titleAttr = attrValue(attrs, 'title');
     const label = text(titleAttr || '') || text(m[5]);
     if (label && (label.length > r.title.length || !r.title)) r.title = label.slice(0, 300);
     if (!r.detailsUrl) r.detailsUrl = m[2];

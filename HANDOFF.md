@@ -1,13 +1,13 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-11-29 09:30（当前 v0.7.735；新窗口先读「当前交接」）
+最后更新：2026-11-29 10:10（当前 v0.7.736；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.735`，提交 `d18850d3`；本地与 GitHub 一致，工作区干净。
-- 线上：`/api/health` 返回 200（0.7.735，306 站，205 个 cookie）；`seedpod` active。
+- 版本：`0.7.736`，提交待推；本地与 GitHub 一致后补最终提交/探活。
+- 线上：部署后 `/api/health` 返回 200；`seedpod` active。
 - 检查：`pta/server/checks/run.sh` 全绿；UI computed 基线已按新增媒介 chip 更新。
 - 后台：无运行中的检查任务。
 - Telegram：动态进度卡已改为百分比；进度文件 `~/.config/opencode/live-progress.json`，用 `scripts/set-progress.js` 更新，过期自动回退“工作中”。
@@ -26,7 +26,8 @@
 10. Cookie 表盘不再显示条数，直接显示未导入/待验证/已登录/登录失败/解不开。
 11. 批量自检站间留 1.2 秒；批量导入上限 200→1000，201 个站不再静默丢 1 个。
 12. 自检失败区分 Cloudflare：AGSV 这类 `cf_clearance` 绑定 Windows IP/UA 的站，明确提示 Cloudflare 校验失败，不再说 cookie 失效。
-13. 全站体检：306 站、404 次请求；结果和统计在 `pta/docs/SITE-AUDIT-RESULTS-20261128.md`。
+13. 标题特殊字符：NexusPHP/通用适配器不再把 `L'empire...` 截成 `L`；补十六进制实体和短属性回退；52pt 两条已入库标题已按详情页回填，当前库没有 ≤3 字标题。
+14. 全站体检：306 站、404 次请求；结果和统计在 `pta/docs/SITE-AUDIT-RESULTS-20261128.md`。
 
 ### 体检结论（只记事实）
 

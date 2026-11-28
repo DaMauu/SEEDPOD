@@ -45,6 +45,22 @@ check('解析列表', () => {
   need(rows[2].tags.indexOf('HR') < 0, 'HR-HDTV 被误判成 H&R：' + JSON.stringify(rows[2].tags));
 });
 
+check('标题里的单引号不截断', () => {
+  const want = "L'empire de la nuit 1962 1080p GER Blu-ray AVC DTS-HD MA 2.0-FULLSiZE";
+  const dataRow = '<div data-torrent-id="9001" data-title="' + want + '" data-size="1 GB"><a href="/details.php?id=9001">L</a></div>';
+  const a = adapter.parseList(dataRow);
+  need(a[0] && a[0].title === want, 'data-title 被单引号截断：' + JSON.stringify(a[0] && a[0].title));
+  const fallback = '<a href="details.php?id=9002" title="' + want + '">L</a><a href="download.php?id=9002">下载</a>';
+  const b = adapter.parseList(fallback);
+  need(b[0] && b[0].title === want, 'title 属性被单引号截断：' + JSON.stringify(b[0] && b[0].title));
+  const hex = '<div data-torrent-id="9003" data-title="L&#x27;empire de la nuit 1962"><a href="/details.php?id=9003">L</a></div>';
+  const c = adapter.parseList(hex);
+  need(c[0] && c[0].title === "L'empire de la nuit 1962", '十六进制单引号没解码：' + JSON.stringify(c[0] && c[0].title));
+  const shortAttr = '<div data-torrent-id="9004" data-title="L"><a href="/details.php?id=9004">L\'empire de la nuit 1962</a></div>';
+  const d = adapter.parseList(shortAttr);
+  need(d[0] && d[0].title === "L'empire de la nuit 1962", '短属性没退回链接文字：' + JSON.stringify(d[0] && d[0].title));
+});
+
 check('拼搜索 URL', () => {
   const def = { base: 'https://example.org/', searchPath: '/torrents.php', params: { search: '{q}', search_area: '0', search_mode: '0', cat: '{cats}' }, catMode: 'single' };
   const u1 = adapter.buildSearchUrl(def, '金瓶双艳', ['401']);
