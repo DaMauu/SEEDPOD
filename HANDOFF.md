@@ -27,7 +27,8 @@
 11. 批量自检站间留 1.2 秒；批量导入上限 200→1000，201 个站不再静默丢 1 个。
 12. 自检失败区分 Cloudflare：AGSV 这类 `cf_clearance` 绑定 Windows IP/UA 的站，明确提示 Cloudflare 校验失败，不再说 cookie 失效。
 13. 标题特殊字符：NexusPHP/通用适配器不再把 `L'empire...` 截成 `L`；补十六进制实体和短属性回退；52pt 两条已入库标题已按详情页回填，当前库没有 ≤3 字标题。
-14. 全站体检：306 站、404 次请求；结果和统计在 `pta/docs/SITE-AUDIT-RESULTS-20261128.md`。
+14. 路径 404：42 个站首页探测；7 个站验证通过并写入（6 个 NexusPHP `/browse.php`、4 个标准上传页，有重叠）；15 个 Cloudflare/登录跳转、6 个无入口，候选不确定的没写。
+15. 全站体检：306 站、404 次请求；结果和统计在 `pta/docs/SITE-AUDIT-RESULTS-20261128.md`。
 
 ### 体检结论（只记事实）
 
