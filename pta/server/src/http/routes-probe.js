@@ -5,6 +5,7 @@ const adapters = require('../infra/adapters/index');
 const jsonFile = require('../infra/json-file');
 const urlGuard = require('../infra/url-guard');
 const { setCookieHeaders } = require('../features/sites/cookie-format');
+const { sessionPath } = require('../features/sites/defaults');
 
 module.exports = function (app, ctx) {
   const { db, DATA_DIR, one, all, ok, bad, jparse } = ctx;
@@ -32,7 +33,7 @@ module.exports = function (app, ctx) {
     if (def && def.base && !urlGuard.baseOk(host, def.base)) return bad(reply, 'BAD_BASE', '站点 base 不是该站域名');
     const base = (def && def.base ? String(def.base) : 'https://' + host).replace(/\/+$/, '');
     const engine = (def && def.engine) || '';
-    const probePath = engine === 'nexusphp' || engine === '' ? '/index.php' : '/torrents';
+    const probePath = sessionPath(engine, def && def.searchPath);
     const t0 = Date.now();
     try {
       const res = await fetch(base + probePath, {

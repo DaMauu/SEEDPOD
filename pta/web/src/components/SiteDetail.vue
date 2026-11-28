@@ -268,17 +268,11 @@ const {
 
 const cookieStats = computed(function () {
   const site = s.value || {}
-  const raw = String(form.cookie || '')
-  const count = raw.split(';').map(function (x) { return x.trim() }).filter(function (x) { return x.indexOf('=') > 0 }).length
-  let state = 'bad'
-  let text = '未保存'
-  let num = count || '—'
-  if (site.cookieSaved && site.cookieReadable !== false) {
-    if (site.login === 'ok') { state = 'ok'; text = '已登录' }
-    else if (site.login === 'fail') { state = 'bad'; text = '登录失败' }
-    else { state = 'warn'; text = '待验证' }
-  } else if (site.cookieSaved) { state = 'bad'; text = '解不开'; num = '—' }
-  return { count: count, state: state, text: text, num: num }
+  if (!site.cookieSaved) return { state: 'bad', text: '未导入', num: '—' }
+  if (site.cookieReadable === false) return { state: 'bad', text: '解不开', num: '×' }
+  if (site.login === 'ok') return { state: 'ok', text: '已登录', num: '✓' }
+  if (site.login === 'fail') return { state: 'bad', text: '登录失败', num: '×' }
+  return { state: 'warn', text: '待验证', num: '!' }
 })
 const loginStats = computed(function () {
   const site = s.value || {}

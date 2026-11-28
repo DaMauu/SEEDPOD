@@ -23,6 +23,13 @@ function searchPath(engine, current) {
   return SEARCH_PATH[engineOf(engine)] || '/torrents.php';
 }
 
+/* 会话自检用哪个页面：NexusPHP 看首页，其他引擎优先站点自己的搜索页。 */
+function sessionPath(engine, current) {
+  const e = engineOf(engine);
+  if (e === 'nexusphp' || e === '') return '/index.php';
+  return searchPath(e, current);
+}
+
 function uploadFormPaths(engine, current) {
   const first = String(current || '').trim();
   const list = [first].concat(UPLOAD_FORM_FALLBACK[engineOf(engine)] || []);
@@ -34,4 +41,4 @@ function uploadFormPaths(engine, current) {
   });
 }
 
-module.exports = { SEARCH_PATH, UPLOAD_FORM_FALLBACK, searchPath, uploadFormPaths };
+module.exports = { SEARCH_PATH, UPLOAD_FORM_FALLBACK, searchPath, sessionPath, uploadFormPaths };

@@ -1,6 +1,6 @@
 /* 引擎默认路径夹具：单站配置优先，Unit3D 搜索/上传页走新版路由。不联网。 */
 const path = require('path');
-const { searchPath, uploadFormPaths } = require(path.join(__dirname, '..', 'src', 'features', 'sites', 'defaults.js'));
+const { searchPath, sessionPath, uploadFormPaths } = require(path.join(__dirname, '..', 'src', 'features', 'sites', 'defaults.js'));
 
 const results = [];
 function check(name, fn) {
@@ -19,6 +19,13 @@ check('搜索页默认路径按引擎区分', function () {
 check('站点自己写的搜索路径优先', function () {
   need(searchPath('unit3d', '/browse') === '/browse', '单站路径被默认值覆盖');
   need(searchPath('nexusphp', ' /torrents.php ') === '/torrents.php', '路径没去空格');
+});
+
+check('会话自检页按引擎取，Gazelle 不再打 /torrents', function () {
+  need(sessionPath('gazelle', '/torrents.php') === '/torrents.php', 'Gazelle 自检路径不对：' + sessionPath('gazelle', '/torrents.php'));
+  need(sessionPath('gazelle', '') === '/torrents.php', 'Gazelle 默认自检路径不对');
+  need(sessionPath('unit3d', '/torrents') === '/torrents', 'Unit3D 自检路径不对');
+  need(sessionPath('nexusphp', '/torrents.php') === '/index.php', 'NexusPHP 自检应走首页');
 });
 
 check('Unit3D 上传页先旧后新，且不重复', function () {

@@ -193,7 +193,28 @@ const sites = computed(() => baseSites.value
 
 const selSite = computed(() => sites.value.find(s => s.name === sel.value) || null)
 
-const filtered = computed(() => sites.value.filter(s => {
+const siteCollator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
+function siteSortTitle(s) {
+  return String((s && (s.title || s.name)) || '')
+}
+function sortSites(list) {
+  const anyEnabled = list.some(function (s) { return s.enabled })
+  return list.slice().sort(function (a, b) {
+    if (anyEnabled) {
+      const rank = function (s) {
+        if (s.enabled) return 0
+        if (s.login === 'fail') return 2
+        return 1
+      }
+      const d = rank(a) - rank(b)
+      if (d) return d
+    }
+    return siteCollator.compare(siteSortTitle(a), siteSortTitle(b))
+  })
+}
+
+const filtered = computed(() => {
+  const list = sites.value.filter(s => {
   if (statusFilter.value === 'on' && !s.enabled) return false
   if (statusFilter.value === 'off' && s.enabled) return false
   if (archFilter.value !== 'all' && (s.arch || '?') !== archFilter.value) return false
@@ -221,8 +242,10 @@ const filtered = computed(() => sites.value.filter(s => {
   }
   const needle = q.value.trim().toLowerCase()
   if (needle && (s.title + ' ' + s.name + ' ' + s.url).toLowerCase().includes(needle) === false) return false
-  return true
-}))
+    return true
+  })
+  return sortSites(list)
+})
 const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / PER_PAGE)))
 const pageRows = computed(() => filtered.value.slice((page.value - 1) * PER_PAGE, page.value * PER_PAGE))
 const statusTabs = computed(() => [
