@@ -44,8 +44,13 @@ module.exports = function (app, ctx) {
       try { cookieStore.mergeSetCookie(host, setCookieHeaders(res.headers), db); } catch (e) { /* 续期失败不挡自检 */ }
       const verdict = adapters.isLoggedIn(html);
       const pass = res.status === 200 && verdict === true;
-      writeStatus(host, { at: now(), pass: pass, engine: engine, status: res.status });
-      return ok(reply, { pass: pass, engine: engine, steps: [{ step: 'session', path: probePath, status: res.status, ms: Date.now() - t0, ok: pass }] });
+      const cloudflare = /cloudflare/i.test(String(res.headers.get('server') || '')) || !!res.headers.get('cf-ray');
+      const reason = pass ? '' : (cloudflare && [302, 403, 503].indexOf(res.status) >= 0 ? 'cloudflare' : 'login');
+      const message = reason === 'cloudflare'
+        ? 'Cloudflare 校验未通过：cookie 与服务器 IP/UA 不匹配，换站或从服务器网络重新获取'
+        : (pass ? '' : 'cookie 失效，重新导入后再试');
+      writeStatus(host, { at: now(), pass: pass, engine: engine, status: res.status, reason: reason });
+      return ok(reply, { pass: pass, engine: engine, reason: reason, message: message, steps: [{ step: 'session', path: probePath, status: res.status, ms: Date.now() - t0, ok: pass }] });
     } catch (e) {
       writeStatus(host, { at: now(), pass: false, engine: engine, status: 0, error: String(e && e.message || e).slice(0, 120) });
       return ok(reply, { pass: false, engine: engine, steps: [{ step: 'connect', status: 0, error: String(e && e.message || e).slice(0, 120) }] });

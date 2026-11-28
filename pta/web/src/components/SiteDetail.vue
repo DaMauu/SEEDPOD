@@ -613,7 +613,7 @@ function removeSite(site) {
 async function selfcheckHost(h) {
   try {
     const j = await (await fetch('/api/sites/' + encodeURIComponent(h) + '/session-test', { method: 'POST', credentials: 'same-origin' })).json()
-    if (j && j.ok) toast(j.data.pass ? 'cookie 可用' : 'cookie 失效，重新导入后再试')
+    if (j && j.ok) toast(j.data.pass ? 'cookie 可用' : (j.data.message || 'cookie 失效，重新导入后再试'))
     else toast((j && j.error && j.error.message) || '自检失败')
     emit('changed')
   } catch (e) { toast('自检请求发不出去') }
