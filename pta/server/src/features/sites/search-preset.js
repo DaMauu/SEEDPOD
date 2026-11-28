@@ -18,7 +18,6 @@ function dimOf(name) {
   if (/restriction|limit|禁转|限转|\bhr\b/.test(n)) return 'restriction';
   if (/audiocodec|audio|音频/.test(n)) return 'audio';
   if (/codec|编码/.test(n)) return 'codec';
-  if (/team|group|制作组|小组/.test(n)) return 'team';
   return '';
 }
 /* 音乐站的 release type、标签/搜索类型、容量/文件类型不是内容分类。
@@ -113,7 +112,6 @@ function mapDim(dim, label, presets) {
     const t = token(label);
     if (t) return t;
   }
-  if (dim === 'team') return String(label || '').trim();
   return '';
 }
 

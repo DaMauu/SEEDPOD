@@ -1,4 +1,4 @@
-/* 搜索页预设识别：分类 ID、媒介/编码/音频/分辨率/制作组和参数名。纯夹具，不联网。 */
+/* 搜索页预设识别：分类 ID、媒介/编码/音频/分辨率和参数名。纯夹具，不联网。 */
 const fs = require('fs');
 const path = require('path');
 const makePresets = require('../src/features/presets/store');
@@ -93,12 +93,12 @@ check('媒介向下匹配：Blu-ray / Blu-rayUHD 参数名分开存', function (
   need(presets.expandDims('medium', ['full_disc']).indexOf('bluray') >= 0, 'full_disc 没展开到 bluray');
 });
 
-check('编码/音频/分辨率/制作组能识别', function () {
+check('编码/音频/分辨率能识别，制作组不再抓', function () {
   const r = parseSearchPreset(html, presets);
   need(r.values.codec.h264 === '1' && r.values.codec.h265 === '10', '编码不对：' + JSON.stringify(r.values.codec));
   need(r.values.audio['dts_hd'] === '3', '音频不对：' + JSON.stringify(r.values.audio));
   need(r.values.resolution['1080p'] === '1' && r.values.resolution['2160p'] === '5', '分辨率不对：' + JSON.stringify(r.values.resolution));
-  need(r.values.team.BTSCHOOL === '1' && r.values.team.WiKi === '2', '制作组不对：' + JSON.stringify(r.values.team));
+  need(!r.values.team, '制作组不该再识别：' + JSON.stringify(r.values.team));
 });
 
 check('字段归类不把 medium/codec 误认成分类', function () {
@@ -137,7 +137,7 @@ check('音乐 release type 不当分类，音乐媒介/Other/2K/Leech 状态能�
   need(!r.unmatched.some(function (x) { return /^(media|resolution|release type|leech status)$/i.test(x.label); }), '占位选项进了未识别：' + JSON.stringify(r.unmatched));
 });
 
-check('搜索 URL 带媒介/编码/音频/分辨率/制作组', function () {
+check('搜索 URL 带媒介/编码/音频/分辨率，不带制作组', function () {
   const site = {
     url: { base: 'https://x.example' },
     search: {
@@ -156,7 +156,7 @@ check('搜索 URL 带媒介/编码/音频/分辨率/制作组', function () {
   need(url.indexOf('codec=1') >= 0, '缺编码：' + url);
   need(url.indexOf('audiocodec=3') >= 0, '缺音频：' + url);
   need(url.indexOf('standard=1') >= 0, '缺分辨率：' + url);
-  need(url.indexOf('team1=1') >= 0, '缺制作组：' + url);
+  need(url.indexOf('team1=1') < 0, '不该再拼制作组：' + url);
 });
 
 check('同一单选参数多选时不拼重复值', function () {

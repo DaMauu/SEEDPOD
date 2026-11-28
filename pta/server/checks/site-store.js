@@ -101,7 +101,7 @@ function need(c, m) { if (!c) throw new Error(m); }
       need(p.search.medium.bluray && p.search.medium.bluray.length === 2, '媒介没归到 bluray：' + JSON.stringify(p.search.medium));
     });
 
-    await check('制作组过滤条件保存不丢', async function () {
+    await check('搜索 team 过滤条件不再保存', async function () {
       const cur = store.get('site-a.example');
       const search = Object.assign({}, cur.search, {
         filters: {
@@ -113,9 +113,9 @@ function need(c, m) { if (!c) throw new Error(m); }
       const r = store.save('site-a.example', { search: search }, db);
       need(r.ok, '保存失败：' + JSON.stringify(r));
       const again = store.get('site-a.example');
-      need(again.search.filters.values.team.BTS === '1', 'team 值丢了：' + JSON.stringify(again.search.filters));
-      need(again.search.filters.params.team.BTS === 'team1', 'team 参数名丢了：' + JSON.stringify(again.search.filters));
-      need(JSON.stringify(again.search.filters.selected.team) === JSON.stringify(['BTS']), 'team 选中项丢了：' + JSON.stringify(again.search.filters));
+      need(!(again.search.filters.values || {}).team, '搜索 team 值还在：' + JSON.stringify(again.search.filters));
+      need(!(again.search.filters.params || {}).team, '搜索 team 参数还在：' + JSON.stringify(again.search.filters));
+      need(!(again.search.filters.selected || {}).team, '搜索 team 选中项还在：' + JSON.stringify(again.search.filters));
     });
 
     await check('新增/隐藏/删除站点', async function () {

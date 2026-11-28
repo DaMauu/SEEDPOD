@@ -87,7 +87,7 @@ export function useSearchMapping(presetPreview, detectResult, runtimePresets) {
   })
   const previewUnmatchedGroups = computed(function () {
     const list = previewUnmatchedList.value
-    const names = { type: '分类', medium: '媒介', resolution: '分辨率', codec: '编码', audio: '音频', discount: '优惠', team: '制作组', restriction: '限制' }
+    const names = { type: '分类', medium: '媒介', resolution: '分辨率', codec: '编码', audio: '音频', discount: '优惠', restriction: '限制' }
     const groups = {}
     list.forEach(function (x) { const d = names[x.dim] || x.dim || '其它'; (groups[d] = groups[d] || []).push(x.label) })
     return Object.keys(groups).map(function (d) { return { dim: d, labels: groups[d].join('、'), count: groups[d].length } })

@@ -13,15 +13,15 @@ const fmt = require('./format');
 const VERSION = 1;
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_PRESET = path.join(__dirname, '..', '..', '..', 'pack');
-const SEARCH_DIMS = ['medium', 'resolution', 'discount', 'restriction', 'codec', 'audio', 'team'];
+const SEARCH_DIMS = ['medium', 'resolution', 'discount', 'restriction', 'codec', 'audio'];
 const ALWAYS_DIM = ['medium', 'resolution', 'discount', 'restriction'];
 const SEARCH_KNOWN = ['path', 'params', 'catMode', 'catSlot', 'type', 'catLabels', 'medium', 'codec', 'audio',
-  'resolution', 'discount', 'restriction', 'team', 'selected', 'labels', 'limits', 'downloadLink', 'refreshCron'];
+  'resolution', 'discount', 'restriction', 'selected', 'labels', 'limits', 'downloadLink', 'refreshCron'];
 const PUBLISH_KNOWN = ['upload', 'verify', 'type', 'medium', 'codec', 'audio', 'resolution', 'discount',
   'restriction', 'team', 'tagMap', 'tagValue', 'form', 'valueMaps', 'baseValueMaps'];
 const TOP_KNOWN = ['name', 'nameZh', 'engine', 'urlRef', 'search', 'publish', 'settings', 'localEdited',
   'limits', 'downloadLink', 'refreshCron'];
-const DEFAULT_PARAM = { medium: 'medium', resolution: 'standard', discount: 'spstate', restriction: 'limit', codec: 'codec', audio: 'audiocodec', team: 'team' };
+const DEFAULT_PARAM = { medium: 'medium', resolution: 'standard', discount: 'spstate', restriction: 'limit', codec: 'codec', audio: 'audiocodec' };
 
 function b64(s) { return 'b64:' + Buffer.from(String(s || ''), 'utf8').toString('base64'); }
 function unb64(v) {
@@ -94,7 +94,7 @@ function makeSiteStore(dataDir, opts) {
             param = entry.param || param;
             value = entry.value == null ? '' : String(entry.value);
           } else {
-            const withKey = dim === 'medium' || dim === 'team';
+            const withKey = dim === 'medium';
             const o = fmt.parseSearchOption(entry, withKey);
             if (withKey && o.key) key = o.key;
             param = o.param || param;
@@ -195,7 +195,7 @@ function makeSiteStore(dataDir, opts) {
         const v = src[key];
         if (v == null || v === '') return;
         const group = presets.parentOf(dim, key);
-        (dst[group] = dst[group] || []).push(fmt.formatSearchOption(key, paramOf(params[dim], key, dim), String(v), dim === 'medium' || dim === 'team'));
+        (dst[group] = dst[group] || []).push(fmt.formatSearchOption(key, paramOf(params[dim], key, dim), String(v), dim === 'medium'));
       });
       if (Object.keys(dst).length) {
         if (dim !== 'medium') {
@@ -502,6 +502,7 @@ function makeSiteStore(dataDir, opts) {
       const pm = {};
       Object.keys(flt.params).forEach(function (d) {
         const dim = FILTER_DIM[d] || d;
+        if (dim === 'team') return;
         const v = flt.params[d];
         if (!v) return;
         if (typeof v === 'object' && !Array.isArray(v)) {
@@ -513,13 +514,15 @@ function makeSiteStore(dataDir, opts) {
       if (Object.keys(pm).length) out.params = pm;
     }
     function addValue(dim, label, val) {
-      const key = dim === 'team' ? String(label || '').trim() : presets.keyOfDim(dim, label);
+      if (dim === 'team') return;
+      const key = presets.keyOfDim(dim, label);
       if (!key || val == null || val === '') return;
       out.values[dim] = out.values[dim] || {};
       if (out.values[dim][key] == null) out.values[dim][key] = String(val);
     }
     function addSel(dim, x) {
-      const key = dim === 'team' ? String(x || '').trim() : presets.keyOfDim(dim, x);
+      if (dim === 'team') return;
+      const key = presets.keyOfDim(dim, x);
       if (!key) return;
       out.selected[dim] = out.selected[dim] || [];
       if (out.selected[dim].indexOf(key) < 0) out.selected[dim].push(key);
@@ -563,6 +566,7 @@ function makeSiteStore(dataDir, opts) {
     s0.catLabels = cleanCatLabels(s0.catLabels, s0.cats);
     s0.types = typesOfCats(s0.cats);
     s0.filters = canonFilters(s0.filters);
+    delete s0.team;
     return s0;
   }
   /* 上传表单只留 target-plan 会读的必填下拉，去掉搜索页/样式类噪声 */

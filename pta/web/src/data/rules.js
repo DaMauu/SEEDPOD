@@ -62,14 +62,6 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
         "label": "分辨率"
       },
       {
-        "t": "制作组",
-        "type": "custom",
-        "chips": [],
-        "sel": [],
-        "hint": "先从来源站识别制作组；没有选项时跳过",
-        "label": "制作组"
-      },
-      {
         "t": "优惠",
         "type": "custom",
         "chips": discountChips,

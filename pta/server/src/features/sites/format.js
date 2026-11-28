@@ -24,14 +24,14 @@ function pick(obj, keys) {
 function join(parts) { return parts.filter(Boolean).join(', '); }
 
 const SEARCH_KNOWN = ['path', 'params', 'catMode', 'catSlot', 'type', 'medium', 'codec', 'audio',
-  'resolution', 'discount', 'restriction', 'team', 'selected', 'labels', 'limits', 'downloadLink', 'refreshCron'];
+  'resolution', 'discount', 'restriction', 'selected', 'labels', 'limits', 'downloadLink', 'refreshCron'];
 const PUBLISH_KNOWN = ['upload', 'verify', 'type', 'medium', 'codec', 'audio', 'resolution', 'discount',
   'restriction', 'team', 'tagMap', 'tagValue', 'form', 'valueMaps', 'baseValueMaps'];
 
 /* search 四行：
    1 请求参数
    2 类型 / 媒介 / 编码 / 音频
-   3 分辨率 / 优惠 / 限制 / 制作组
+   3 分辨率 / 优惠 / 限制
    4 已选 / 站点标签 / 抓取限制 */
 function searchLines(s) {
   const x = s || {};
@@ -40,7 +40,7 @@ function searchLines(s) {
   const lines = [
     join(pick(x, ['path', 'params', 'catMode', 'catSlot'])),
     join(pick(x, ['type', 'medium', 'codec', 'audio'])),
-    join(pick(x, ['resolution', 'discount', 'restriction', 'team'])),
+    join(pick(x, ['resolution', 'discount', 'restriction'])),
     join(pick(x, ['selected', 'labels', 'limits', 'downloadLink', 'refreshCron']).concat(extra))
   ];
   return lines.filter(Boolean);

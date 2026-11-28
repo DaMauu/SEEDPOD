@@ -1,13 +1,15 @@
 # 流程页规则树（类目 / 手风琴 / 里面的每一条）
 
-由 `pta/web-src/src/data/rules.js` 直接生成：`node pta/scripts/gen-rules-tree.js`。行末的 [类型] 是控件形态，后面是选项或默认值。
+由 `pta/web/src/data/rules.js` 直接生成：`node pta/scripts/gen-rules-tree.js`。行末的 [类型] 是控件形态，后面是选项或默认值。
 
 ## 抓取（fetch，2 个手风琴）
 
-├─ 搜索预设（5 行）
-│  ├─ 类型 [custom] 选项：电影 / 剧集 / 综艺 / 动漫 / 纪录片 / 音乐 / 体育 / 演唱会 / MV / 有声书 / 电子书 / 软件 / 游戏 / 短剧 / 舞台演出 / 成人 / 原盘 / Remux / 压制 / 图片 / 样品 / 预告 / 其他 说明：先选来源站：类型按站映射到分类 id，只对当前站生效
-│  ├─ 媒介 [custom] 选项：原盘(Full Disc) / UHD 原盘 / 3D 原盘 / Remux / Encode / Blu-ray / HDDVD / DVD / HDTV / WEB-DL / WEBRip / TVRip / VHS / 其他 说明：锁到站点的 medium / type 字段
-│  ├─ 分辨率 [custom] 选项：480p / 576p / 720p / 1080i / 1080p / 2160p / 4320p/8K 说明：按分辨率筛搜索结果
+├─ 搜索预设（7 行）
+│  ├─ 类型 [custom] 选项：电影 / 剧集 / 综艺 / 动漫 / 纪录片 / 音乐 / 演唱会 / 音乐短片 / 体育 / 游戏 / 软件 / 电子书 / 有声书 / 短剧 / 舞台演出 / 成人 / 图片 / 其他 说明：先选来源站：类型按站映射到分类 id，只对当前站生效
+│  ├─ 媒介 [custom] 选项：Blu-ray / Remux / Encode / WEB-DL / WEBRip / HDTV / DVD / HDDVD / VHS / CD / SACD / Vinyl / Cassette / DAT / Soundboard / Track / 其他 说明：锁到站点的 medium / type 字段
+│  ├─ 编码 [custom] 选项：H.264/AVC/x264 / H.265/HEVC/x265 / MPEG-2 / VC-1 / Xvid / Other / MPEG1 / AV1 说明：按站点编码字段筛；站点没有这个字段就跳过
+│  ├─ 音频编码 [custom] 选项：TrueHD / DTS-HD/DTS / AC3 / LPCM / FLAC / MP3 / AAC / APE / Other / EAC3 / Opus / MP2 / MP1 / 无音频 说明：按站点音频字段筛；站点没有这个字段就跳过
+│  ├─ 分辨率 [custom] 选项：480p / 576p / 720p / 1080i / 1080p / 2K / 2160p / 4320p/8K / 其他 说明：按分辨率筛搜索结果
 │  ├─ 优惠 [custom] 选项：免费 / 2x / 2x 免费 / 50% / 2x 50% / 30% / 普通 / 置顶精选 说明：按站点优惠状态筛，BHD 这类站点没有免费选项时会自动跳过
 │  └─ 限制 [custom] 选项：禁转 / 限转 / HR / 独占 / DIY 说明：选中即排除；认标题、列表徽章和已抓详情标签
 

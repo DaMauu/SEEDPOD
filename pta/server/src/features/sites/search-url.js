@@ -14,7 +14,7 @@ function buildSiteSearchUrl(site, ids, q, presets) {
   const vals = flt.values || {};
   const sel = flt.selected || {};
   const names = flt.params || {};
-  const PARAM = { medium: 'medium', codec: 'codec', audio: 'audiocodec', resolution: 'standard', discount: 'spstate', team: 'team' };
+  const PARAM = { medium: 'medium', codec: 'codec', audio: 'audiocodec', resolution: 'standard', discount: 'spstate' };
   try {
     const u = new URL(url0);
     /* 同一参数只保留一个值；多选落到单选参数时（如 spstate）不拼，

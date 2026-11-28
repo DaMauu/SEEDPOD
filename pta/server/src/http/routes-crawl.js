@@ -234,11 +234,11 @@ module.exports = function (app, ctx) {
     const values = cur.values || {};
     const params = cur.params || {};
     const selected = {};
-    for (const dim of ['medium', 'codec', 'audio', 'resolution', 'team', 'discount']) {
-      const alias = { medium: 'medium', codec: 'codec', audio: 'audio', resolution: 'standard', team: 'team', discount: 'spstate' }[dim];
+    for (const dim of ['medium', 'codec', 'audio', 'resolution', 'discount']) {
+      const alias = { medium: 'medium', codec: 'codec', audio: 'audio', resolution: 'standard', discount: 'spstate' }[dim];
       const labels = Array.isArray(sel[dim]) ? sel[dim].map(String) : (Array.isArray(sel[alias]) ? sel[alias].map(String) : []);
       labels.forEach(function (x) {
-        const key = dim === 'team' ? String(x).trim() : presets.keyOfDim(dim, x);
+        const key = presets.keyOfDim(dim, x);
         if (key) (selected[dim] = selected[dim] || []).push(key);
       });
     }
