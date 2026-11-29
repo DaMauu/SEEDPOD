@@ -1,13 +1,13 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-11-29 23:05（当前 v0.7.758；新窗口先读「当前交接」）
+最后更新：2026-11-29 23:15（当前 v0.7.758；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.758`，提交待推；检查通过后推送部署。
-- 线上：当前仍为 0.7.757；部署 0.7.758 后补探活结果。
+- 版本：`0.7.758`，提交 `6fcd38dc`；已推送并部署。
+- 线上：`/api/health` 返回 200（0.7.758，306 站，205 个 cookie）；`seedpod` active。
 - 检查：`pta/server/checks/run.sh` 全绿（0.7.757）；UI computed/截图基线已按 setting.env 文案更新。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。旧密码只有哈希，先存 `PANEL_PASS_HASH`，登录密码不变；改密后写明文 `PANEL_PASS`。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
