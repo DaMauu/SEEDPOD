@@ -116,16 +116,18 @@ async function run() {
           { title: '响应式检查词条 2022 1080i HDTV', site: 'site-003.example', res: '1080i', size: '8.1 GB', cat: 'tv', status: 'archived' }
         ] })
       })
-      await fetch('/api/queue', {
-        method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          title: '响应式检查待审核标题 2024 2160p UHD Blu-ray HEVC TrueHD 7.1',
-          cn: '响应式待审核布局测试标题',
-          intro: '这里是待审核页的简介文字，用来检查卡片和按钮布局是否正常。',
-          site: 'site-001.example', targetSite: 'site-002.example', status: 'pending',
-          cat: 'movie', res: '2160p', size: '61.8 GB', shots: ['a.jpg', 'b.jpg', 'c.jpg'], anonymous: false
+      for (const n of [1, 2, 3]) {
+        await fetch('/api/queue', {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            title: '响应式检查待审核标题 ' + n + ' 2024 2160p UHD Blu-ray HEVC TrueHD 7.1 超长内容测试',
+            cn: '响应式待审核布局测试标题 ' + n,
+            intro: '这里是待审核页的简介文字，用来检查卡片和按钮布局是否正常。',
+            site: 'site-001.example', targetSite: 'site-002.example', status: 'pending',
+            cat: 'movie', res: '2160p', size: '61.8 GB', shots: ['a.jpg', 'b.jpg', 'c.jpg'], anonymous: false
+          })
         })
-      })
+      }
       for (const [name, url] of [['qB One', 'http://127.0.0.1:1'], ['qB Two', 'http://127.0.0.1:2']]) {
         await fetch('/api/downloaders', {
           method: 'POST', headers: { 'content-type': 'application/json' },
@@ -320,6 +322,7 @@ async function run() {
           statClip: stat ? stat.scrollHeight - stat.clientHeight : 0,
           logOverflow: logs ? getComputedStyle(logs).overflowY : '',
           pendingOverflow: pending ? getComputedStyle(pending).overflowY : '',
+          pending: pending ? { ch: pending.clientHeight, sh: pending.scrollHeight, top: pending.scrollTop } : null,
           logs: box(logs),
           logCard: box(logCard),
           msgs: msgs.map(box),
@@ -329,6 +332,14 @@ async function run() {
       need(where, r.n > 0, '总览统计卡没有渲染')
       need(where, r.logOverflow === 'auto' || r.logOverflow === 'scroll', '实时日志没有鼠标滚动：' + r.logOverflow)
       need(where, r.pendingOverflow === 'auto' || r.pendingOverflow === 'scroll', '待审核没有鼠标滚动：' + r.pendingOverflow)
+      if (r.pending && r.pending.sh > r.pending.ch + 1) {
+        await page.locator('#dash-pending').hover()
+        await page.mouse.wheel(0, 120)
+        await page.waitForTimeout(120)
+        const top = await page.evaluate(() => document.querySelector('#dash-pending').scrollTop)
+        need(where, top > 0, '待审核滚轮没滚动：' + JSON.stringify({ top, pending: r.pending }))
+        await page.evaluate(() => { document.querySelector('#dash-pending').scrollTop = 0 })
+      }
       r.clips.forEach(x => need(where, x.clip <= 1, '首页卡片内容超出：' + JSON.stringify(x)))
       r.cards.forEach(x => {
         need(where, x && x.right <= r.iw + 1, '总览统计卡超出视口：' + JSON.stringify({ card: x, iw: r.iw }))

@@ -282,7 +282,10 @@ onUnmounted(() => {
 }
 .status-hero i { font-style: normal; font-size: 10.5px; color: var(--muted-2); margin-top: 3px; letter-spacing: .2px; }
 .status-hero b { font-size: 32px; }
-.card:has(#dash-logs), .card:has(#dash-published), .card:has(#dash-pending) { overflow: hidden; }
+.card:has(#dash-logs), .card:has(#dash-published), .card:has(#dash-pending) {
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.card:has(#dash-logs) > .panel-head, .card:has(#dash-published) > .panel-head, .card:has(#dash-pending) > .panel-head { flex: 0 0 auto; }
 #dash-logs, #dash-published, #dash-pending {
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
 }
