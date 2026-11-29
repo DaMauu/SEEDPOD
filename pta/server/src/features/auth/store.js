@@ -93,6 +93,12 @@ function makeAuth(DATA_DIR) {
     if (cur.pass !== undefined) return safeEqual(pass, cur.pass);
     return verifyPassword(pass, cur.hash);
   }
+  function promotePlain(pass) {
+    const cur = get();
+    if (!cur || cur.pass !== undefined || !verify(pass, cur)) return false;
+    writePlain(cur.user, pass);
+    return true;
+  }
   function update(opts) {
     const cur = get();
     if (!cur) return { ok: false, code: 'NO_ACCOUNT', message: '面板账号还不存在' };
@@ -112,7 +118,7 @@ function makeAuth(DATA_DIR) {
     return { ok: false, reason: 'NO_ACCOUNT' };
   }
 
-  return { FILE: FILE, STORE_FILE: settings.FILE, get: get, status: status, ensureBootstrap: ensureBootstrap, verify: verify, update: update, validUser: validUser };
+  return { FILE: FILE, STORE_FILE: settings.FILE, get: get, status: status, ensureBootstrap: ensureBootstrap, verify: verify, promotePlain: promotePlain, update: update, validUser: validUser };
 }
 
 module.exports = makeAuth;

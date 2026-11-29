@@ -27,7 +27,7 @@ pta 的开发文件只能放在 main/pta 下，不许跳出 pta 落到仓库根�
 
 1. 真实站点只读探测按下方《真实站点探测规则》执行；仍不得自己找 cookie、不得复用别人的 cookie 登录、不得压测或绕过限制。抓取默认先干跑或本地夹具，真实探测必须先有计划。旧规则里“不对真实站点做探测”的绝对表述由该规则取代，其余限制继续有效。
 2. 真实站点网址用 Base64 存 `pta/server/pack/site-urls.preset.json` / 运行时 `data/site-urls.json`，可随仓库和镜像分发；站点显示名、中英文名、分类标签/ID、禁转/限转/HR 明文放 `sites.preset.json` / `sites.json`；中文类型/媒介/分辨率/优惠/限制和站点字段模板只放 `presets.preset.json` / `data/presets.json`。Base64 只是遮挡，不是加密。站点 cookie、下载器密码、passkey、上传 token 仍只存 AES-256-GCM 密文；面板账号、通知 Bot Token、Chat ID、webhook 存 `data/setting.env`（明文 `KEY=VALUE`，0600，由安装用户保护）。这些都不入仓库、不进提交、不写进回复；聊天回复仍不写网址。示例一律用占位符（`example.org`、`pta/docs/*.example.json`）。
-3. 面板账号存 `data/setting.env`；密码只写明文 `PANEL_PASS`，不再生成 `PANEL_PASS_HASH`。旧 `PANEL_PASS_HASH` / `data/auth.json` 只读兼容，改一次密码即换成明文并删掉哈希。环境变量 `PANEL_USER` / `PANEL_PASS`（兼容 `PTA_USER` / `PTA_PASS`）只在没有账号时初始化，或校验通过后迁移旧 `data/auth.json`。设置页改账号直接写 `setting.env`。
+3. 面板账号存 `data/setting.env`；密码只写明文 `PANEL_PASS`，不再生成 `PANEL_PASS_HASH`。旧 `PANEL_PASS_HASH` / `data/auth.json` 只读兼容，下次登录成功或改密即自动换成明文并删掉哈希。环境变量 `PANEL_USER` / `PANEL_PASS`（兼容 `PTA_USER` / `PTA_PASS`）只在没有账号时初始化，或校验通过后迁移旧 `data/auth.json`。设置页改账号直接写 `setting.env`。
 4. 站点凭据只存密文：`data/cookies.json` + AES-256-GCM；凭据列表只回 `hasCookie`，单站详情按用户要求回显明文（需登录、`no-store`、不写日志）；SQLite `credentials` 表只作迁移/测试镜像，不再作为运行时事实源。
 5. 提交前必须 `pta/server/checks/run.sh` 全绿（Linux；Windows 用 WSL / Git Bash）。没绿不提交；连续两轮修不绿就回滚并停手。
 6. 站点登录只有 cookie，不要重新引入账号密码或 2FA；面板自己的登录（`data/setting.env` + HttpOnly 会话）是另一回事，别混。

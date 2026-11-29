@@ -148,6 +148,10 @@ async function build() {
       return bad(reply, 'BAD_CREDENTIALS', '用户名或密码不对', 401);
     }
     LOGIN_FAILS.delete(key);
+    /* 旧版只存哈希：登录成功时拿到明文密码，顺手改成 PANEL_PASS 明文。 */
+    try {
+      if (a.pass === undefined && auth.promotePlain(b.pass) && logEvent) logEvent('info', '账号', '面板密码已转为明文存储');
+    } catch (e) { console.warn('[seedpod] 面板密码转明文失败:', e && e.message ? e.message : e); }
     const tok = crypto.randomBytes(24).toString('hex');
     db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(nowMs);
     db.prepare('INSERT INTO sessions(token, user, expires_at) VALUES(?, ?, ?)').run(tok, a.user, nowMs + SESSION_TTL);

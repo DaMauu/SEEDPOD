@@ -15,6 +15,7 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-auth-'));
 const auth = makeAuth(DATA);
 const LEGACY = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-auth-legacy-'));
 const HASHFILE = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-auth-hash-'));
+const PROMOTE = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-auth-promote-'));
 
 check('首次初始化写 setting.env，明文账号 0600', function () {
   need(auth.status().reason === 'NO_ACCOUNT', '空目录不该有账号');
@@ -69,6 +70,21 @@ check('旧 auth.json 可登录，只改用户名要求新密码、改密后写�
   need(plainText.indexOf('PANEL_PASS_HASH=') < 0, '迁移后不该保留哈希');
 });
 
+check('登录成功时可把旧哈希自动换成明文', function () {
+  const user = 'promote-admin';
+  const pass = 'promote-pass-123';
+  const settings = require('../src/infra/setting-file');
+  settings.setMany(PROMOTE, { PANEL_USER: user, PANEL_PASS_HASH: JSON.stringify(makeAuth.hashPassword(pass)), PANEL_UPDATED_AT: new Date().toISOString() });
+  const a = makeAuth(PROMOTE);
+  need(a.verify(pass) === true, '旧哈希密码验不过');
+  need(a.promotePlain('wrong') === false, '错误密码不该转明文');
+  need(a.promotePlain(pass) === true, '登录密码没转明文');
+  const text = fs.readFileSync(path.join(PROMOTE, 'setting.env'), 'utf8');
+  need(text.indexOf('PANEL_PASS=' + pass) >= 0, 'setting.env 里没有明文');
+  need(text.indexOf('PANEL_PASS_HASH=') < 0, '旧哈希没删除');
+  need(a.verify(pass) === true, '转明文后密码不能用');
+});
+
 check('setting.env 里的旧哈希仍可登录，改密后写明文', function () {
   const user = 'hash-admin';
   const pass = 'hash-pass-123';
@@ -91,6 +107,7 @@ check('setting.env 里的旧哈希仍可登录，改密后写明文', function (
 try { fs.rmSync(DATA, { recursive: true, force: true }); } catch (e) { /* 忽略 */ }
 try { fs.rmSync(LEGACY, { recursive: true, force: true }); } catch (e) { /* 忽略 */ }
 try { fs.rmSync(HASHFILE, { recursive: true, force: true }); } catch (e) { /* 忽略 */ }
+try { fs.rmSync(PROMOTE, { recursive: true, force: true }); } catch (e) { /* 忽略 */ }
 const pass = results.filter(function (r) { return r[0]; }).length;
 results.forEach(function (r) { console.log((r[0] ? 'PASS  ' : 'FAIL  ') + r[1] + (r[2] ? '  → ' + r[2] : '')); });
 console.log('\n' + pass + '/' + results.length + ' 通过');
