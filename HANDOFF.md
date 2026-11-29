@@ -1,14 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-11-29 22:45（当前 v0.7.757；新窗口先读「当前交接」）
+最后更新：2026-11-29 22:55（当前 v0.7.757；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.757`，提交待推；本地检查通过后推送部署。
-- 线上：0.7.756 已部署；0.7.757 修复旧账号迁移后补探活。
+- 版本：`0.7.757`，提交 `c69c4898`；已推送并部署。
+- 线上：`/api/health` 返回 200（0.7.757，306 站，205 个 cookie）；`seedpod` active。
 - 检查：`pta/server/checks/run.sh` 全绿（0.7.757）；UI computed/截图基线已按 setting.env 文案更新。
+- 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。旧密码只有哈希，先存 `PANEL_PASS_HASH`，登录密码不变；改密后写明文 `PANEL_PASS`。
+- 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
 - 自检：205 个有 cookie 的站，107 可用；41 登录跳转、24 路径 404、14 Cloudflare、9 网络失败、6 未识别、5 其他 5xx。
 - 后台：无运行中的检查任务。
 - Telegram：动态进度卡已改为百分比；进度文件 `~/.config/opencode/live-progress.json`，用 `scripts/set-progress.js` 更新，过期自动回退“工作中”。
