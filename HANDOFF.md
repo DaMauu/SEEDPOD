@@ -6,8 +6,8 @@
 
 ### 现在的状态
 
-- 版本：`0.7.755`，提交待推；本地与 GitHub 一致后补最终提交/探活。
-- 线上：部署后 `/api/health` 返回 200；`seedpod` active。
+- 版本：`0.7.755`，提交 `fddb47fc`；本地与 GitHub 一致，工作区干净。
+- 线上：`/api/health` 返回 200（0.7.755，306 站，205 个 cookie）；`seedpod` active。
 - 检查：`pta/server/checks/run.sh` 全绿；UI computed 基线已按新增媒介 chip 更新。
 - 自检：205 个有 cookie 的站，107 可用；41 登录跳转、24 路径 404、14 Cloudflare、9 网络失败、6 未识别、5 其他 5xx。
 - 后台：无运行中的检查任务。
@@ -51,7 +51,8 @@
 34. 设置页内容上移：卡片顶部内边距归零，头部 10/8，字段行 38px；标题不再下偏。
 35. 设置页去掉三张卡的说明文字，标题下方 4px 间距也收掉。
 36. 通知密钥改存 `data/secrets.env`（明文 0600）：环境变量优先，其次文件，旧加密配置兼容；cookie/下载器密码仍加密。
-37. 全站体检：306 站、404 次请求；结果和统计在 `pta/docs/SITE-AUDIT-RESULTS-20261128.md`。
+37. 生产旧通知 token 已迁移到 `secrets.env`，来源变为 file；文件属主 seedpod、权限 0600。
+38. 全站体检：306 站、404 次请求；结果和统计在 `pta/docs/SITE-AUDIT-RESULTS-20261128.md`。
 
 ### 体检结论（只记事实）
 
