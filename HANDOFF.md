@@ -6,8 +6,8 @@
 
 ### 现在的状态
 
-- 版本：`0.7.740`，提交待推；本地与 GitHub 一致后补最终提交/探活。
-- 线上：部署后 `/api/health` 返回 200；`seedpod` active。
+- 版本：`0.7.740`，提交 `73f7a864`；本地与 GitHub 一致，工作区干净。
+- 线上：`/api/health` 返回 200（0.7.740，306 站，205 个 cookie）；`seedpod` active。
 - 检查：`pta/server/checks/run.sh` 全绿；UI computed 基线已按新增媒介 chip 更新。
 - 自检：205 个有 cookie 的站，107 可用；41 登录跳转、24 路径 404、14 Cloudflare、9 网络失败、6 未识别、5 其他 5xx。
 - 后台：无运行中的检查任务。
