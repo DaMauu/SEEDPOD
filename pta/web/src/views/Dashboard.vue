@@ -287,11 +287,10 @@ onUnmounted(() => {
 }
 .card:has(#dash-logs) > .panel-head, .card:has(#dash-published) > .panel-head, .card:has(#dash-pending) > .panel-head { flex: 0 0 auto; }
 #dash-logs, #dash-published, #dash-pending {
-  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: none; -ms-overflow-style: none;
 }
-#dash-logs::-webkit-scrollbar, #dash-published::-webkit-scrollbar, #dash-pending::-webkit-scrollbar { width: 8px; }
-#dash-logs::-webkit-scrollbar-thumb { background: #2b4a36; border-radius: 99px; }
-#dash-published::-webkit-scrollbar-thumb, #dash-pending::-webkit-scrollbar-thumb { background: #d9ddea; border-radius: 99px; }
+#dash-logs::-webkit-scrollbar, #dash-published::-webkit-scrollbar, #dash-pending::-webkit-scrollbar { width: 0; height: 0; display: none; }
 #dash-logs { background: #0b100e; border: 1px solid #16241b; border-radius: 10px; padding: 8px 12px; margin-top: 2px; }
 #dash-logs .list-item {
   display: flex; align-items: center; gap: 10px; padding: 6px 0;
