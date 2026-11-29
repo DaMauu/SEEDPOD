@@ -326,7 +326,7 @@ onUnmounted(() => {
 .bento-top > .card, .bento-bottom > .card { height: auto; min-width: 0; }
 .card:has(#dash-logs), #dash-logs, #dash-logs .list-item { min-width: 0; }
 #dash-logs { margin: 2px 0 0; padding: 10px 12px; border-radius: 10px; max-width: 100%; box-sizing: border-box; }
-.bento-top > .card, .bento-bottom > .card { height: 300px; min-height: 300px; }
+.bento-top > .card, .bento-bottom > .card { height: 380px; min-height: 380px; }
 .bento-top > .card > .list, .bento-bottom > .card > .list { flex: 1; min-height: 0; overflow-y: auto; }
 }
 </style>
