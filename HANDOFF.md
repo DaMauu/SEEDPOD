@@ -1,14 +1,14 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-11-29 22:05（当前 v0.7.756；新窗口先读「当前交接」）
+最后更新：2026-11-29 22:45（当前 v0.7.757；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.756`，提交待推；本地检查通过后推送部署。
-- 线上：当前仍为 0.7.755；部署 0.7.756 后补探活结果。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.756）；UI computed/截图基线已按 setting.env 文案更新。
+- 版本：`0.7.757`，提交待推；本地检查通过后推送部署。
+- 线上：0.7.756 已部署；0.7.757 修复旧账号迁移后补探活。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.757）；UI computed/截图基线已按 setting.env 文案更新。
 - 自检：205 个有 cookie 的站，107 可用；41 登录跳转、24 路径 404、14 Cloudflare、9 网络失败、6 未识别、5 其他 5xx。
 - 后台：无运行中的检查任务。
 - Telegram：动态进度卡已改为百分比；进度文件 `~/.config/opencode/live-progress.json`，用 `scripts/set-progress.js` 更新，过期自动回退“工作中”。
@@ -55,6 +55,7 @@
 38. 全站体检：306 站、404 次请求；结果和统计在 `pta/docs/SITE-AUDIT-RESULTS-20261128.md`。
 39. 通知 Bot Token 在已登录面板回显；`/api/notify` 加 `no-store`，设置页改为文本框，服务端不写日志。
 40. 通用文件更名 `data/setting.env`：通知密钥和面板账号统一存明文 `KEY=VALUE`（0600）；旧 `secrets.env` 自动并入，旧 `auth.json` 只读兼容、改密即迁移；备份/恢复包含 `setting.env`。
+41. 线上旧密码与 env 不一致、只剩哈希：迁移先写 `PANEL_PASS_HASH`，登录密码不变；面板改密后换明文 `PANEL_PASS`。
 
 ### 体检结论（只记事实）
 

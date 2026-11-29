@@ -14,7 +14,7 @@ pta/server/pack/cookies.example.json    入库：host → 空 cookie 模板
 /data/sites.json                 本地：站点定义 + settings
 /data/site-urls.json             本地：网址，Base64
 /data/cookies.json               本地：cookie，AES-GCM 密文
-/data/setting.env                本地：面板账号 + 通知密钥，明文 KEY=VALUE，0600
+/data/setting.env                本地：面板账号 + 通知密钥，明文 KEY=VALUE，0600（旧密码先存哈希）
 /data/auth.json                  本地：旧面板账号 scrypt 哈希，只读兼容
 ```
 

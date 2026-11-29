@@ -1,7 +1,8 @@
-/* 面板账号：data/setting.env（明文 PANEL_USER / PANEL_PASS，0600）。
-   旧 data/auth.json（scrypt 哈希）只作兼容读取；环境变量 PANEL_USER/PTA_USER、
-   PANEL_PASS/PTA_PASS 只在没有账号时初始化，或校验通过后把旧账号迁到 setting.env。
-   文件存在后以 setting.env 为准；旧 auth.json 不再写入。 */
+/* 面板账号：data/setting.env。
+   密码优先用明文 PANEL_PASS；旧账号迁移时先存 PANEL_PASS_HASH（scrypt JSON），
+   下次在面板改密码会自动换成明文。旧 data/auth.json 只作兼容读取，不再写入。
+   环境变量 PANEL_USER/PTA_USER、PANEL_PASS/PTA_PASS 只在没有账号时初始化，
+   或在密码校验通过后以明文迁到 setting.env。 */
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -30,6 +31,14 @@ function verifyPassword(pass, rec) {
   } catch (e) { return false; }
 }
 
+function parseHash(text) {
+  try {
+    const rec = JSON.parse(String(text || ''));
+    if (!rec || rec.algo !== 'scrypt' || !rec.salt || !rec.hash) return null;
+    return rec;
+  } catch (e) { return null; }
+}
+
 function safeEqual(a, b) {
   const left = crypto.createHash('sha256').update(String(a)).digest();
   const right = crypto.createHash('sha256').update(String(b)).digest();
@@ -44,41 +53,51 @@ function makeAuth(DATA_DIR) {
     try { doc = JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch (e) { return null; }
     if (!doc || doc.version !== LEGACY_VERSION || !validUser(doc.user)) return null;
     if (!doc.pass || doc.pass.algo !== 'scrypt' || !doc.pass.salt || !doc.pass.hash) return null;
-    return { user: doc.user, pass: doc.pass, updatedAt: doc.updatedAt || '', source: 'legacy' };
+    return { user: doc.user, hash: doc.pass, updatedAt: doc.updatedAt || '', source: 'legacy' };
   }
   function readFileCreds() {
     const all = settings.readAll(DATA_DIR);
     const user = String(all.PANEL_USER || '').trim();
+    if (!validUser(user)) return null;
     const pass = String(all.PANEL_PASS || '');
-    if (!validUser(user) || !pass) return null;
-    return { user: user, pass: pass, updatedAt: String(all.PANEL_UPDATED_AT || ''), source: 'file' };
+    const hash = parseHash(all.PANEL_PASS_HASH);
+    if (!pass && !hash) return null;
+    const rec = { user: user, updatedAt: String(all.PANEL_UPDATED_AT || ''), source: 'file' };
+    if (pass) rec.pass = pass; else rec.hash = hash;
+    return rec;
   }
   function get() {
     return readFileCreds() || readLegacy();
   }
-  function writeCreds(user, pass) {
+  function writePlain(user, pass) {
     const updatedAt = new Date().toISOString();
-    settings.setMany(DATA_DIR, { PANEL_USER: String(user), PANEL_PASS: String(pass), PANEL_UPDATED_AT: updatedAt });
+    settings.setMany(DATA_DIR, { PANEL_USER: String(user), PANEL_PASS: String(pass), PANEL_PASS_HASH: '', PANEL_UPDATED_AT: updatedAt });
+    return updatedAt;
+  }
+  function writeHash(user, hash) {
+    const updatedAt = new Date().toISOString();
+    settings.setMany(DATA_DIR, { PANEL_USER: String(user), PANEL_PASS: '', PANEL_PASS_HASH: JSON.stringify(hash), PANEL_UPDATED_AT: updatedAt });
     return updatedAt;
   }
   function ensureBootstrap(user, pass) {
     const cur = get();
     if (cur) {
-      if (cur.source === 'legacy' && validUser(user) && String(user).trim() === cur.user && verifyPassword(pass, cur.pass)) {
-        writeCreds(cur.user, pass);
+      if (cur.source === 'legacy') {
+        if (validUser(user) && String(user).trim() === cur.user && verifyPassword(pass, cur.hash)) writePlain(cur.user, pass);
+        else writeHash(cur.user, cur.hash);
         return get();
       }
       return cur;
     }
     if (!validUser(user) || !pass) return null;
-    writeCreds(String(user).trim(), pass);
+    writePlain(String(user).trim(), pass);
     return get();
   }
   function verify(pass, doc) {
     const cur = doc || get();
     if (!cur) return false;
-    if (cur.source === 'file') return safeEqual(pass, cur.pass);
-    return verifyPassword(pass, cur.pass);
+    if (cur.pass !== undefined) return safeEqual(pass, cur.pass);
+    return verifyPassword(pass, cur.hash);
   }
   function update(opts) {
     const cur = get();
@@ -87,12 +106,11 @@ function makeAuth(DATA_DIR) {
     if (!validUser(user)) return { ok: false, code: 'BAD_USER', message: '用户名不能为空、不能有空格，最多 64 字' };
     const newPass = opts && opts.newPass ? String(opts.newPass) : '';
     if (newPass && (newPass.length < 8 || newPass.length > 200)) return { ok: false, code: 'BAD_PASS', message: '新密码至少 8 位，最多 200 位' };
-    if (cur.source === 'legacy' && !newPass) {
-      return { ok: false, code: 'NEED_PASS', message: '当前账号来自旧 auth.json；设置一次新密码即可迁到 data/setting.env' };
-    }
-    const pass = newPass || cur.pass;
-    const updatedAt = writeCreds(user, pass);
-    return { ok: true, user: user, passwordChanged: !!newPass, updatedAt: updatedAt, source: 'file' };
+    let updatedAt;
+    if (newPass) updatedAt = writePlain(user, newPass);
+    else if (cur.pass !== undefined) updatedAt = writePlain(user, cur.pass);
+    else updatedAt = writeHash(user, cur.hash);
+    return { ok: true, user: user, passwordChanged: !!newPass, updatedAt: updatedAt, source: 'file', passwordPlain: !!(newPass || cur.pass !== undefined) };
   }
   function status() {
     if (readFileCreds()) return { ok: true, source: 'file' };
@@ -108,4 +126,5 @@ module.exports.makeAuth = makeAuth;
 module.exports.validUser = validUser;
 module.exports.hashPassword = hashPassword;
 module.exports.verifyPassword = verifyPassword;
+module.exports.parseHash = parseHash;
 module.exports.VERSION = LEGACY_VERSION;

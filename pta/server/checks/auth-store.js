@@ -46,7 +46,7 @@ check('非法用户名/短密码被拒绝', function () {
   need(auth.update({ user: 'new-admin', newPass: '1234567' }).code === 'BAD_PASS', '短密码没拦住');
 });
 
-check('旧 auth.json 可登录，改密后迁到 setting.env', function () {
+check('旧 auth.json 可登录，先迁哈希、改密后写明文', function () {
   const legacyUser = 'legacy-admin';
   const legacyPass = 'legacy-pass-123';
   const doc = { version: 1, user: legacyUser, pass: makeAuth.hashPassword(legacyPass), updatedAt: new Date().toISOString() };
@@ -55,12 +55,18 @@ check('旧 auth.json 可登录，改密后迁到 setting.env', function () {
   const st = old.status();
   need(st.ok && st.source === 'legacy', '旧账号没识别：' + JSON.stringify(st));
   need(old.verify(legacyPass) === true, '旧密码验不过');
-  need(old.update({ user: legacyUser, newPass: '' }).code === 'NEED_PASS', '只改用户名应该要求新密码');
-  const r = old.update({ user: 'legacy-new', newPass: 'new-pass-789' });
-  need(r.ok && r.source === 'file', '迁移失败：' + JSON.stringify(r));
+  const r1 = old.update({ user: 'legacy-new', newPass: '' });
+  need(r1.ok && r1.source === 'file' && r1.passwordPlain === false, '只改用户名应迁哈希：' + JSON.stringify(r1));
+  need(old.verify(legacyPass) === true, '迁哈希后旧密码不能用');
+  const hashText = fs.readFileSync(path.join(LEGACY, 'setting.env'), 'utf8');
+  need(hashText.indexOf('PANEL_PASS_HASH=') >= 0, 'setting.env 里没有哈希');
+  need(hashText.indexOf('PANEL_PASS=') < 0, '不该写明文密码');
+  const r2 = old.update({ user: 'legacy-new', newPass: 'new-pass-789' });
+  need(r2.ok && r2.passwordPlain === true, '改密没写明文：' + JSON.stringify(r2));
   need(old.verify(legacyPass) === false, '迁移后旧密码还能用');
   need(old.verify('new-pass-789') === true, '迁移后新密码不能用');
-  need(fs.existsSync(path.join(LEGACY, 'setting.env')), '迁移后没有 setting.env');
+  const plainText = fs.readFileSync(path.join(LEGACY, 'setting.env'), 'utf8');
+  need(plainText.indexOf('PANEL_PASS=new-pass-789') >= 0, '新密码没写成明文');
 });
 
 try { fs.rmSync(DATA, { recursive: true, force: true }); } catch (e) { /* 忽略 */ }
