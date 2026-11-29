@@ -255,7 +255,8 @@ async function build() {
       version: VERSION, devDate: DEV_DATE, node: process.version,
       stack: { front: FRONT_STACK, back: BACK_STACK },
       counts: Object.assign(counts(), { pages: PAGE_COUNT, endpoints: ENDPOINT_COUNT }),
-      crypto: secretbox.status(DATA_DIR)
+      crypto: secretbox.status(DATA_DIR),
+      paths: { data: DATA_DIR, log: path.join(DATA_DIR, 'seedpod.db') }
     }
   }));
 

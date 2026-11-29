@@ -23,7 +23,7 @@
 | GET | `/api/session` | 当前登录状态 |
 | GET | `/api/account` | 面板账号（只回用户名/更新时间） |
 | PUT | `/api/account` | 改用户名/密码：`{user, currentPass, newPass}`；改密码强制重登 |
-| GET | `/api/dev` | 版本、技术栈、计数 |
+| GET | `/api/dev` | 版本、技术栈、计数、运行路径 |
 | GET | `/api/changelog` | 更新日志 |
 
 ## 站点与预设

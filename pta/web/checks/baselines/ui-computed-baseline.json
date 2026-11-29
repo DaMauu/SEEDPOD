@@ -1393,7 +1393,7 @@
       "display": "block",
       "position": "static",
       "width": "336px",
-      "height": "1202.33px",
+      "height": "1192.08px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1413,7 +1413,7 @@
         12,
         89,
         336,
-        1202
+        1192
       ]
     },
     ".set-card": {
@@ -1501,7 +1501,7 @@
       "display": "flex",
       "position": "static",
       "width": "360px",
-      "height": "1451.12px",
+      "height": "1440.88px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -1521,7 +1521,7 @@
         0,
         0,
         360,
-        1451
+        1441
       ]
     },
     ".dock": {
@@ -2973,7 +2973,7 @@
       "display": "block",
       "position": "static",
       "width": "366px",
-      "height": "1202.33px",
+      "height": "1192.08px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2993,7 +2993,7 @@
         12,
         89,
         366,
-        1202
+        1192
       ]
     },
     ".set-card": {
@@ -3081,7 +3081,7 @@
       "display": "flex",
       "position": "static",
       "width": "390px",
-      "height": "1451.12px",
+      "height": "1440.88px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -3101,7 +3101,7 @@
         0,
         0,
         390,
-        1451
+        1441
       ]
     },
     ".dock": {
@@ -4553,7 +4553,7 @@
       "display": "block",
       "position": "static",
       "width": "744px",
-      "height": "750.578px",
+      "height": "740.328px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -4573,7 +4573,7 @@
         12,
         89,
         744,
-        751
+        740
       ]
     },
     ".set-card": {
@@ -4661,7 +4661,7 @@
       "display": "flex",
       "position": "static",
       "width": "768px",
-      "height": "999.375px",
+      "height": "989.125px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -4681,7 +4681,7 @@
         0,
         0,
         768,
-        999
+        989
       ]
     },
     ".dock": {

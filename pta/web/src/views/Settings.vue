@@ -41,8 +41,8 @@
           <div class="set-card-t">
             <h2 class="set-h2">通知</h2>
           </div>
-          <button class="btn primary slim set-save" type="button" :disabled="notify.saving" @click="saveNotify">{{ notify.saving ? '保存中…' : '保存' }}</button>
           <button class="btn ghost slim" type="button" :disabled="notify.testing || (!notify.telegram && !notify.webhook)" @click="testNotify">{{ notify.testing ? '发送中…' : '发送测试' }}</button>
+          <button class="btn primary slim set-save" type="button" :disabled="notify.saving" @click="saveNotify">{{ notify.saving ? '保存中…' : '保存' }}</button>
         </div>
         <div class="set-fields">
           <div class="set-field">
@@ -65,9 +65,9 @@
             <div class="lbl"><span>发送时机</span></div>
             <div class="ctl">
               <select v-model="notify.events" class="select">
-                <option value="off">关闭</option>
-                <option value="error">仅失败</option>
-                <option value="always">每轮都发</option>
+                <option value="off">不发送</option>
+                <option value="error">失败时发送</option>
+                <option value="always">每轮都发送</option>
               </select>
             </div>
           </div>
@@ -99,11 +99,11 @@
           </div>
           <div class="set-field">
             <div class="lbl"><span>数据目录</span></div>
-            <div class="ctl"><span class="fixed-val ref">由服务端 PTA_DATA 指定，站点定义、词条库、队列、日志都在里面</span></div>
+            <div class="ctl"><span class="fixed-val ref">{{ paths.data || '读取中…' }}</span></div>
           </div>
           <div class="set-field">
-            <div class="lbl"><span>日志上限</span></div>
-            <div class="ctl"><span class="fixed-val ref">2 MB，超过自动轮转一份旧日志</span></div>
+            <div class="lbl"><span>日志库</span></div>
+            <div class="ctl"><span class="fixed-val ref">{{ paths.log || '读取中…' }}</span></div>
           </div>
           <div class="set-field">
             <div class="lbl"><span>清空本地缓存</span></div>
@@ -124,17 +124,16 @@ const version = ref('读取中…')
 const user = ref('读取中…')
 const account = reactive({ user: '', current: '', next: '', confirm: '', saving: false, msg: '' })
 const notify = reactive({ telegram: false, webhook: false, source: '', chat: '', token: '', events: 'error', settingFile: 'setting.env', saving: false, testing: false, testMsg: '' })
-const keyState = reactive({ ok: null, source: '', reason: '' })
+const keyState = reactive({ ok: null, source: '', reason: '', path: '' })
+const paths = reactive({ data: '', log: '' })
 let timer = null
 let loaded = false
 
 const keyText = computed(() => {
-  if (keyState.ok === false) return '不可用：' + (keyState.reason || '检查 PTA_SECRET_FILE / PTA_SECRET')
-  if (keyState.source === 'env') return '环境变量 PTA_SECRET'
-  if (keyState.source === 'secret-file') return '独立密钥文件'
-  if (keyState.source === 'file') return 'data/.secret'
-  if (keyState.source === 'generated') return '首次生成 data/.secret'
-  if (keyState.source === 'memory') return '仅内存，重启会丢'
+  const file = keyState.path || ''
+  if (keyState.ok === false) return (file ? file + ' · ' : '') + '不可用：' + (keyState.reason || '检查 PTA_SECRET_FILE / PTA_SECRET')
+  if (file) return file
+  if (keyState.source === 'env') return '环境变量 PTA_SECRET（无文件）'
   return keyState.source || '未读取'
 })
 
@@ -152,7 +151,7 @@ async function loadSettings() {
     if (s && s.ok) user.value = s.data.user || '—'
     if (ac && ac.ok) { account.user = ac.data.user || ''; if (!user.value || user.value === '读取中…') user.value = account.user }
     if (nt && nt.ok) applyNotify(nt.data)
-    if (dv && dv.ok && dv.data && dv.data.crypto) Object.assign(keyState, dv.data.crypto)
+    if (dv && dv.ok && dv.data) { if (dv.data.crypto) Object.assign(keyState, dv.data.crypto); if (dv.data.paths) Object.assign(paths, dv.data.paths) }
     loaded = !!(h && h.ok || s && s.ok || nt && nt.ok || dv && dv.ok)
   } catch (e) { reportError('Settings', e); loaded = false }
 }

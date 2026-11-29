@@ -63,6 +63,7 @@ check('密钥可从独立文件读取', () => {
     const got = box.loadKey(dir);
     need(got.source === 'secret-file', '来源不对：' + got.source);
     need(got.key.equals(key), 'key 不一致');
+    need(got.path === file, '密钥路径不对：' + got.path);
   } finally {
     if (prevFile === undefined) delete process.env.PTA_SECRET_FILE; else process.env.PTA_SECRET_FILE = prevFile;
     if (prevEnv !== undefined) process.env.PTA_SECRET = prevEnv;
@@ -78,9 +79,11 @@ check('显式密钥文件无效时不生成 data/.secret', () => {
   try {
     const got = box.loadKey(dir);
     need(got.ok === false && got.source === 'invalid-secret-file', '来源不对：' + JSON.stringify({ ok: got.ok, source: got.source }));
+    need(got.path === path.join(dir, 'missing-secret'), '无效密钥路径不对：' + got.path);
     need(!fs.existsSync(path.join(dir, '.secret')), '无效密钥文件时不该生成 data/.secret');
     const st = box.status(dir);
     need(st.ok === false && st.source === 'invalid-secret-file', 'status 不对：' + JSON.stringify(st));
+    need(st.path === path.join(dir, 'missing-secret'), 'status 密钥路径不对：' + st.path);
   } finally {
     if (prevFile === undefined) delete process.env.PTA_SECRET_FILE; else process.env.PTA_SECRET_FILE = prevFile;
     if (prevEnv !== undefined) process.env.PTA_SECRET = prevEnv;

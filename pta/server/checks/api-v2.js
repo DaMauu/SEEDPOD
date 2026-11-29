@@ -156,7 +156,7 @@ async function main() {
     need(j.ok, 'ok 不为 true');
     need(j.data.version, '缺少 version');
     need(/Fastify/i.test(j.data.stack.back), '后端栈没写 Fastify：' + j.data.stack.back);
-    need(j.data.crypto && typeof j.data.crypto.ok === 'boolean', '缺少凭据密钥状态');
+    need(j.data.crypto && typeof j.data.crypto.ok === 'boolean' && j.data.paths && j.data.paths.data === DATA && j.data.paths.log === path.join(DATA, 'seedpod.db') && j.data.crypto.path === path.join(DATA, '.secret'), '缺少运行路径：' + JSON.stringify({ crypto: j.data.crypto, paths: j.data.paths }));
   });
 
   await check('失败队列 API', async () => {

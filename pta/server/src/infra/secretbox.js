@@ -37,22 +37,22 @@ function loadKey(dataDir) {
   const previous = readKeyList(require('./env').read('SECRET_PREVIOUS','PTA_SECRET_PREVIOUS'));
   if (explicit) {
     const fromEnv = parseKey(explicit);
-    if (fromEnv) return { key: fromEnv, keys: [fromEnv].concat(previous), oldKeys: previous, keyId: keyId(fromEnv), source: 'env', ok: true };
+    if (fromEnv) return { key: fromEnv, keys: [fromEnv].concat(previous), oldKeys: previous, keyId: keyId(fromEnv), source: 'env', ok: true, path: '' };
     // 显式给了密钥但解不开：不要回退生成新 key，避免把旧密文“洗掉”
     console.warn('[seedpod] SECRET 格式不对，拒绝生成新 key');
     const fallback = fallbackKey('env:' + String(dataDir || ''));
-    return { key: fallback, keys: [fallback].concat(previous), oldKeys: previous, keyId: keyId(fallback), source: 'invalid-env-secret', ok: false, reason: 'SECRET 格式不对' };
+    return { key: fallback, keys: [fallback].concat(previous), oldKeys: previous, keyId: keyId(fallback), source: 'invalid-env-secret', ok: false, reason: 'SECRET 格式不对', path: '' };
   }
   const secretFile = String(require('./env').read('SECRET_FILE','PTA_SECRET_FILE') || '').trim();
   if (secretFile) {
     try {
       const k = parseKey(fs.readFileSync(secretFile, 'utf8'));
-      if (k) return { key: k, keys: [k].concat(previous), oldKeys: previous, keyId: keyId(k), source: 'secret-file', ok: true };
+      if (k) return { key: k, keys: [k].concat(previous), oldKeys: previous, keyId: keyId(k), source: 'secret-file', ok: true, path: path.resolve(secretFile) };
     } catch (e) { console.warn('[seedpod] ignored:', e && e.message ? e.message : e) }
     // 显式指定了密钥文件但读不到/无效：不要偷偷写 data/.secret
     console.warn('[seedpod] SECRET_FILE 读不到或格式不对，拒绝生成 data/.secret');
     const fallback = fallbackKey('file:' + String(dataDir || ''));
-    return { key: fallback, keys: [fallback].concat(previous), oldKeys: previous, keyId: keyId(fallback), source: 'invalid-secret-file', ok: false, reason: 'SECRET_FILE 读不到或格式不对' };
+    return { key: fallback, keys: [fallback].concat(previous), oldKeys: previous, keyId: keyId(fallback), source: 'invalid-secret-file', ok: false, reason: 'SECRET_FILE 读不到或格式不对', path: path.resolve(secretFile) };
   }
   const file = path.join(dataDir, '.secret');
   try {
@@ -61,7 +61,7 @@ function loadKey(dataDir) {
       /* 同目录 .secret.previous：一行一个旧 key，用于轮换过渡 */
       let old = previous.slice();
       try { old = old.concat(readKeyList(fs.readFileSync(file + '.previous', 'utf8'))); } catch (e) { /* 没有旧 key 文件 */ }
-      return { key: k, keys: [k].concat(old), oldKeys: old, keyId: keyId(k), source: 'file', ok: true };
+      return { key: k, keys: [k].concat(old), oldKeys: old, keyId: keyId(k), source: 'file', ok: true, path: file };
     }
   } catch (e) { console.warn('[seedpod] ignored:', e && e.message ? e.message : e) }
   const generated = crypto.randomBytes(32);
@@ -69,14 +69,14 @@ function loadKey(dataDir) {
     fs.writeFileSync(file, generated.toString('hex') + '\n', { mode: 0o600 });
   } catch (e) {
     const fallback = fallbackKey('memory:' + String(dataDir || ''));
-    return { key: fallback, keys: [fallback].concat(previous), oldKeys: previous, keyId: keyId(fallback), source: 'memory', ok: false, reason: '数据目录不可写，密钥只在内存' };
+    return { key: fallback, keys: [fallback].concat(previous), oldKeys: previous, keyId: keyId(fallback), source: 'memory', ok: false, reason: '数据目录不可写，密钥只在内存', path: file };
   }
-  return { key: generated, keys: [generated].concat(previous), oldKeys: previous, keyId: keyId(generated), source: 'generated', ok: true };
+  return { key: generated, keys: [generated].concat(previous), oldKeys: previous, keyId: keyId(generated), source: 'generated', ok: true, path: file };
 }
 
 function status(dataDir) {
   const k = loadKey(dataDir);
-  return { ok: k.ok !== false, source: k.source, reason: k.reason || '', keyId: k.keyId, oldKeys: (k.oldKeys || []).length };
+  return { ok: k.ok !== false, source: k.source, reason: k.reason || '', keyId: k.keyId, oldKeys: (k.oldKeys || []).length, path: k.path || '' };
 }
 
 function encrypt(plain, key) {
