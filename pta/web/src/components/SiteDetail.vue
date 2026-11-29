@@ -1108,7 +1108,7 @@ watch(host, function (h, old) {
 .site-expand .sd-compact.sd-single { grid-template-columns: minmax(0, 1fr); }
 .site-expand .sd-scroll { display: block; overflow-y: auto; }
 .site-expand .sd-form { grid-column: 1 / -1; max-width: none; }
-.watch-grid { display: grid; grid-template-columns: repeat(7, minmax(88px, 1fr)); gap: 10px; margin-top: 10px; overflow-x: auto; padding-bottom: 2px; }
+.watch-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 10px; overflow-x: visible; padding-bottom: 2px; }
 .watch-tile { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .watch-face { width: 100%; aspect-ratio: 1 / 1; padding: 12px 6px 10px; border: 1px solid #e5e8f5;
   border-radius: 50% 50% 18px 18px; background: linear-gradient(180deg, #f5f6ff, #fff);
@@ -1122,10 +1122,11 @@ watch(host, function (h, old) {
 .watch-tile.bad .wf-num { color: #b42318; }
 .wf-label { font-size: 11px; font-weight: 600; color: var(--ink); }
 .wf-sub { max-width: 100%; font-size: 9px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.watch-detail { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fcfcfd; }
-.watch-detail .sd-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid #f1f3f7; font-size: 11.5px; }
+.watch-detail { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fcfcfd; overflow-x: hidden; }
+.watch-detail .sd-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid #f1f3f7; font-size: 11.5px; flex-wrap: wrap; }
+.watch-detail .sd-row b { min-width: 0; max-width: 100%; overflow-wrap: anywhere; text-align: right; }
 .watch-detail .sd-row:first-child { border-top: 0; }
-@media (max-width: 600px) { .watch-grid { gap: 8px; } .watch-face { padding: 10px 4px 8px; } .wf-num { font-size: 23px; } }
+@media (max-width: 600px) { .watch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .watch-face { padding: 10px 4px 8px; } .wf-num { font-size: 23px; } .watch-detail { padding: 10px; } }
 .sd-unmatched { margin-top: 6px; font-size: 11px; color: var(--muted); }
 .sd-unmatched summary { cursor: pointer; color: var(--accent); }
 .sd-unmatched-row { display: flex; gap: 8px; padding: 3px 0; border-top: 1px solid #f1f3f7; }

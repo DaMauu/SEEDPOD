@@ -159,6 +159,32 @@ async function run() {
       need(where, r.items > 0, '站点列表没有行')
       need(where, r.first && r.first.right <= (await page.evaluate(() => innerWidth)) + 1, '站点行超出视口')
       need(where, r.name && r.name.sw <= r.name.cw + 1, '站点名被横向裁切')
+      /* 表盘和展开详情不能横向滚动：手机点开后应完整落在视口内 */
+      const first = page.locator('[data-view="sites"] .site-item').first()
+      await first.click()
+      await page.waitForTimeout(250)
+      for (const label of ['登录', '站点', 'Cookie', '识别', '覆盖']) {
+        const face = page.locator('#site-detail .watch-tile').filter({ hasText: label }).locator('.watch-face')
+        if (!(await face.count())) continue
+        await face.click()
+        await page.waitForTimeout(80)
+        const m = await page.evaluate(() => {
+          const grid = document.querySelector('#site-detail .watch-grid')
+          const detail = document.querySelector('#site-detail .watch-detail')
+          return {
+            iw: innerWidth,
+            doc: document.documentElement.scrollWidth,
+            grid: grid ? { cw: grid.clientWidth, sw: grid.scrollWidth } : null,
+            detail: detail ? { cw: detail.clientWidth, sw: detail.scrollWidth } : null
+          }
+        })
+        need(where + '-' + label, m.doc <= m.iw + 1, '详情页横向滚动 doc=' + m.doc + ' iw=' + m.iw)
+        need(where + '-' + label, m.grid && m.grid.sw <= m.grid.cw + 1, '表盘横向滚动 sw=' + (m.grid && m.grid.sw) + ' cw=' + (m.grid && m.grid.cw))
+        need(where + '-' + label, m.detail && m.detail.sw <= m.detail.cw + 1, '表盘详情横向溢出 sw=' + (m.detail && m.detail.sw) + ' cw=' + (m.detail && m.detail.cw))
+      }
+      const close = page.locator('#site-detail .sheet-x')
+      if (await close.count()) await close.click()
+      await page.waitForTimeout(150)
     }
 
     const checkSources = async (where) => {
