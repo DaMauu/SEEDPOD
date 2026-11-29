@@ -270,7 +270,7 @@ async function run() {
 
     const checkSettings = async (where) => {
       const r = await page.evaluate(() => {
-        const box = e => e ? { left: Math.round(e.getBoundingClientRect().left), top: Math.round(e.getBoundingClientRect().top), right: Math.round(e.getBoundingClientRect().right), w: Math.round(e.getBoundingClientRect().width) } : null
+        const box = e => e ? { left: Math.round(e.getBoundingClientRect().left), top: Math.round(e.getBoundingClientRect().top), right: Math.round(e.getBoundingClientRect().right), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) } : null
         const btns = [...document.querySelectorAll('[data-view="settings"] .set-card-head > button')]
         const stack = document.querySelector('[data-view="settings"] .set-stack')
         const cards = stack ? [...stack.querySelectorAll(':scope > .set-card')] : []
@@ -284,6 +284,7 @@ async function run() {
       if (r.iw > 900) {
         need(where, Math.abs(r.cards[0].top - r.cards[1].top) <= 1 && r.cards[0].left !== r.cards[1].left, '设置页桌面不是一行两卡：' + JSON.stringify(r.cards.slice(0, 2)))
         need(where, r.cards[0].w < r.iw * 0.6 && r.cards[1].w < r.iw * 0.6, '设置页卡片没有变窄')
+        need(where, Math.abs(r.cards[0].h - r.cards[1].h) <= 1, '设置页同一行卡片高度不一致：' + JSON.stringify(r.cards.slice(0, 2)))
       } else {
         need(where, r.cards[0].left === r.cards[1].left, '设置页手机不是单列')
       }

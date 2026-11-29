@@ -1393,7 +1393,7 @@
       "display": "block",
       "position": "static",
       "width": "336px",
-      "height": "1349.53px",
+      "height": "1307.53px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1413,16 +1413,16 @@
         12,
         89,
         336,
-        1350
+        1308
       ]
     },
     ".set-card": {
       "display": "block",
       "position": "static",
       "width": "336px",
-      "height": "508.734px",
-      "paddingTop": "16px",
-      "paddingBottom": "6px",
+      "height": "498.734px",
+      "paddingTop": "0px",
+      "paddingBottom": "2px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -1440,14 +1440,14 @@
         12,
         89,
         336,
-        509
+        499
       ]
     },
     ".set-fields": {
       "display": "block",
       "position": "static",
       "width": "292px",
-      "height": "348.562px",
+      "height": "370.562px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1465,18 +1465,18 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         34,
-        243,
+        215,
         292,
-        349
+        371
       ]
     },
     ".set-field": {
       "display": "flex",
       "position": "static",
       "width": "292px",
-      "height": "60.5938px",
+      "height": "62.5938px",
       "paddingTop": "4px",
-      "paddingBottom": "0px",
+      "paddingBottom": "2px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -1492,16 +1492,16 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         34,
-        243,
+        215,
         292,
-        61
+        63
       ]
     },
     ".main": {
       "display": "flex",
       "position": "static",
       "width": "360px",
-      "height": "1598.33px",
+      "height": "1556.33px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -1521,7 +1521,7 @@
         0,
         0,
         360,
-        1598
+        1556
       ]
     },
     ".dock": {
@@ -2973,7 +2973,7 @@
       "display": "block",
       "position": "static",
       "width": "366px",
-      "height": "1349.53px",
+      "height": "1307.53px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2993,16 +2993,16 @@
         12,
         89,
         366,
-        1350
+        1308
       ]
     },
     ".set-card": {
       "display": "block",
       "position": "static",
       "width": "366px",
-      "height": "508.734px",
-      "paddingTop": "16px",
-      "paddingBottom": "6px",
+      "height": "498.734px",
+      "paddingTop": "0px",
+      "paddingBottom": "2px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -3020,14 +3020,14 @@
         12,
         89,
         366,
-        509
+        499
       ]
     },
     ".set-fields": {
       "display": "block",
       "position": "static",
       "width": "322px",
-      "height": "348.562px",
+      "height": "370.562px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -3045,18 +3045,18 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         34,
-        243,
+        215,
         322,
-        349
+        371
       ]
     },
     ".set-field": {
       "display": "flex",
       "position": "static",
       "width": "322px",
-      "height": "60.5938px",
+      "height": "62.5938px",
       "paddingTop": "4px",
-      "paddingBottom": "0px",
+      "paddingBottom": "2px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -3072,16 +3072,16 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         34,
-        243,
+        215,
         322,
-        61
+        63
       ]
     },
     ".main": {
       "display": "flex",
       "position": "static",
       "width": "390px",
-      "height": "1598.33px",
+      "height": "1556.33px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -3101,7 +3101,7 @@
         0,
         0,
         390,
-        1598
+        1556
       ]
     },
     ".dock": {
@@ -4553,7 +4553,7 @@
       "display": "block",
       "position": "static",
       "width": "744px",
-      "height": "1307.25px",
+      "height": "1265.25px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -4573,16 +4573,16 @@
         12,
         89,
         744,
-        1307
+        1265
       ]
     },
     ".set-card": {
       "display": "block",
       "position": "static",
       "width": "744px",
-      "height": "490.344px",
-      "paddingTop": "16px",
-      "paddingBottom": "6px",
+      "height": "480.344px",
+      "paddingTop": "0px",
+      "paddingBottom": "2px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -4600,14 +4600,14 @@
         12,
         89,
         744,
-        490
+        480
       ]
     },
     ".set-fields": {
       "display": "block",
       "position": "static",
       "width": "700px",
-      "height": "348.562px",
+      "height": "370.562px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -4625,18 +4625,18 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         34,
-        225,
+        197,
         700,
-        349
+        371
       ]
     },
     ".set-field": {
       "display": "flex",
       "position": "static",
       "width": "700px",
-      "height": "60.5938px",
+      "height": "62.5938px",
       "paddingTop": "4px",
-      "paddingBottom": "0px",
+      "paddingBottom": "2px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -4652,16 +4652,16 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         34,
-        225,
+        197,
         700,
-        61
+        63
       ]
     },
     ".main": {
       "display": "flex",
       "position": "static",
       "width": "768px",
-      "height": "1556.05px",
+      "height": "1514.05px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -4681,7 +4681,7 @@
         0,
         0,
         768,
-        1556
+        1514
       ]
     },
     ".dock": {
@@ -6133,7 +6133,7 @@
       "display": "block",
       "position": "static",
       "width": "1166px",
-      "height": "691.562px",
+      "height": "568.562px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -6153,16 +6153,16 @@
         57,
         74,
         1166,
-        692
+        569
       ]
     },
     ".set-card": {
       "display": "block",
       "position": "static",
       "width": "577px",
-      "height": "361.781px",
-      "paddingTop": "16px",
-      "paddingBottom": "6px",
+      "height": "294.781px",
+      "paddingTop": "0px",
+      "paddingBottom": "2px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -6180,14 +6180,14 @@
         57,
         74,
         577,
-        362
+        295
       ]
     },
     ".set-fields": {
       "display": "block",
       "position": "static",
       "width": "533px",
-      "height": "264px",
+      "height": "229px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -6205,18 +6205,18 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         79,
-        166,
+        138,
         533,
-        264
+        229
       ]
     },
     ".set-field": {
       "display": "flex",
       "position": "static",
       "width": "533px",
-      "height": "44px",
+      "height": "38px",
       "paddingTop": "4px",
-      "paddingBottom": "0px",
+      "paddingBottom": "2px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -6232,9 +6232,9 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         79,
-        166,
+        138,
         533,
-        44
+        38
       ]
     },
     ".main": {

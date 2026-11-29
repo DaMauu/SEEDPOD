@@ -289,7 +289,7 @@ onUnmounted(() => {
 .set-card { background: #fff; border-radius: 14px; box-shadow: var(--shadow); padding: 22px 26px; }
 .set-card .set-h2 { font-size: 15px; }
 #set-panel { background: none; box-shadow: none; padding: 0; overflow: visible; max-height: none; }
-.set-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.set-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
 .set-stack .set-card { padding: 20px 26px 8px; }
 .set-stack .set-h2 { font-size: 15px; }
 .set-stack .set-desc { font-size: 11.5px; margin-bottom: 2px; }
@@ -352,4 +352,7 @@ onUnmounted(() => {
 @media (max-width: 1000px) {
 #set-panel .set-fields .set-field .ctl .fixed-val.ref { padding: 0; }
 }
+#set-panel .set-stack .set-card { padding-top: 0; padding-bottom: 2px; }
+#set-panel .set-card-head { padding: 10px 22px 8px; }
+#set-panel .set-fields .set-field { min-height: 38px; padding-top: 2px; padding-bottom: 2px; }
 </style>
