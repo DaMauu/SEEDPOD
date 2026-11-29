@@ -310,6 +310,7 @@ async function run() {
         const logCard = logs ? logs.closest('.card') : null
         const msgs = [...document.querySelectorAll('[data-view="dashboard"] #dash-logs .msg')]
         const stat = document.querySelector('[data-view="dashboard"] .stat-card')
+        const pending = document.querySelector('[data-view="dashboard"] #dash-pending')
         const iw = innerWidth
         return {
           n: cards.length,
@@ -317,6 +318,8 @@ async function run() {
           heights: allCards.map(c => Math.round(c.getBoundingClientRect().height)),
           clips: allCards.map(c => ({ clip: c.scrollHeight - c.clientHeight, top: Math.round(c.getBoundingClientRect().top), title: (c.querySelector('.panel-head h2') || {}).textContent || '' })),
           statClip: stat ? stat.scrollHeight - stat.clientHeight : 0,
+          logOverflow: logs ? getComputedStyle(logs).overflowY : '',
+          pendingOverflow: pending ? getComputedStyle(pending).overflowY : '',
           logs: box(logs),
           logCard: box(logCard),
           msgs: msgs.map(box),
@@ -324,6 +327,8 @@ async function run() {
         }
       })
       need(where, r.n > 0, '总览统计卡没有渲染')
+      need(where, r.logOverflow === 'auto' || r.logOverflow === 'scroll', '实时日志没有鼠标滚动：' + r.logOverflow)
+      need(where, r.pendingOverflow === 'auto' || r.pendingOverflow === 'scroll', '待审核没有鼠标滚动：' + r.pendingOverflow)
       r.clips.forEach(x => need(where, x.clip <= 1, '首页卡片内容超出：' + JSON.stringify(x)))
       r.cards.forEach(x => {
         need(where, x && x.right <= r.iw + 1, '总览统计卡超出视口：' + JSON.stringify({ card: x, iw: r.iw }))
