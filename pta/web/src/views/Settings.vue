@@ -292,7 +292,8 @@ onUnmounted(() => {
 .set-card { background: #fff; border-radius: 14px; box-shadow: var(--shadow); padding: 22px 26px; }
 .set-card .set-h2 { font-size: 15px; }
 #set-panel { background: none; box-shadow: none; padding: 0; overflow: visible; max-height: none; }
-.set-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.set-stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.set-stack > .set-card { min-width: 0; }
 .set-stack .set-card { padding: 20px 26px 8px; }
 .set-stack .set-h2 { font-size: 15px; }
 .set-stack .set-desc { font-size: 11.5px; margin-bottom: 2px; }
@@ -340,7 +341,10 @@ onUnmounted(() => {
 #set-panel .set-card-head .set-desc { margin: 0; border: 0; padding: 0; }
 #set-panel .set-card-head .set-save { height: 28px; padding: 0 14px; font-size: 11.5px; border-radius: 8px; flex: 0 0 auto; }
 #set-panel .set-card > .set-h2, #set-panel .set-card > .set-desc { display: none; }
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
+.set-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
 .set-stack { grid-template-columns: minmax(0, 1fr); }
 .set-card { padding: 14px; }
 #set-panel .set-card-head .set-card-t { flex: 1 1 100%; }
@@ -349,9 +353,7 @@ onUnmounted(() => {
 @media (max-width: 1000px) {
 #set-panel .set-fields .set-field .ctl { width: 100%; }
 }
-@media (max-width: 1000px) {
-#set-panel .set-fields .set-field .ctl .fixed-val { white-space: normal; height: auto; min-height: 34px; line-height: 1.5; overflow-wrap: anywhere; }
-}
+#set-panel .set-fields .set-field .ctl .fixed-val { white-space: normal; height: auto; min-height: 28px; line-height: 1.45; overflow-wrap: anywhere; max-width: 100%; text-align: right; }
 @media (max-width: 1000px) {
 #set-panel .set-fields .set-field .ctl .fixed-val.ref { padding: 0; }
 }

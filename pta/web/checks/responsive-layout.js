@@ -270,23 +270,39 @@ async function run() {
 
     const checkSettings = async (where) => {
       const r = await page.evaluate(() => {
-        const box = e => e ? { left: Math.round(e.getBoundingClientRect().left), top: Math.round(e.getBoundingClientRect().top), right: Math.round(e.getBoundingClientRect().right), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) } : null
+        const box = e => e ? { left: Math.round(e.getBoundingClientRect().left), top: Math.round(e.getBoundingClientRect().top), right: Math.round(e.getBoundingClientRect().right), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height), cw: e.clientWidth, sw: e.scrollWidth } : null
         const btns = [...document.querySelectorAll('[data-view="settings"] .set-card-head > button')]
         const stack = document.querySelector('[data-view="settings"] .set-stack')
         const cards = stack ? [...stack.querySelectorAll(':scope > .set-card')] : []
-        return { iw: innerWidth, buttons: btns.map(b => ({ t: b.textContent.trim(), right: Math.round(b.getBoundingClientRect().right), cw: b.clientWidth, sw: b.scrollWidth })), cards: cards.map(box) }
+        const ctls = stack ? [...stack.querySelectorAll('.set-field .ctl')] : []
+        return { iw: innerWidth, docSw: document.documentElement.scrollWidth, buttons: btns.map(b => ({ t: b.textContent.trim(), right: Math.round(b.getBoundingClientRect().right), cw: b.clientWidth, sw: b.scrollWidth })), cards: cards.map(box), ctls: ctls.map(box) }
       })
       r.buttons.forEach(b => {
         need(where, b.right <= r.iw + 1, '设置按钮超出视口：' + b.t)
         need(where, b.sw <= b.cw + 1, '设置按钮文字溢出：' + b.t)
       })
-      need(where, r.cards.length >= 2, '设置页卡片数量不足')
-      if (r.iw > 900) {
-        need(where, Math.abs(r.cards[0].top - r.cards[1].top) <= 1 && r.cards[0].left !== r.cards[1].left, '设置页桌面不是一行两卡：' + JSON.stringify(r.cards.slice(0, 2)))
-        need(where, r.cards[0].w < r.iw * 0.6 && r.cards[1].w < r.iw * 0.6, '设置页卡片没有变窄')
-        need(where, Math.abs(r.cards[0].h - r.cards[1].h) <= 1, '设置页同一行卡片高度不一致：' + JSON.stringify(r.cards.slice(0, 2)))
+      need(where, r.docSw <= r.iw + 1, '设置页横向溢出：' + r.docSw + ' > ' + r.iw)
+      need(where, r.cards.length >= 3, '设置页卡片数量不足')
+      r.cards.forEach(c => {
+        need(where, c && c.right <= r.iw + 1, '设置卡片超出视口：' + JSON.stringify(c))
+        need(where, c && c.sw <= c.cw + 1, '设置卡片内容横向溢出：' + JSON.stringify(c))
+      })
+      r.ctls.forEach(c => need(where, c && c.sw <= c.cw + 1, '设置控件横向溢出：' + JSON.stringify(c)))
+      const cols = r.iw >= 1200 ? 3 : (r.iw > 700 ? 2 : 1)
+      if (cols === 3) {
+        need(where, Math.abs(r.cards[0].top - r.cards[1].top) <= 1 && Math.abs(r.cards[1].top - r.cards[2].top) <= 1, '设置页桌面不是一行三卡：' + JSON.stringify(r.cards))
+        need(where, r.cards[0].left < r.cards[1].left && r.cards[1].left < r.cards[2].left, '设置页三卡没有横向排开：' + JSON.stringify(r.cards))
+        need(where, r.cards.every(c => c.w < r.iw * 0.45), '设置页三卡没有变窄：' + JSON.stringify(r.cards))
+        const hs = r.cards.map(c => c.h)
+        need(where, Math.max.apply(null, hs) - Math.min.apply(null, hs) <= 1, '设置页同一行三卡高度不一致：' + JSON.stringify(hs))
+      } else if (cols === 2) {
+        need(where, Math.abs(r.cards[0].top - r.cards[1].top) <= 1 && r.cards[0].left !== r.cards[1].left, '设置页中屏不是两列：' + JSON.stringify(r.cards.slice(0, 2)))
+        need(where, r.cards[2].top > r.cards[0].top && r.cards[2].left === r.cards[0].left, '设置页第三张卡没有换行到左侧：' + JSON.stringify(r.cards))
+        need(where, r.cards[0].w < r.iw * 0.6 && r.cards[1].w < r.iw * 0.6, '设置页两列没有变窄')
+        need(where, Math.abs(r.cards[0].h - r.cards[1].h) <= 1, '设置页两列卡片高度不一致：' + JSON.stringify(r.cards.slice(0, 2)))
       } else {
-        need(where, r.cards[0].left === r.cards[1].left, '设置页手机不是单列')
+        need(where, r.cards.every(c => c.left === r.cards[0].left), '设置页手机不是单列：' + JSON.stringify(r.cards))
+        need(where, r.cards[0].top < r.cards[1].top && r.cards[1].top < r.cards[2].top, '设置页手机卡片没有纵向排开：' + JSON.stringify(r.cards))
       }
     }
 
