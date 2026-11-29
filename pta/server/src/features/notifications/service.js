@@ -1,7 +1,8 @@
 /* 通知：Telegram 优先，通用 webhook 兜底。
-   token/chat 优先读环境变量；没有就用面板加密保存的配置（token AES-GCM）。
+   优先级：环境变量 → data/secrets.env → 旧版面板配置（兼容 AES-GCM）。
    接口只回是否配置/来源/chat，不回 token。 */
 const secretbox = require('../../infra/secretbox');
+const secrets = require('../../infra/secrets-file');
 const urlGuard = require('../../infra/url-guard');
 const COOLDOWNS = new Map();
 function cooldownKey(t, c) { return String((t && t.api) || '') + '|' + String((t && t.chat) || '') + '|' + String((c && c.webhook) || ''); }
@@ -29,9 +30,13 @@ function makeNotify(ctx) {
   }
   function readCfg() {
     const c = rawCfg();
+    const file = secrets.readAll(DATA_DIR);
     return {
-      events: ['off', 'error', 'always'].indexOf(c.notifyEvents) >= 0 ? c.notifyEvents : 'error',
-      webhook: String(require('../../infra/env').read('NOTIFY_WEBHOOK','PTA_NOTIFY_WEBHOOK') || webhookOf(c) || '').trim()
+      events: (function () {
+        const e = String(require('../../infra/env').read('NOTIFY_EVENTS', 'PTA_NOTIFY_EVENTS') || file.NOTIFY_EVENTS || c.notifyEvents || '');
+        return ['off', 'error', 'always'].indexOf(e) >= 0 ? e : 'error';
+      })(),
+      webhook: String(require('../../infra/env').read('NOTIFY_WEBHOOK','PTA_NOTIFY_WEBHOOK') || file.NOTIFY_WEBHOOK || webhookOf(c) || '').trim()
     };
   }
   function configCreds() {
@@ -47,6 +52,10 @@ function makeNotify(ctx) {
     const envToken = String(process.env.TELEGRAM_BOT_TOKEN || '').trim();
     const envChat = String(process.env.TELEGRAM_ALLOWED_USER_ID || process.env.TELEGRAM_CHAT_ID || '').trim();
     if (envToken && envChat) return { token: envToken, chat: envChat, source: 'env', api: api };
+    const file = secrets.readAll(DATA_DIR);
+    const fileToken = String(file.TELEGRAM_BOT_TOKEN || '').trim();
+    const fileChat = String(file.TELEGRAM_CHAT_ID || '').trim();
+    if (fileToken && fileChat) return { token: fileToken, chat: fileChat, source: 'file', api: api };
     const c = configCreds();
     if (c.token && c.chat) return { token: c.token, chat: c.chat, source: 'config', api: api };
     return { token: '', chat: '', source: '', api: api };
@@ -59,7 +68,8 @@ function makeNotify(ctx) {
       chat: t.chat,
       webhook: !!c.webhook,
       events: c.events,
-      channel: t.token && t.chat ? 'telegram' : (c.webhook ? 'webhook' : '')
+      channel: t.token && t.chat ? 'telegram' : (c.webhook ? 'webhook' : ''),
+      secretsFile: secrets.FILE
     };
   }
   function sanitize(s) {

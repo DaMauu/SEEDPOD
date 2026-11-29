@@ -50,16 +50,20 @@
         </div>
         <div class="set-fields">
           <div class="set-field">
-            <div class="lbl"><span>Telegram</span><i>环境变量或面板配置</i></div>
-            <div class="ctl"><span class="fixed-val ref">{{ notify.telegram ? ('已配置 · ' + (notify.source === 'env' ? '环境变量' : '面板')) : '未配置' }}</span></div>
+            <div class="lbl"><span>Telegram</span><i>环境变量优先，其次 data/secrets.env</i></div>
+            <div class="ctl"><span class="fixed-val ref">{{ notify.telegram ? ('已配置 · ' + (notify.source === 'env' ? '环境变量' : (notify.source === 'file' ? 'secrets.env' : '旧面板配置'))) : '未配置' }}</span></div>
           </div>
           <div class="set-field">
-            <div class="lbl"><span>Bot Token</span><i>环境变量优先；面板保存后 AES-GCM 加密，不回显</i></div>
+            <div class="lbl"><span>Bot Token</span><i>环境变量优先；面板保存到 data/secrets.env（0600），不回显</i></div>
             <div class="ctl"><input v-model="notify.token" class="input" type="password" :disabled="notify.source === 'env'" :placeholder="notify.source === 'env' ? '由环境变量提供' : (notify.telegram ? '已保存；留空不改' : '粘贴 Bot Token')" autocomplete="new-password"></div>
           </div>
           <div class="set-field">
             <div class="lbl"><span>Chat ID</span><i>你的 Telegram 用户 ID；群组可填负数</i></div>
             <div class="ctl"><input v-model="notify.chat" class="input" :disabled="notify.source === 'env'" placeholder="如 123456789"></div>
+          </div>
+          <div class="set-field">
+            <div class="lbl"><span>密钥文件</span><i>明文 KEY=VALUE；机器用户负责保护</i></div>
+            <div class="ctl"><span class="fixed-val ref">data/{{ notify.secretsFile || 'secrets.env' }}</span></div>
           </div>
           <div class="set-field">
             <div class="lbl"><span>发送时机</span></div>
@@ -71,8 +75,8 @@
               </select>
             </div>
           </div>
-          <div v-if="notify.source === 'config'" class="set-field">
-            <div class="lbl"><span>清除面板凭据</span><i>不影响环境变量</i></div>
+          <div v-if="notify.source === 'config' || notify.source === 'file'" class="set-field">
+            <div class="lbl"><span>清除文件凭据</span><i>只清 secrets.env，不影响环境变量</i></div>
             <div class="ctl"><button class="btn ghost slim danger" type="button" @click="clearNotify">清除</button></div>
           </div>
           <div v-if="notify.testMsg" class="set-field">
@@ -123,7 +127,7 @@ import { toast, confirmBox, loggedIn, viewVisible } from '../utils/ui'
 const version = ref('读取中…')
 const user = ref('读取中…')
 const account = reactive({ user: '', current: '', next: '', confirm: '', saving: false, msg: '' })
-const notify = reactive({ telegram: false, webhook: false, source: '', chat: '', token: '', events: 'error', saving: false, testing: false, testMsg: '' })
+const notify = reactive({ telegram: false, webhook: false, source: '', chat: '', token: '', events: 'error', secretsFile: 'secrets.env', saving: false, testing: false, testMsg: '' })
 const keyState = reactive({ ok: null, source: '', reason: '' })
 let timer = null
 let loaded = false
@@ -197,6 +201,7 @@ function applyNotify(d) {
   notify.source = d.source || ''
   notify.chat = d.chat || ''
   notify.events = d.events || 'error'
+  notify.secretsFile = d.secretsFile || notify.secretsFile
 }
 async function saveNotify() {
   if (notify.saving) return
@@ -217,13 +222,13 @@ async function saveNotify() {
   notify.saving = false
 }
 function clearNotify() {
-  confirmBox('清除面板凭据', '只清面板保存的 Telegram token/chat，环境变量不受影响。继续？', async () => {
+  confirmBox('清除文件凭据', '只清 data/secrets.env 里的 Telegram token/chat，环境变量不受影响。继续？', async () => {
     try {
       const j = await (await fetch('/api/notify', {
         method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ clearTelegram: true })
       })).json()
-      if (j && j.ok) { notify.token = ''; notify.chat = ''; applyNotify(j.data); toast('已清除面板凭据') }
+      if (j && j.ok) { notify.token = ''; notify.chat = ''; applyNotify(j.data); toast('已清除文件凭据') }
       else toast((j && j.error && j.error.message) || '清除失败')
     } catch (err) { toast('清除失败') }
   })

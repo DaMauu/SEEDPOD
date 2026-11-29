@@ -2,11 +2,13 @@
 
 ## 现状
 
-- 凭据、下载器密码、通知 token：`secretbox` AES-256-GCM，密文 `v2:<keyId>:<payload>`。
+- 通知 Bot Token / Chat ID / webhook：优先环境变量，其次 `data/secrets.env`（明文 `KEY=VALUE`，0600）；旧版 AES-GCM 配置仍兼容读取。
+- 站点 cookie、下载器密码：`secretbox` AES-256-GCM，密文 `v2:<keyId>:<payload>`。
 - 旧密文 `v1:` 仍可解；keyId 只用于选 key，不泄露密钥。
 - 当前 key：`PTA_SECRET` → `PTA_SECRET_FILE` → `data/.secret`（自动生成，0600）。
 - 旧 key：`PTA_SECRET_PREVIOUS`（逗号/空白分隔）或 `data/.secret.previous`（一行一个）。
 - 站点包密钥：`PTA_SITE_PACK_KEY`，旧 key 放 `PTA_SITE_PACK_KEY_PREVIOUS`。
+- `data/secrets.env` 是通用明文密钥文件（`KEY=VALUE`），默认 0600；不加密，由安装机器的用户负责保护、备份和权限。环境变量优先于该文件。
 
 ## 轮换步骤
 

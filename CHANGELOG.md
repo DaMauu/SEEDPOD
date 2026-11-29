@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.7.755 · 2026-11-29
+
+### 通知密钥改存通用 secrets.env
+- Telegram Bot Token、Chat ID、webhook 改为存 `data/secrets.env`（明文 `KEY=VALUE`，默认 0600），不再用面板 AES-GCM。
+- 优先级：环境变量 → `data/secrets.env` → 旧版加密配置（兼容读取）。
+- 面板显示密钥文件位置；备份包含 `secrets.env`；站点 cookie、下载器密码仍保持 AES-GCM。
+- 新增 secrets 文件检查和通知文件来源检查；全量 `run.sh` 通过。
+
 ## v0.7.754 · 2026-11-29
 
 ### 设置页去掉卡片说明文字

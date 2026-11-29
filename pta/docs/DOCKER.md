@@ -98,7 +98,7 @@ curl -s http://127.0.0.1:8080/api/health
 
 两种方式，环境变量优先：
 
-1. **面板**：设置 → 通知，填 Bot Token 和 Chat ID，保存后点「发送测试」。token 用 AES-GCM 存 `/data/seedpod.db`，接口只回是否配置，不回显 token。
+1. **面板**：设置 → 通知，填 Bot Token 和 Chat ID，保存后点「发送测试」。配置写入 `/data/secrets.env`（明文 `KEY=VALUE`，0600），不加密；接口只回是否配置，不回显 token。安装机器的用户负责保护这个文件。
 2. **compose `.env`**：
 
 ```bash

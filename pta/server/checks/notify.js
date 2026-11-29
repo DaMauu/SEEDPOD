@@ -90,6 +90,20 @@ async function main() {
     need(st.chat === '12345', 'chat 没回给面板：' + st.chat);
   });
 
+  await check('secrets.env 可作为 token 来源', async function () {
+    const secrets = require(path.join(ROOT, 'server', 'src', 'infra', 'secrets-file.js'));
+    secrets.setMany(DATA, { TELEGRAM_BOT_TOKEN: 'file-token', TELEGRAM_CHAT_ID: '54321' });
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const chat = process.env.TELEGRAM_ALLOWED_USER_ID;
+    delete process.env.TELEGRAM_BOT_TOKEN;
+    delete process.env.TELEGRAM_ALLOWED_USER_ID;
+    const st = makeNotify(ctx()).status();
+    if (token !== undefined) process.env.TELEGRAM_BOT_TOKEN = token; else delete process.env.TELEGRAM_BOT_TOKEN;
+    if (chat !== undefined) process.env.TELEGRAM_ALLOWED_USER_ID = chat; else delete process.env.TELEGRAM_ALLOWED_USER_ID;
+    secrets.setMany(DATA, { TELEGRAM_BOT_TOKEN: '', TELEGRAM_CHAT_ID: '' });
+    need(st.telegram === true && st.source === 'file' && st.chat === '54321', '文件来源没生效：' + JSON.stringify(st));
+  });
+
   await check('失败事件发到 Telegram', async function () {
     const r = await notify.send('publish.failed', 'SEEDPOD 发布失败 · q_0001');
     need(r.ok === true && r.channel === 'telegram', '发送结果不对：' + JSON.stringify(r));
