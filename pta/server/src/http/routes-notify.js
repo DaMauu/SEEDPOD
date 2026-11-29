@@ -65,7 +65,7 @@ module.exports = function (app, ctx) {
   });
 
   app.post('/api/notify/test', async (req, reply) => {
-    const r = await notify.send('test', 'SEEDPOD 通知测试 · ' + now(), {}, { force: true });
+    const r = await notify.send('test', '无人之境 通知测试 · ' + now(), {}, { force: true });
     if (r.skipped) return bad(reply, 'NO_CHANNEL', '通知通道未配置：环境变量或 data/setting.env 缺 Telegram token/chat', 409);
     if (!r.ok) return bad(reply, 'NOTIFY_FAILED', r.error || '发送失败', 502);
     return ok(reply, { channel: r.channel, status: r.status });

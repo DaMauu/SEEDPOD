@@ -127,10 +127,10 @@ function makeScheduler(ctx, deps) {
             let extra = phaseFail ? ' · 阶段失败 ' + phaseFail + (firstErr ? '（' + firstErr.phase + '/' + firstErr.code + '）' : '') : '';
             if (heldOld) extra += ' · 源种超 24h 未完成 ' + heldOld;
             notifyTried = true;
-            notifyResult = await ctx.notify.send('scheduler.error', 'SEEDPOD 调度：抓取失败 ' + crawlFail + ' · 送审入选 ' + selected + ' · 发布失败 ' + pubFail + ' · 重试失败 ' + retryFail + extra, { steps: steps });
+            notifyResult = await ctx.notify.send('scheduler.error', '无人之境 调度：抓取失败 ' + crawlFail + ' · 送审入选 ' + selected + ' · 发布失败 ' + pubFail + ' · 重试失败 ' + retryFail + extra, { steps: steps });
           } else if (ctx.notify.status().events === 'always') {
             notifyTried = true;
-            notifyResult = await ctx.notify.send('scheduler.run', 'SEEDPOD 调度完成：送审入选 ' + selected, { steps: steps });
+            notifyResult = await ctx.notify.send('scheduler.run', '无人之境 调度完成：送审入选 ' + selected, { steps: steps });
           }
         } catch (e2) { console.warn('[seedpod] scheduler notify failed:', e2 && e2.message ? e2.message : e2) }
       }
@@ -177,7 +177,7 @@ function makeScheduler(ctx, deps) {
       const msg = String(e && e.message || e).slice(0, 300);
       if (ctx.logEvent) ctx.logEvent('error', '调度', '失败 · ' + msg.slice(0, 160));
       if (ctx.notify) {
-        try { await ctx.notify.send('scheduler.error', 'SEEDPOD 调度失败：' + msg); } catch (e2) { console.warn('[seedpod] scheduler error notify failed:', e2 && e2.message ? e2.message : e2) }
+        try { await ctx.notify.send('scheduler.error', '无人之境 调度失败：' + msg); } catch (e2) { console.warn('[seedpod] scheduler error notify failed:', e2 && e2.message ? e2.message : e2) }
       }
       /* 失败落库本身也可能失败（磁盘/SQLite），不能让它再抛出把 finally 之外的调用方打崩 */
       try { save(Object.assign({}, s, { lastRunAt: Date.now(), lastError: msg })); }

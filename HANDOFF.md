@@ -1,14 +1,14 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-11-30 02:15（当前 v0.7.764；新窗口先读「当前交接」）
+最后更新：2026-11-30 02:35（当前 v0.7.765；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.764`，提交 `ba19c98e`；已推送并部署。
-- 线上：`/api/health` 返回 200（0.7.764，306 站，205 个 cookie）；`seedpod` active。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.764）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 版本：`0.7.765`，提交待推；检查通过后推送部署。
+- 线上：当前为 0.7.764；部署 0.7.765 后补探活结果。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.765）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上仍是 `PANEL_PASS_HASH`；0.7.764 起下次登录成功自动转 `PANEL_PASS` 明文，也可在设置页改密。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。旧密码仍是哈希，0.7.764 起下次登录自动转明文。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -66,6 +66,7 @@
 46. 设置页标签截断修复（标签自适应、控件 200px）；通知测试按钮移入 Telegram 行；三卡头 57px、字段行 44px 对齐。
 47. 面板密码改为只写明文，不再生成 `PANEL_PASS_HASH`；旧哈希只读兼容，改密后删除。Telegram token/chat 已从备份恢复。
 48. 登录成功时自动把旧 `PANEL_PASS_HASH` 换成 `PANEL_PASS` 明文；写失败不挡登录。
+49. 面板显示名改为“无人之境”，覆盖顶栏/登录/标题/页脚/通知前缀；仓库与服务名仍为 SEEDPOD。
 
 ### 体检结论（只记事实）
 

@@ -4,7 +4,7 @@
       <div class="topbar">
         <a class="brand" href="#dashboard" title="回总览">
           <img class="top-logo" :src="whale" alt="">
-          <span class="brand-name">SEEDPOD</span>
+          <span class="brand-name">{{ BRAND }}</span>
           <span class="brand-sub">原盘转载面板</span>
         </a>
         <div class="topbar-right">
@@ -39,7 +39,7 @@
 
   <div v-if="loginOpen" class="login-mask" id="login-mask">
     <form class="login-card" id="login-form" autocomplete="on" @submit.prevent="submitLogin">
-      <div class="login-brand"><img :src="whale" alt=""><b>SEEDPOD</b><span>原盘转载面板</span></div>
+      <div class="login-brand"><img :src="whale" alt=""><b>{{ BRAND }}</b><span>原盘转载面板</span></div>
       <h2>登录</h2>
       <label class="login-field"><span>用户名</span>
         <input id="login-user" v-model="login.user" class="input" autocomplete="username" placeholder="admin"></label>
@@ -80,6 +80,7 @@ import Changelog from './views/Changelog.vue'
 import Settings from './views/Settings.vue'
 import { reportError } from './utils/errors'
 
+const BRAND = '无人之境'
 const VIEWS = [
   { key: 'dashboard', label: '总览', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z' },
   { key: 'sites', label: '站点', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.8 5.7 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.7-3.8-9S9.5 5.5 12 3z' },
@@ -135,7 +136,7 @@ function applyHash() {
   if (!VIEWS.some(function (v) { return v.key === key; })) key = 'dashboard'
   current.value = key
   window.__ptaCurrent = key
-  document.title = currentMeta.value.title + ' · SEEDPOD'
+  document.title = currentMeta.value.title + ' · ' + BRAND
   loadStats()
   /* Vue 更新 hidden 是异步的；下一拍再发一次事件，让页面组件在可见后拉数据 */
   setTimeout(function () {
@@ -200,7 +201,7 @@ function loadDev() {
     .then(function (j) {
       if (!j || !j.ok || !j.data) return
       const d = j.data, c = d.counts || {}
-      devText.value = 'SEEDPOD v' + (d.version || '—') + ' · 开发 ' + (d.devDate || '—') +
+      devText.value = BRAND + ' v' + (d.version || '—') + ' · 开发 ' + (d.devDate || '—') +
         ' · 前端 ' + ((d.stack && d.stack.front) || '—') + ' · 后端 ' + ((d.stack && d.stack.back) || '—') +
         ' · 页面 ' + (c.pages || 0) + ' · 接口 ' + (c.endpoints || 0) +
         ' · 站点 ' + (c.sites || 0) + ' · 待审 ' + (c.queue || 0) + ' · 下载器 ' + (c.downloaders || 0) +

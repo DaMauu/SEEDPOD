@@ -341,7 +341,7 @@ module.exports = function (app, ctx) {
     const r = await targetService.upload(req.params.host, b);
     if (!r.ok) {
       if (ctx.notify) {
-        ctx.notify.send('target.failed', 'SEEDPOD 目标站提交失败：' + req.params.host + ' · ' + (r.message || r.code),
+        ctx.notify.send('target.failed', '无人之境 目标站提交失败：' + req.params.host + ' · ' + (r.message || r.code),
           { host: req.params.host, id: (req.body && req.body.queueId) || '' }).catch(function (e) { console.warn('[seedpod] notify failed:', e && e.message ? e.message : e) });
       }
       return bad(reply, r.code, r.message, r.http || 400);
@@ -365,7 +365,7 @@ module.exports = function (app, ctx) {
     const r = await targetService.uploadMany(b);
     if (!r.ok) {
       if (ctx.notify) {
-        ctx.notify.send('target.failed', 'SEEDPOD 目标站提交失败：' + (r.message || r.code),
+        ctx.notify.send('target.failed', '无人之境 目标站提交失败：' + (r.message || r.code),
           { id: req.params.id, code: r.code || '' }).catch(function (e) { console.warn('[seedpod] notify failed:', e && e.message ? e.message : e) });
       }
       return bad(reply, r.code, r.message, r.http || 400);
@@ -373,7 +373,7 @@ module.exports = function (app, ctx) {
     if (b.dryRun === false && ctx.notify) {
       ((r.data && r.data.targets) || []).forEach(function (t) {
         if (!t || t.ok || t.skipped) return;
-        ctx.notify.send('target.failed', 'SEEDPOD 目标站提交失败：' + t.host + ' · ' + (t.message || t.code),
+        ctx.notify.send('target.failed', '无人之境 目标站提交失败：' + t.host + ' · ' + (t.message || t.code),
           { id: req.params.id, host: t.host, code: t.code || '' }).catch(function (e) { console.warn('[seedpod] notify failed:', e && e.message ? e.message : e) });
       });
     }

@@ -107,7 +107,7 @@ async function main() {
     const csp = r.headers.get('content-security-policy') || '';
     need(/frame-ancestors 'none'/.test(csp), '缺少 CSP frame-ancestors');
     const html = await r.text();
-    need(/SEEDPOD/.test(html), '首页没有 SEEDPOD');
+    need(/无人之境/.test(html), '首页没有 无人之境');
   });
 
   await check('未登录访问接口返回 401', async () => {

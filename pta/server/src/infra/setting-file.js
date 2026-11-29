@@ -75,7 +75,7 @@ function writeAll(dataDir, obj) {
   const file = fileOf(dataDir);
   const dir = path.dirname(file);
   fs.mkdirSync(dir, { recursive: true });
-  const lines = ['# SEEDPOD 通用设置/密钥文件（明文，0600）', '# 机器用户自行保护；不要提交到仓库', ''];
+  const lines = ['# 无人之境 通用设置/密钥文件（明文，0600）', '# 机器用户自行保护；不要提交到仓库', ''];
   Object.keys(obj).sort().forEach(function (k) {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k)) return;
     const v = String(obj[k] == null ? '' : obj[k]);

@@ -15,8 +15,9 @@ const CHECK_SHOTS = process.argv.indexOf('--shots') >= 0;
 const PORT = Number(process.env.PTA_CHECK_PORT || 8105);
 const BASE = 'http://127.0.0.1:' + PORT;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-uiv-'));
-const DATA = path.join(TMP, 'data');
-fs.mkdirSync(DATA);
+const DATA = path.join(os.tmpdir(), 'pta-uiv-data');
+fs.rmSync(DATA, { recursive: true, force: true });
+fs.mkdirSync(DATA, { recursive: true });
 const VIEWS = ['dashboard', 'sites', 'crawl', 'queue', 'sources', 'logs', 'settings'];
 const WIDTHS = [360, 390, 768, 1280];
 const SELECTORS = {
@@ -128,6 +129,7 @@ function collectScript(args) {
     console.log('已写入 UI computed/截图基线：' + OUT);
     console.log(JSON.stringify({ snapshots: Object.keys(current).length }));
     fs.rmSync(TMP, { recursive: true, force: true });
+    fs.rmSync(DATA, { recursive: true, force: true });
     return;
   }
   const base = JSON.parse(fs.readFileSync(OUT, 'utf8'));
@@ -181,8 +183,10 @@ function collectScript(args) {
     console.log('UI 截图基线不一致 ' + shotDiffs.length + ' 项：');
     shotDiffs.slice(0, 20).forEach(function (d) { console.log('  ' + d); });
     fs.rmSync(TMP, { recursive: true, force: true });
+    fs.rmSync(DATA, { recursive: true, force: true });
     process.exit(1);
   }
   fs.rmSync(TMP, { recursive: true, force: true });
+  fs.rmSync(DATA, { recursive: true, force: true });
   console.log('UI computed/截图基线一致：' + Object.keys(current).length + ' 个页面/宽度快照');
 })();
