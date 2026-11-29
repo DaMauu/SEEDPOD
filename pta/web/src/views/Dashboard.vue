@@ -325,6 +325,6 @@ onUnmounted(() => {
 .stat-card, .status-card { width: 100%; height: auto; min-width: 0; }
 .bento-top > .card, .bento-bottom > .card { height: auto; min-width: 0; }
 .card:has(#dash-logs), #dash-logs, #dash-logs .list-item { min-width: 0; }
-#dash-logs { margin-left: 0; margin-right: 0; }
+#dash-logs { margin: 2px 0 0; padding: 10px 12px; border-radius: 10px; max-width: 100%; box-sizing: border-box; }
 }
 </style>

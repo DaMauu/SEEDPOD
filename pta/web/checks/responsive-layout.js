@@ -303,15 +303,17 @@ async function run() {
 
     const checkDashboard = async (where) => {
       const r = await page.evaluate(() => {
-        const box = e => e ? { right: Math.round(e.getBoundingClientRect().right), cw: e.clientWidth, sw: e.scrollWidth } : null
+        const box = e => e ? { left: Math.round(e.getBoundingClientRect().left), right: Math.round(e.getBoundingClientRect().right), bottom: Math.round(e.getBoundingClientRect().bottom), cw: e.clientWidth, sw: e.scrollWidth } : null
         const cards = [...document.querySelectorAll('[data-view="dashboard"] .stat-card, [data-view="dashboard"] .status-card')]
         const logs = document.querySelector('[data-view="dashboard"] #dash-logs')
+        const logCard = logs ? logs.closest('.card') : null
         const msgs = [...document.querySelectorAll('[data-view="dashboard"] #dash-logs .msg')]
         const iw = innerWidth
         return {
           n: cards.length,
           cards: cards.map(box),
           logs: box(logs),
+          logCard: box(logCard),
           msgs: msgs.map(box),
           iw
         }
@@ -323,6 +325,9 @@ async function run() {
       })
       need(where, r.logs && r.logs.right <= r.iw + 1, '实时日志超出视口：' + JSON.stringify({ logs: r.logs, iw: r.iw }))
       need(where, r.logs && r.logs.sw <= r.logs.cw + 1, '实时日志横向溢出：' + JSON.stringify(r.logs))
+      if (Number(where.split('@')[1]) <= 600) {
+        need(where, r.logs && r.logCard && r.logs.left >= r.logCard.left - 1 && r.logs.right <= r.logCard.right + 1 && r.logs.bottom <= r.logCard.bottom + 1, '实时日志框超出父卡片：' + JSON.stringify({ logs: r.logs, card: r.logCard }))
+      }
       r.msgs.forEach(x => need(where, x && x.right <= r.iw + 1, '实时日志文本超出视口：' + JSON.stringify(x)))
     }
 
