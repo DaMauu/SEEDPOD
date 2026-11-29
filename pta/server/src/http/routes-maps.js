@@ -1,5 +1,6 @@
 /* 站点映射总表接口：读/写站点 publish.catMap，按上传表单自动识别大分类。 */
 const { toSimplified } = require('../features/presets/zh');
+const { detectTagMap } = require('../features/publish/tag-map');
 
 const CAT = [
   ['电影', /电影|movie|film|影片|影\s*片|cinema/i],
@@ -232,6 +233,7 @@ module.exports = function (app, ctx) {
       fieldKind: genre ? 'genre' : 'category',
       catOptions: catOptions,
       teamOptions: teamOptions,
+      tagMap: detectTagMap(fields),
       form: form,
       upload: { path: String(d.data.path || ''), formPath: String(d.data.formPath || ''), fileField: String(d.data.fileField || ''), fields: uploadFields }
     });

@@ -121,6 +121,7 @@ run target-pages-session target-pages-session.js
 run target-lock target-lock.js
 run upload-lock upload-lock.js
 run target-defaults target-defaults.js
+run tag-map tag-map.js
 run meta meta.js
 run mediainfo mediainfo.js
 run imagehost imagehost.js

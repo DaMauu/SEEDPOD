@@ -710,9 +710,11 @@ async function saveDetected() {
     if (r.publish.upload && !uploadEditIssues.value.length && Object.keys(effectiveUpload.value.fields || {}).length && effectiveUpload.value.fileField && effectiveUpload.value.path) {
       try {
         const d = detail.def || {}
+        const body = { engine: d.engine || '', base: d.base || '', uploadMap: effectiveUpload.value }
+        if (r.publish.tagMap && Object.keys(r.publish.tagMap).length) body.tagMap = r.publish.tagMap
         const a = await (await fetch('/api/site-def/' + encodeURIComponent(host.value), {
           method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ engine: d.engine || '', base: d.base || '', uploadMap: effectiveUpload.value })
+          body: JSON.stringify(body)
         })).json()
         if (!a || !a.ok) errors.push('上传：' + String((a && a.error && a.error.message) || '保存失败'))
       } catch (e) { errors.push('上传保存请求发不出去') }

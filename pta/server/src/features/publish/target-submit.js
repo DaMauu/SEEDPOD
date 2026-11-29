@@ -130,7 +130,10 @@ function makeSubmit(deps) {
     if (c.err) return { ok: false, code: 'NO_COOKIE', message: c.err, http: 409 };
 
     const form = new FormData();
-    Object.keys(p.data.fields).forEach(function (k) { form.append(k, p.data.fields[k]); });
+    Object.keys(p.data.fields).forEach(function (k) {
+      const v = p.data.fields[k];
+      (Array.isArray(v) ? v : [v]).forEach(function (x) { form.append(k, x); });
+    });
     form.append(p.data.fileField, new Blob([buf], { type: 'application/x-bittorrent' }), String(item.title || 'upload').slice(0, 60) + '.torrent');
 
     const submitGate = await urlGuard.assertNoRebind(p.data.url);

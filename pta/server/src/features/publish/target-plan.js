@@ -99,11 +99,16 @@ function makePlan(deps) {
     const tagFields = [];
     const tagMap = t.tagMap || {};
     tags.forEach(function (label) {
-      const field = String(tagMap[label] || '');
-      if (!/^[a-z][a-z0-9_]{0,30}$/i.test(field)) return;
-      if (fields[field] !== undefined) return;
-      fields[field] = t.tagValue || 'yes';
-      tagFields.push(field);
+      const raw = tagMap[label];
+      const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
+      const field = String(obj ? (obj.field || '') : (raw || ''));
+      if (!/^[a-z][a-z0-9_\[\]]{0,60}$/i.test(field)) return;
+      const value = String(obj ? (obj.value == null ? '' : obj.value) : (t.tagValue || 'yes'));
+      if (!value) return;
+      if (fields[field] === undefined) fields[field] = value;
+      else if (Array.isArray(fields[field])) { if (fields[field].indexOf(value) < 0) fields[field].push(value); }
+      else if (fields[field] !== value) fields[field] = [fields[field], value];
+      if (tagFields.indexOf(field) < 0) tagFields.push(field);
     });
     const warnings = [];
     const notes = [];
