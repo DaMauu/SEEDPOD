@@ -128,12 +128,12 @@ async function loadDashboard() {
   try {
     const [o, l, q, p] = await Promise.all([
       fetch('/api/stats/overview', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch('/api/logs?limit=4', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch('/api/logs?limit=30', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null),
       fetch('/api/queue?status=pending&limit=3', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null),
       fetch('/api/published', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null)
     ])
     if (o && o.ok) ov.value = o.data
-    if (l && l.ok) logs.value = (l.data || []).slice(0, 4)
+    if (l && l.ok) logs.value = (l.data || []).slice(0, 30)
     if (q && q.ok && q.data) pending.value = (q.data.items || []).slice(0, 3)
     if (p && p.ok && p.data) published.value = (p.data.items || []).slice(0, 3)
     loaded = true

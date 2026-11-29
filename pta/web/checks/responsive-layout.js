@@ -85,11 +85,11 @@ async function run() {
   let browser
   try {
     await waitUp()
-    /* 塞一条超长日志，专门检查移动端实时日志不横向撑开 */
+    /* 塞多条超长日志：既检查横向不撑开，也检查卡片内部可滚动 */
     try {
       const db = new DatabaseSync(path.join(DATA, 'seedpod.db'))
-      db.prepare('INSERT INTO logs(ts, level, src, msg) VALUES(?, ?, ?, ?)')
-        .run(new Date().toISOString(), 'info', 'layout', 'https://example.invalid/' + 'very-long-log-segment-'.repeat(20))
+      const insLog = db.prepare('INSERT INTO logs(ts, level, src, msg) VALUES(?, ?, ?, ?)')
+      for (let i = 0; i < 20; i++) insLog.run(new Date().toISOString(), 'info', 'layout', 'log ' + i + ' https://example.invalid/' + 'very-long-log-segment-'.repeat(20))
       db.close()
     } catch (e) { /* 日志表还没建好时忽略 */ }
     browser = await launchChromium(chromium)
@@ -321,6 +321,7 @@ async function run() {
           clips: allCards.map(c => ({ clip: c.scrollHeight - c.clientHeight, top: Math.round(c.getBoundingClientRect().top), title: (c.querySelector('.panel-head h2') || {}).textContent || '' })),
           statClip: stat ? stat.scrollHeight - stat.clientHeight : 0,
           logOverflow: logs ? getComputedStyle(logs).overflowY : '',
+          logScroll: logs ? { ch: logs.clientHeight, sh: logs.scrollHeight, top: logs.scrollTop } : null,
           pendingOverflow: pending ? getComputedStyle(pending).overflowY : '',
           pending: pending ? { ch: pending.clientHeight, sh: pending.scrollHeight, top: pending.scrollTop } : null,
           logs: box(logs),
@@ -331,6 +332,14 @@ async function run() {
       })
       need(where, r.n > 0, '总览统计卡没有渲染')
       need(where, r.logOverflow === 'auto' || r.logOverflow === 'scroll', '实时日志没有鼠标滚动：' + r.logOverflow)
+      if (r.logScroll && r.logScroll.sh > r.logScroll.ch + 1) {
+        await page.locator('#dash-logs').hover()
+        await page.mouse.wheel(0, 120)
+        await page.waitForTimeout(120)
+        const top = await page.evaluate(() => document.querySelector('#dash-logs').scrollTop)
+        need(where, top > 0, '实时日志滚轮没滚动：' + JSON.stringify({ top, log: r.logScroll }))
+        await page.evaluate(() => { document.querySelector('#dash-logs').scrollTop = 0 })
+      }
       need(where, r.pendingOverflow === 'auto' || r.pendingOverflow === 'scroll', '待审核没有鼠标滚动：' + r.pendingOverflow)
       if (r.pending && r.pending.sh > r.pending.ch + 1) {
         await page.locator('#dash-pending').hover()
