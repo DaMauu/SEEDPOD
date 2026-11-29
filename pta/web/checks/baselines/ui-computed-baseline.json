@@ -4,7 +4,7 @@
       "display": "grid",
       "position": "static",
       "width": "336px",
-      "height": "774px",
+      "height": "654px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -24,14 +24,14 @@
         12,
         89,
         336,
-        774
+        654
       ]
     },
     ".stat-card": {
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "380px",
+      "height": "320px",
       "paddingTop": "18px",
       "paddingBottom": "18px",
       "paddingLeft": "20px",
@@ -51,14 +51,14 @@
         12,
         89,
         336,
-        380
+        320
       ]
     },
     ".stat-hero": {
       "display": "flex",
       "position": "static",
       "width": "296px",
-      "height": "160.828px",
+      "height": "105.984px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "10px",
@@ -78,7 +78,7 @@
         32,
         137,
         296,
-        161
+        106
       ]
     },
     ".stat-list": {
@@ -103,7 +103,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         32,
-        304,
+        249,
         296,
         147
       ]
@@ -112,7 +112,7 @@
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "380px",
+      "height": "320px",
       "paddingTop": "18px",
       "paddingBottom": "18px",
       "paddingLeft": "20px",
@@ -132,7 +132,7 @@
         12,
         89,
         336,
-        380
+        320
       ]
     },
     ".live": {
@@ -157,7 +157,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         93,
-        503,
+        443,
         31,
         16
       ]
@@ -166,7 +166,7 @@
       "display": "flex",
       "position": "static",
       "width": "360px",
-      "height": "2204.8px",
+      "height": "1904.8px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -186,7 +186,7 @@
         0,
         0,
         360,
-        2205
+        1905
       ]
     },
     ".dock": {
@@ -1584,7 +1584,7 @@
       "display": "grid",
       "position": "static",
       "width": "366px",
-      "height": "774px",
+      "height": "654px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1604,14 +1604,14 @@
         12,
         89,
         366,
-        774
+        654
       ]
     },
     ".stat-card": {
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "380px",
+      "height": "320px",
       "paddingTop": "18px",
       "paddingBottom": "18px",
       "paddingLeft": "20px",
@@ -1631,14 +1631,14 @@
         12,
         89,
         366,
-        380
+        320
       ]
     },
     ".stat-hero": {
       "display": "flex",
       "position": "static",
       "width": "326px",
-      "height": "160.828px",
+      "height": "105.984px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "10px",
@@ -1658,7 +1658,7 @@
         32,
         137,
         326,
-        161
+        106
       ]
     },
     ".stat-list": {
@@ -1683,7 +1683,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         32,
-        304,
+        249,
         326,
         147
       ]
@@ -1692,7 +1692,7 @@
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "380px",
+      "height": "320px",
       "paddingTop": "18px",
       "paddingBottom": "18px",
       "paddingLeft": "20px",
@@ -1712,7 +1712,7 @@
         12,
         89,
         366,
-        380
+        320
       ]
     },
     ".live": {
@@ -1737,7 +1737,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         93,
-        503,
+        443,
         31,
         16
       ]
@@ -1746,7 +1746,7 @@
       "display": "flex",
       "position": "static",
       "width": "390px",
-      "height": "2204.8px",
+      "height": "1904.8px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -1766,7 +1766,7 @@
         0,
         0,
         390,
-        2205
+        1905
       ]
     },
     ".dock": {
