@@ -13,8 +13,8 @@
 
 ## setting.env
 
-- 键：`PANEL_USER`、`PANEL_PASS`（明文密码）、`PANEL_PASS_HASH`（旧账号迁移用 scrypt JSON）、`PANEL_UPDATED_AT`、`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`、`NOTIFY_WEBHOOK`、`NOTIFY_EVENTS`。
-- 密码优先读 `PANEL_PASS`；只有 `PANEL_PASS_HASH` 时仍可登录，在面板改一次密码会自动写明文并删掉哈希。也可以直接编辑文件，用 `PANEL_PASS=...` 替换 `PANEL_PASS_HASH=...`。
+- 键：`PANEL_USER`、`PANEL_PASS`（明文密码）、`PANEL_UPDATED_AT`、`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`、`NOTIFY_WEBHOOK`、`NOTIFY_EVENTS`。`PANEL_PASS_HASH` 只在旧文件里只读兼容，不再新写。
+- 密码只写 `PANEL_PASS` 明文；旧 `PANEL_PASS_HASH` 仍可登录，在面板改一次密码会自动写明文并删掉哈希。也可以直接编辑文件，用 `PANEL_PASS=...` 替换 `PANEL_PASS_HASH=...`。
 - 可直接编辑文件后重启；面板保存会重写文件，手写注释不保留。
 - 旧 `data/secrets.env` 自动并入；旧 `data/auth.json` 保持只读兼容，改一次密码即完成迁移。
 

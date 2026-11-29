@@ -1,6 +1,6 @@
 /* 面板账号：data/setting.env。
-   密码优先用明文 PANEL_PASS；旧账号迁移时先存 PANEL_PASS_HASH（scrypt JSON），
-   下次在面板改密码会自动换成明文。旧 data/auth.json 只作兼容读取，不再写入。
+   密码只写明文 PANEL_PASS；旧 PANEL_PASS_HASH / data/auth.json 只读兼容，
+   改一次密码即换成明文并删掉哈希。旧 data/auth.json 不再写入。
    环境变量 PANEL_USER/PTA_USER、PANEL_PASS/PTA_PASS 只在没有账号时初始化，
    或在密码校验通过后以明文迁到 setting.env。 */
 const crypto = require('crypto');
@@ -74,17 +74,11 @@ function makeAuth(DATA_DIR) {
     settings.setMany(DATA_DIR, { PANEL_USER: String(user), PANEL_PASS: String(pass), PANEL_PASS_HASH: '', PANEL_UPDATED_AT: updatedAt });
     return updatedAt;
   }
-  function writeHash(user, hash) {
-    const updatedAt = new Date().toISOString();
-    settings.setMany(DATA_DIR, { PANEL_USER: String(user), PANEL_PASS: '', PANEL_PASS_HASH: JSON.stringify(hash), PANEL_UPDATED_AT: updatedAt });
-    return updatedAt;
-  }
   function ensureBootstrap(user, pass) {
     const cur = get();
     if (cur) {
-      if (cur.source === 'legacy') {
-        if (validUser(user) && String(user).trim() === cur.user && verifyPassword(pass, cur.hash)) writePlain(cur.user, pass);
-        else writeHash(cur.user, cur.hash);
+      if (cur.source === 'legacy' && validUser(user) && String(user).trim() === cur.user && verifyPassword(pass, cur.hash)) {
+        writePlain(cur.user, pass);
         return get();
       }
       return cur;
@@ -106,11 +100,11 @@ function makeAuth(DATA_DIR) {
     if (!validUser(user)) return { ok: false, code: 'BAD_USER', message: '用户名不能为空、不能有空格，最多 64 字' };
     const newPass = opts && opts.newPass ? String(opts.newPass) : '';
     if (newPass && (newPass.length < 8 || newPass.length > 200)) return { ok: false, code: 'BAD_PASS', message: '新密码至少 8 位，最多 200 位' };
-    let updatedAt;
-    if (newPass) updatedAt = writePlain(user, newPass);
-    else if (cur.pass !== undefined) updatedAt = writePlain(user, cur.pass);
-    else updatedAt = writeHash(user, cur.hash);
-    return { ok: true, user: user, passwordChanged: !!newPass, updatedAt: updatedAt, source: 'file', passwordPlain: !!(newPass || cur.pass !== undefined) };
+    if (cur.pass === undefined && !newPass) {
+      return { ok: false, code: 'NEED_PASS', message: '当前密码还是哈希；设置一次新密码后会改为明文' };
+    }
+    const updatedAt = writePlain(user, newPass || cur.pass);
+    return { ok: true, user: user, passwordChanged: !!newPass, updatedAt: updatedAt, source: 'file', passwordPlain: true };
   }
   function status() {
     if (readFileCreds()) return { ok: true, source: 'file' };

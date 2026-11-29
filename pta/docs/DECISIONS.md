@@ -1,6 +1,12 @@
+## D26 面板密码只写明文（2026-11-30）
+
+定了：新装、初始化、改密都只写 `PANEL_PASS` 明文；不再生成 `PANEL_PASS_HASH`。旧 `PANEL_PASS_HASH` / `data/auth.json` 只读兼容，改一次密码后写明文并删掉哈希。
+为什么：用户明确要求设置文件里直接看到明文密码，不接受哈希存储。
+代价：旧密码只有哈希时无法反推明文，需要用户在面板改一次密码（新密码可填原密码）才能转换。
+
 ## D25 面板账号与通知密钥统一放 setting.env（2026-11-30）
 
-定了：面板账号、Telegram Bot Token/Chat ID、webhook 统一存 `data/setting.env`（明文 `KEY=VALUE`，0600），环境变量只用于通知优先读取、面板账号首次初始化或迁移。旧 `data/secrets.env` 首次写入时并入后删除；旧 `data/auth.json` 只读兼容；迁移先写 `PANEL_PASS_HASH`，改一次密码换明文 `PANEL_PASS`。备份/恢复包含 `setting.env`。
+定了：面板账号、Telegram Bot Token/Chat ID、webhook 统一存 `data/setting.env`（明文 `KEY=VALUE`，0600），环境变量只用于通知优先读取、面板账号首次初始化或迁移。旧 `data/secrets.env` 首次写入时并入后删除；旧 `data/auth.json` / `PANEL_PASS_HASH` 只读兼容；新装和改密只写明文 `PANEL_PASS`，改一次密码即删掉哈希。备份/恢复包含 `setting.env`。
 为什么：用户要一个类似 `.env` 的通用文件，由安装机器的用户自行保护和备份，不再依赖面板 AES-GCM 或 SQLite 配置。
 代价：面板密码明文落盘，安全性依赖 0600 和机器用户权限；已登录面板可回显 Bot Token，接口带 `no-store`、不写日志。
 

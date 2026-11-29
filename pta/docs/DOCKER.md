@@ -30,7 +30,7 @@ EOF
 docker compose up -d --build
 ```
 
-`PANEL_USER` / `PANEL_PASS` 只用于首次初始化 `/data/setting.env`；启动后到面板“设置 → 面板账号”改用户名/密码，文件存在后环境变量不再覆盖。旧 `/data/auth.json` 只作登录兼容；迁移时先存密码哈希到 `setting.env`，在面板改一次密码即换明文。
+`PANEL_USER` / `PANEL_PASS` 只用于首次初始化 `/data/setting.env`；启动后到面板“设置 → 面板账号”改用户名/密码，文件存在后环境变量不再覆盖。旧 `/data/auth.json` 只作登录兼容；新装和改密都写明文 `PANEL_PASS`，不再生成哈希。
 
 默认只绑定 `127.0.0.1`；要对外再设 `PANEL_BIND=0.0.0.0`，前面务必有 HTTPS 反代。
 
