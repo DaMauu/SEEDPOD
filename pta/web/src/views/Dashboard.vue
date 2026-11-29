@@ -135,7 +135,7 @@ async function loadDashboard() {
     if (o && o.ok) ov.value = o.data
     if (l && l.ok) logs.value = (l.data || []).slice(0, 30)
     if (q && q.ok && q.data) pending.value = (q.data.items || []).slice(0, 3)
-    if (p && p.ok && p.data) published.value = (p.data.items || []).slice(0, 3)
+    if (p && p.ok && p.data) published.value = (p.data.items || []).slice(0, 10)
     loaded = true
   } catch (e) { reportError('Dashboard', e) }
   busy = false

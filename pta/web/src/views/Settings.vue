@@ -289,7 +289,7 @@ onUnmounted(() => {
 .set-card { background: #fff; border-radius: 14px; box-shadow: var(--shadow); padding: 22px 26px; }
 .set-card .set-h2 { font-size: 15px; }
 #set-panel { background: none; box-shadow: none; padding: 0; overflow: visible; max-height: none; }
-.set-stack { display: flex; flex-direction: column; gap: 16px; }
+.set-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .set-stack .set-card { padding: 20px 26px 8px; }
 .set-stack .set-h2 { font-size: 15px; }
 .set-stack .set-desc { font-size: 11.5px; margin-bottom: 2px; }
@@ -338,6 +338,7 @@ onUnmounted(() => {
 #set-panel .set-card-head .set-save { height: 28px; padding: 0 14px; font-size: 11.5px; border-radius: 8px; flex: 0 0 auto; }
 #set-panel .set-card > .set-h2, #set-panel .set-card > .set-desc { display: none; }
 @media (max-width: 900px) {
+.set-stack { grid-template-columns: minmax(0, 1fr); }
 .set-card { padding: 14px; }
 #set-panel .set-card-head .set-card-t { flex: 1 1 100%; }
 #set-panel .set-card-head > .btn { margin-left: auto; }

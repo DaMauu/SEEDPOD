@@ -90,6 +90,13 @@ async function run() {
       const db = new DatabaseSync(path.join(DATA, 'seedpod.db'))
       const insLog = db.prepare('INSERT INTO logs(ts, level, src, msg) VALUES(?, ?, ?, ?)')
       for (let i = 0; i < 20; i++) insLog.run(new Date().toISOString(), 'info', 'layout', 'log ' + i + ' https://example.invalid/' + 'very-long-log-segment-'.repeat(20))
+      const insPub = db.prepare('INSERT OR REPLACE INTO published(id, data, created_at) VALUES(?, ?, ?)')
+      for (let i = 0; i < 10; i++) {
+        insPub.run('layout_pub_' + i, JSON.stringify({
+          cn: '响应式最近发布超长标题 ' + i + ' 2024 2160p UHD Blu-ray HEVC TrueHD 7.1',
+          site: 'site-001.example', size: '61.8 GB', at: new Date().toISOString()
+        }), new Date(Date.now() - i * 60000).toISOString())
+      }
       db.close()
     } catch (e) { /* 日志表还没建好时忽略 */ }
     browser = await launchChromium(chromium)
@@ -263,13 +270,23 @@ async function run() {
 
     const checkSettings = async (where) => {
       const r = await page.evaluate(() => {
+        const box = e => e ? { left: Math.round(e.getBoundingClientRect().left), top: Math.round(e.getBoundingClientRect().top), right: Math.round(e.getBoundingClientRect().right), w: Math.round(e.getBoundingClientRect().width) } : null
         const btns = [...document.querySelectorAll('[data-view="settings"] .set-card-head > button')]
-        return { iw: innerWidth, buttons: btns.map(b => ({ t: b.textContent.trim(), right: Math.round(b.getBoundingClientRect().right), cw: b.clientWidth, sw: b.scrollWidth })) }
+        const stack = document.querySelector('[data-view="settings"] .set-stack')
+        const cards = stack ? [...stack.querySelectorAll(':scope > .set-card')] : []
+        return { iw: innerWidth, buttons: btns.map(b => ({ t: b.textContent.trim(), right: Math.round(b.getBoundingClientRect().right), cw: b.clientWidth, sw: b.scrollWidth })), cards: cards.map(box) }
       })
       r.buttons.forEach(b => {
         need(where, b.right <= r.iw + 1, '设置按钮超出视口：' + b.t)
         need(where, b.sw <= b.cw + 1, '设置按钮文字溢出：' + b.t)
       })
+      need(where, r.cards.length >= 2, '设置页卡片数量不足')
+      if (r.iw > 900) {
+        need(where, Math.abs(r.cards[0].top - r.cards[1].top) <= 1 && r.cards[0].left !== r.cards[1].left, '设置页桌面不是一行两卡：' + JSON.stringify(r.cards.slice(0, 2)))
+        need(where, r.cards[0].w < r.iw * 0.6 && r.cards[1].w < r.iw * 0.6, '设置页卡片没有变窄')
+      } else {
+        need(where, r.cards[0].left === r.cards[1].left, '设置页手机不是单列')
+      }
     }
 
     const checkChangelog = async (where) => {
@@ -313,6 +330,7 @@ async function run() {
         const msgs = [...document.querySelectorAll('[data-view="dashboard"] #dash-logs .msg')]
         const stat = document.querySelector('[data-view="dashboard"] .stat-card')
         const pending = document.querySelector('[data-view="dashboard"] #dash-pending')
+        const published = document.querySelector('[data-view="dashboard"] #dash-published')
         const iw = innerWidth
         return {
           n: cards.length,
@@ -324,6 +342,8 @@ async function run() {
           logScroll: logs ? { ch: logs.clientHeight, sh: logs.scrollHeight, top: logs.scrollTop } : null,
           pendingOverflow: pending ? getComputedStyle(pending).overflowY : '',
           pending: pending ? { ch: pending.clientHeight, sh: pending.scrollHeight, top: pending.scrollTop } : null,
+          publishedOverflow: published ? getComputedStyle(published).overflowY : '',
+          published: published ? { ch: published.clientHeight, sh: published.scrollHeight, top: published.scrollTop } : null,
           logs: box(logs),
           logCard: box(logCard),
           msgs: msgs.map(box),
@@ -348,6 +368,15 @@ async function run() {
         const top = await page.evaluate(() => document.querySelector('#dash-pending').scrollTop)
         need(where, top > 0, '待审核滚轮没滚动：' + JSON.stringify({ top, pending: r.pending }))
         await page.evaluate(() => { document.querySelector('#dash-pending').scrollTop = 0 })
+      }
+      need(where, r.publishedOverflow === 'auto' || r.publishedOverflow === 'scroll', '最近发布没有鼠标滚动：' + r.publishedOverflow)
+      if (r.published && r.published.sh > r.published.ch + 1) {
+        await page.locator('#dash-published').hover()
+        await page.mouse.wheel(0, 120)
+        await page.waitForTimeout(120)
+        const top = await page.evaluate(() => document.querySelector('#dash-published').scrollTop)
+        need(where, top > 0, '最近发布滚轮没滚动：' + JSON.stringify({ top, published: r.published }))
+        await page.evaluate(() => { document.querySelector('#dash-published').scrollTop = 0 })
       }
       r.clips.forEach(x => need(where, x.clip <= 1, '首页卡片内容超出：' + JSON.stringify(x)))
       r.cards.forEach(x => {
