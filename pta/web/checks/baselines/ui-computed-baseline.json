@@ -3164,7 +3164,7 @@
       "display": "grid",
       "position": "static",
       "width": "744px",
-      "height": "423.734px",
+      "height": "425.734px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -3184,7 +3184,7 @@
         12,
         89,
         744,
-        424
+        426
       ]
     },
     ".stat-card": {
@@ -3326,7 +3326,7 @@
       "display": "flex",
       "position": "static",
       "width": "768px",
-      "height": "1356.47px",
+      "height": "1358.47px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -3346,7 +3346,7 @@
         0,
         0,
         768,
-        1356
+        1358
       ]
     },
     ".dock": {

@@ -315,6 +315,7 @@ async function run() {
           n: cards.length,
           cards: cards.map(box),
           heights: allCards.map(c => Math.round(c.getBoundingClientRect().height)),
+          clips: allCards.map(c => ({ clip: c.scrollHeight - c.clientHeight, top: Math.round(c.getBoundingClientRect().top), title: (c.querySelector('.panel-head h2') || {}).textContent || '' })),
           statClip: stat ? stat.scrollHeight - stat.clientHeight : 0,
           logs: box(logs),
           logCard: box(logCard),
@@ -323,6 +324,7 @@ async function run() {
         }
       })
       need(where, r.n > 0, '总览统计卡没有渲染')
+      r.clips.forEach(x => need(where, x.clip <= 1, '首页卡片内容超出：' + JSON.stringify(x)))
       r.cards.forEach(x => {
         need(where, x && x.right <= r.iw + 1, '总览统计卡超出视口：' + JSON.stringify({ card: x, iw: r.iw }))
         need(where, x && x.sw <= x.cw + 1, '总览统计卡横向溢出：' + JSON.stringify(x))

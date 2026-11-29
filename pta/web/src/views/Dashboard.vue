@@ -282,6 +282,8 @@ onUnmounted(() => {
 }
 .status-hero i { font-style: normal; font-size: 10.5px; color: var(--muted-2); margin-top: 3px; letter-spacing: .2px; }
 .status-hero b { font-size: 32px; }
+.card:has(#dash-logs), .card:has(#dash-published), .card:has(#dash-pending) { overflow: hidden; }
+#dash-published, #dash-pending { flex: 1; min-height: 0; overflow-y: auto; }
 #dash-logs { background: #0b100e; border: 1px solid #16241b; border-radius: 10px; padding: 8px 12px; margin-top: 2px; }
 #dash-logs .list-item {
   display: flex; align-items: center; gap: 10px; padding: 6px 0;
@@ -297,7 +299,7 @@ onUnmounted(() => {
 #dash-logs { margin: 2px -20px -20px; padding: 10px 20px 12px; border-radius: 0 0 12px 12px; }
 .card:has(#dash-logs) { display: flex; flex-direction: column; }
 .card:has(#dash-logs) .list { display: flex; flex-direction: column; flex: 1; }
-#dash-logs { flex: 1; margin: 2px -20px -20px; padding: 10px 20px 12px; }
+#dash-logs { flex: 1; margin: 2px -20px -18px; padding: 10px 20px 12px; }
 #dash-logs,
 #dash-logs .list-item {
   font-family: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono",
