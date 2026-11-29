@@ -30,10 +30,6 @@
             <div class="ctl"><span class="fixed-val ref">{{ account.msg }}</span></div>
           </div>
           <div class="set-field">
-            <div class="lbl"><span>会话</span></div>
-            <div class="ctl"><span class="fixed-val ref">HttpOnly cookie；改密码会清所有会话</span></div>
-          </div>
-          <div class="set-field">
             <div class="lbl"><span>退出登录</span></div>
             <div class="ctl"><button class="btn ghost slim" type="button" @click="logout">退出</button></div>
           </div>
@@ -358,6 +354,6 @@ onUnmounted(() => {
 #set-panel .set-fields .set-field .ctl .fixed-val.ref { padding: 0; }
 }
 #set-panel .set-stack .set-card { padding-top: 0; padding-bottom: 2px; }
-#set-panel .set-card-head { padding: 10px 22px 8px; }
+#set-panel .set-card-head { padding: 16px 22px 12px; }
 #set-panel .set-fields .set-field { min-height: 38px; padding-top: 2px; padding-bottom: 2px; }
 </style>
