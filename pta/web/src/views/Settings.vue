@@ -5,7 +5,6 @@
         <div class="set-card-head">
           <div class="set-card-t">
             <h2 class="set-h2">面板账号</h2>
-            <p class="set-desc">账号和密码在面板内管理；密码只存 scrypt 哈希，不存明文。</p>
           </div>
           <button class="btn primary slim set-save" id="set-account-save" type="button" :disabled="account.saving" @click="saveAccount">{{ account.saving ? '保存中…' : '保存' }}</button>
         </div>
@@ -45,7 +44,6 @@
         <div class="set-card-head">
           <div class="set-card-t">
             <h2 class="set-h2">通知</h2>
-            <p class="set-desc">环境变量优先；也可以在这里填 Bot Token（加密保存，只写不读）。</p>
           </div>
           <button class="btn primary slim set-save" type="button" :disabled="notify.saving" @click="saveNotify">{{ notify.saving ? '保存中…' : '保存' }}</button>
           <button class="btn ghost slim" type="button" :disabled="notify.testing || (!notify.telegram && !notify.webhook)" @click="testNotify">{{ notify.testing ? '发送中…' : '发送测试' }}</button>
@@ -88,7 +86,6 @@
         <div class="set-card-head">
           <div class="set-card-t">
             <h2 class="set-h2">系统</h2>
-            <p class="set-desc">版本、存储和这台浏览器里的数据。</p>
           </div>
         </div>
         <div class="set-fields">
@@ -333,7 +330,7 @@ onUnmounted(() => {
   flex-wrap: wrap; gap: 16px; padding: 16px 22px 14px; border-bottom: 1px solid var(--line); }
 #set-panel .set-card-head > .btn { flex: 0 0 auto; white-space: nowrap; }
 #set-panel .set-card-t { min-width: 0; }
-#set-panel .set-card-head .set-h2 { margin: 0 0 4px; }
+#set-panel .set-card-head .set-h2 { margin: 0; }
 #set-panel .set-card-head .set-desc { margin: 0; border: 0; padding: 0; }
 #set-panel .set-card-head .set-save { height: 28px; padding: 0 14px; font-size: 11.5px; border-radius: 8px; flex: 0 0 auto; }
 #set-panel .set-card > .set-h2, #set-panel .set-card > .set-desc { display: none; }
