@@ -32,7 +32,7 @@ const BACK_STACK = 'Node ' + process.version.replace(/^v/, '') + ' + Fastify ' +
 const PTA_USER = require('./infra/env').read('PANEL_USER','PTA_USER') || '';
 const PTA_PASS = require('./infra/env').read('PANEL_PASS','PTA_PASS') || '';
 const auth = require('./features/auth/store')(DATA_DIR);
-/* 环境变量只用于首次初始化 data/auth.json；文件存在后以面板账号为准。 */
+/* 面板账号存 data/setting.env；环境变量只用于首次初始化或迁移旧 auth.json。 */
 try { auth.ensureBootstrap(PTA_USER, PTA_PASS); } catch (e) { console.warn('[seedpod] 面板账号初始化失败:', e && e.message ? e.message : e); }
 /* 七个页面固定（dashboard/sites/crawl/queue/sources/logs/settings）；接口数按实际注册的路由算 */
 const PAGE_COUNT = 7;
@@ -119,7 +119,7 @@ async function build() {
   app.post('/api/login', async (req, reply) => {
     const st = auth.status();
     if (!st.ok) {
-      const msg = st.reason === 'AUTH_BROKEN' ? '面板账号文件损坏，检查 data/auth.json' : '面板账号还没初始化：先设置 PTA_USER / PTA_PASS 或 data/auth.json';
+      const msg = st.reason === 'AUTH_BROKEN' ? '面板账号文件损坏，检查 data/auth.json 或 data/setting.env' : '面板账号还没初始化：先设置 PANEL_USER / PANEL_PASS 或 data/setting.env';
       return bad(reply, st.reason === 'AUTH_BROKEN' ? 'AUTH_BROKEN' : 'NO_ACCOUNT', msg, 503);
     }
     const a = auth.get();
@@ -211,7 +211,7 @@ async function build() {
 
   app.get('/api/account', async () => {
     const a = auth.get();
-    return ok({ user: a ? a.user : '', updatedAt: a ? a.updatedAt || '' : '', source: 'panel' });
+    return ok({ user: a ? a.user : '', updatedAt: a ? a.updatedAt || '' : '', source: a ? a.source : '', file: auth.STORE_FILE });
   });
   app.put('/api/account', async (req, reply) => {
     const a = auth.get();

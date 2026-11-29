@@ -123,6 +123,8 @@
 | POST | `/api/media/probe` | MediaInfo |
 | POST | `/api/media/shots` | 截图 |
 
+`GET /api/notify` 只对已登录会话回显 Bot Token，响应带 `cache-control: no-store`；服务端日志不记录 token。
+
 ## 兼容
 
 - 旧接口不删前先在 `DECISIONS.md` 记录原因和替换项。

@@ -81,18 +81,18 @@ async function main() {
   delete process.env.PTA_NOTIFY_WEBHOOK;
   const notify = makeNotify(ctx());
 
-  await check('status 只回是否配置，不回 token', async function () {
+  await check('status 回显 token/chat 给已登录面板', async function () {
     const st = notify.status();
     need(st.telegram === true, 'telegram 未识别为已配置');
     need(st.channel === 'telegram', 'channel 不对：' + st.channel);
     need(st.events === 'error', 'events 不对：' + st.events);
-    need(!('token' in st), 'status 泄露了 token');
+    need(st.token === 'test-token', 'token 没回显：' + JSON.stringify(st.token));
     need(st.chat === '12345', 'chat 没回给面板：' + st.chat);
   });
 
-  await check('secrets.env 可作为 token 来源', async function () {
-    const secrets = require(path.join(ROOT, 'server', 'src', 'infra', 'secrets-file.js'));
-    secrets.setMany(DATA, { TELEGRAM_BOT_TOKEN: 'file-token', TELEGRAM_CHAT_ID: '54321' });
+  await check('setting.env 可作为 token 来源', async function () {
+    const settings = require(path.join(ROOT, 'server', 'src', 'infra', 'setting-file.js'));
+    settings.setMany(DATA, { TELEGRAM_BOT_TOKEN: 'file-token', TELEGRAM_CHAT_ID: '54321' });
     const token = process.env.TELEGRAM_BOT_TOKEN;
     const chat = process.env.TELEGRAM_ALLOWED_USER_ID;
     delete process.env.TELEGRAM_BOT_TOKEN;
@@ -100,7 +100,7 @@ async function main() {
     const st = makeNotify(ctx()).status();
     if (token !== undefined) process.env.TELEGRAM_BOT_TOKEN = token; else delete process.env.TELEGRAM_BOT_TOKEN;
     if (chat !== undefined) process.env.TELEGRAM_ALLOWED_USER_ID = chat; else delete process.env.TELEGRAM_ALLOWED_USER_ID;
-    secrets.setMany(DATA, { TELEGRAM_BOT_TOKEN: '', TELEGRAM_CHAT_ID: '' });
+    settings.setMany(DATA, { TELEGRAM_BOT_TOKEN: '', TELEGRAM_CHAT_ID: '' });
     need(st.telegram === true && st.source === 'file' && st.chat === '54321', '文件来源没生效：' + JSON.stringify(st));
   });
 

@@ -30,7 +30,7 @@ EOF
 docker compose up -d --build
 ```
 
-`PANEL_USER` / `PANEL_PASS` 只用于首次初始化 `/data/auth.json`；启动后到面板“设置 → 面板账号”改用户名/密码，文件存在后环境变量不再覆盖。
+`PANEL_USER` / `PANEL_PASS` 只用于首次初始化 `/data/setting.env`；启动后到面板“设置 → 面板账号”改用户名/密码，文件存在后环境变量不再覆盖。旧 `/data/auth.json` 只作登录兼容，改一次密码即迁到 `setting.env`。
 
 默认只绑定 `127.0.0.1`；要对外再设 `PANEL_BIND=0.0.0.0`，前面务必有 HTTPS 反代。
 
@@ -98,7 +98,7 @@ curl -s http://127.0.0.1:8080/api/health
 
 两种方式，环境变量优先：
 
-1. **面板**：设置 → 通知，填 Bot Token 和 Chat ID，保存后点「发送测试」。配置写入 `/data/secrets.env`（明文 `KEY=VALUE`，0600），不加密；接口只回是否配置，不回显 token。安装机器的用户负责保护这个文件。
+1. **面板**：设置 → 通知，填 Bot Token 和 Chat ID，保存后点「发送测试」。配置写入 `/data/setting.env`（明文 `KEY=VALUE`，0600），不加密；已登录面板会回显 token，响应带 `no-store`。安装机器的用户负责保护这个文件。
 2. **compose `.env`**：
 
 ```bash

@@ -1,3 +1,9 @@
+## D25 面板账号与通知密钥统一放 setting.env（2026-11-30）
+
+定了：面板账号、Telegram Bot Token/Chat ID、webhook 统一存 `data/setting.env`（明文 `KEY=VALUE`，0600），环境变量只用于通知优先读取、面板账号首次初始化或迁移。旧 `data/secrets.env` 首次写入时并入后删除；旧 `data/auth.json` 只读兼容，改一次密码即迁到 `setting.env`。备份/恢复包含 `setting.env`。
+为什么：用户要一个类似 `.env` 的通用文件，由安装机器的用户自行保护和备份，不再依赖面板 AES-GCM 或 SQLite 配置。
+代价：面板密码明文落盘，安全性依赖 0600 和机器用户权限；已登录面板可回显 Bot Token，接口带 `no-store`、不写日志。
+
 ## D24 面板账号改为面板内管理（2026-11-26）
 
 定了：面板账号存 `data/auth.json`，密码只存 scrypt 哈希（随机盐，0600）；`PTA_USER` / `PTA_PASS` 只在首次没有 auth.json 时初始化，文件存在后不再覆盖。设置页可改用户名/密码；改用户名保留当前会话，改密码清掉所有会话并强制重登。旧密码校验失败按 IP 限速。

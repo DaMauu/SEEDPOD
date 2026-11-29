@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.7.756 · 2026-11-29
+
+### 面板账号迁到 setting.env，Token 可在面板回显
+- 通用文件从 `data/secrets.env` 更名为 `data/setting.env`；通知密钥和面板账号统一存这里，旧文件自动并入后删除。
+- 面板账号改存 `PANEL_USER` / `PANEL_PASS`（明文，0600）；旧 `data/auth.json` 只读兼容，改一次密码即完成迁移。
+- 环境变量 `PANEL_USER` / `PANEL_PASS`（兼容 `PTA_USER` / `PTA_PASS`）只用于首次初始化或迁移，文件存在后以文件为准。
+- 已登录面板可回显 Bot Token，`/api/notify` 响应带 `no-store`，不写日志。
+- 备份/恢复包含 `setting.env`；新增账号文件与旧文件迁移检查。
+
 ## v0.7.755 · 2026-11-29
 
 ### 通知密钥改存通用 secrets.env

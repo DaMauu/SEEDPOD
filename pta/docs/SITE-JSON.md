@@ -14,7 +14,8 @@ pta/server/pack/cookies.example.json    入库：host → 空 cookie 模板
 /data/sites.json                 本地：站点定义 + settings
 /data/site-urls.json             本地：网址，Base64
 /data/cookies.json               本地：cookie，AES-GCM 密文
-/data/auth.json                  本地：面板账号，scrypt 哈希，0600
+/data/setting.env                本地：面板账号 + 通知密钥，明文 KEY=VALUE，0600
+/data/auth.json                  本地：旧面板账号 scrypt 哈希，只读兼容
 ```
 
 - `data/presets.json` 是运行时唯一的全局预设；首次启动从 `pta/server/pack/presets.preset.json` 复制，之后用户改的是 data 这份。
@@ -266,7 +267,7 @@ node pta/server/scripts/gen-presets.js
 
 ## 升级合并（待接）
 
-1. 备份 `/data/sites.json`、`/data/site-urls.json`、`/data/cookies.json`、`/data/auth.json`。
+1. 备份 `/data/sites.json`、`/data/site-urls.json`、`/data/cookies.json`、`/data/setting.env`（旧卷再加 `/data/auth.json`）。
 2. 按 host 合并：
    - 新站：加入，默认停用。
    - `localEdited: false`：定义字段可用 preset 更新。

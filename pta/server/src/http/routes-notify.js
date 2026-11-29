@@ -1,5 +1,5 @@
-/* 通知配置与测试。token 只写不读：环境变量优先，其次 data/secrets.env。 */
-const secrets = require('../infra/secrets-file');
+/* 通知配置与测试。token 环境变量优先，其次 data/setting.env。 */
+const settings = require('../infra/setting-file');
 
 module.exports = function (app, ctx) {
   const { one, db, ok, bad, DATA_DIR } = ctx;
@@ -15,9 +15,13 @@ module.exports = function (app, ctx) {
       .run(JSON.stringify(next));
   }
 
-  app.get('/api/notify', async () => ok(notify.status()));
+  app.get('/api/notify', async (req, reply) => {
+    reply.header('cache-control', 'no-store');
+    return ok(notify.status());
+  });
 
   app.put('/api/notify', async (req, reply) => {
+    reply.header('cache-control', 'no-store');
     const b = req.body || {};
     const cfg = readCfg();
     const updates = {};
@@ -52,8 +56,8 @@ module.exports = function (app, ctx) {
     if (updates.TELEGRAM_BOT_TOKEN !== undefined) delete cfg.notifyTgToken;
     if (updates.TELEGRAM_CHAT_ID !== undefined) delete cfg.notifyTgChat;
     if (Object.keys(updates).length) {
-      try { secrets.setMany(DATA_DIR, updates); }
-      catch (e) { return bad(reply, 'STORAGE_FAILED', 'secrets.env 写入失败：检查数据目录权限', 500); }
+      try { settings.setMany(DATA_DIR, updates); }
+      catch (e) { return bad(reply, 'STORAGE_FAILED', 'setting.env 写入失败：检查数据目录权限', 500); }
     }
     cfg.notifyUpdatedAt = now();
     saveCfg(cfg);
@@ -62,7 +66,7 @@ module.exports = function (app, ctx) {
 
   app.post('/api/notify/test', async (req, reply) => {
     const r = await notify.send('test', 'SEEDPOD 通知测试 · ' + now(), {}, { force: true });
-    if (r.skipped) return bad(reply, 'NO_CHANNEL', '通知通道未配置：环境变量或 data/secrets.env 缺 Telegram token/chat', 409);
+    if (r.skipped) return bad(reply, 'NO_CHANNEL', '通知通道未配置：环境变量或 data/setting.env 缺 Telegram token/chat', 409);
     if (!r.ok) return bad(reply, 'NOTIFY_FAILED', r.error || '发送失败', 502);
     return ok(reply, { channel: r.channel, status: r.status });
   });

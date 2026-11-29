@@ -1,8 +1,8 @@
 /* 通知：Telegram 优先，通用 webhook 兜底。
-   优先级：环境变量 → data/secrets.env → 旧版面板配置（兼容 AES-GCM）。
-   接口只回是否配置/来源/chat，不回 token。 */
+   优先级：环境变量 → data/setting.env → 旧版面板配置（兼容 AES-GCM）。
+   已登录面板请求 status 时回显 token（no-store），服务端日志不写。 */
 const secretbox = require('../../infra/secretbox');
-const secrets = require('../../infra/secrets-file');
+const settings = require('../../infra/setting-file');
 const urlGuard = require('../../infra/url-guard');
 const COOLDOWNS = new Map();
 function cooldownKey(t, c) { return String((t && t.api) || '') + '|' + String((t && t.chat) || '') + '|' + String((c && c.webhook) || ''); }
@@ -30,7 +30,7 @@ function makeNotify(ctx) {
   }
   function readCfg() {
     const c = rawCfg();
-    const file = secrets.readAll(DATA_DIR);
+    const file = settings.readAll(DATA_DIR);
     return {
       events: (function () {
         const e = String(require('../../infra/env').read('NOTIFY_EVENTS', 'PTA_NOTIFY_EVENTS') || file.NOTIFY_EVENTS || c.notifyEvents || '');
@@ -52,7 +52,7 @@ function makeNotify(ctx) {
     const envToken = String(process.env.TELEGRAM_BOT_TOKEN || '').trim();
     const envChat = String(process.env.TELEGRAM_ALLOWED_USER_ID || process.env.TELEGRAM_CHAT_ID || '').trim();
     if (envToken && envChat) return { token: envToken, chat: envChat, source: 'env', api: api };
-    const file = secrets.readAll(DATA_DIR);
+    const file = settings.readAll(DATA_DIR);
     const fileToken = String(file.TELEGRAM_BOT_TOKEN || '').trim();
     const fileChat = String(file.TELEGRAM_CHAT_ID || '').trim();
     if (fileToken && fileChat) return { token: fileToken, chat: fileChat, source: 'file', api: api };
@@ -65,11 +65,12 @@ function makeNotify(ctx) {
     return {
       telegram: !!(t.token && t.chat),
       source: t.source,
+      token: t.token,
       chat: t.chat,
       webhook: !!c.webhook,
       events: c.events,
       channel: t.token && t.chat ? 'telegram' : (c.webhook ? 'webhook' : ''),
-      secretsFile: secrets.FILE
+      settingFile: settings.FILE
     };
   }
   function sanitize(s) {

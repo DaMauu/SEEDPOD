@@ -60,7 +60,7 @@ fi
 
 # 旧 WAL/SHM 必须清掉，否则会和恢复的 db 拼出旧状态
 rm -f "$DATA/seedpod.db-wal" "$DATA/seedpod.db-shm"
-for x in seedpod.db .secret auth.json presets.json sites.json site-urls.json cookies.json library.json site-status.json seedpod.db-wal seedpod.db-shm; do
+for x in seedpod.db .secret setting.env secrets.env auth.json presets.json sites.json site-urls.json cookies.json library.json site-status.json seedpod.db-wal seedpod.db-shm; do
   if [ -e "$tmp/$x" ]; then
     rm -rf "$DATA/$x"
     cp -a "$tmp/$x" "$DATA/$x"
@@ -69,4 +69,6 @@ done
 rm -rf "$tmp"
 chmod 600 "$DATA/seedpod.db" 2>/dev/null || true
 [ -f "$DATA/.secret" ] && chmod 600 "$DATA/.secret"
+[ -f "$DATA/setting.env" ] && chmod 600 "$DATA/setting.env"
+[ -f "$DATA/auth.json" ] && chmod 600 "$DATA/auth.json"
 echo "restore=$DATA"
