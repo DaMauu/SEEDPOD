@@ -15,7 +15,7 @@ const PORT = Number(process.env.PTA_RESPONSIVE_PORT || 8092)
 const BASE = 'http://127.0.0.1:' + PORT
 const USER = 'admin'
 const PASS = 'demo-pass'
-const WIDTHS = [360, 390, 768, 1280]
+const WIDTHS = [320, 360, 390, 768, 1280]
 const failures = []
 const passes = []
 const { chromium } = loadPlaywright()
@@ -85,6 +85,13 @@ async function run() {
   let browser
   try {
     await waitUp()
+    /* 塞一条超长日志，专门检查移动端实时日志不横向撑开 */
+    try {
+      const db = new DatabaseSync(path.join(DATA, 'seedpod.db'))
+      db.prepare('INSERT INTO logs(ts, level, src, msg) VALUES(?, ?, ?, ?)')
+        .run(new Date().toISOString(), 'info', 'layout', 'https://example.invalid/' + 'very-long-log-segment-'.repeat(20))
+      db.close()
+    } catch (e) { /* 日志表还没建好时忽略 */ }
     browser = await launchChromium(chromium)
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
     const pageErrors = []
@@ -159,6 +166,15 @@ async function run() {
       need(where, r.items > 0, '站点列表没有行')
       need(where, r.first && r.first.right <= (await page.evaluate(() => innerWidth)) + 1, '站点行超出视口')
       need(where, r.name && r.name.sw <= r.name.cw + 1, '站点名被横向裁切')
+      const stats = await page.evaluate(() => {
+        const box = e => e ? { top: Math.round(e.getBoundingClientRect().top), bottom: Math.round(e.getBoundingClientRect().bottom), right: Math.round(e.getBoundingClientRect().right), cw: e.clientWidth, sw: e.scrollWidth, h: e.clientHeight } : null
+        return { bar: box(document.querySelector('#sites-stats .ss-bar')), nums: box(document.querySelector('#sites-stats .ss-nums')), stats: box(document.querySelector('#sites-stats')), iw: innerWidth }
+      })
+      need(where + '-stats', stats.bar && stats.bar.h >= 6 && stats.bar.right <= stats.iw + 1, '架构进度条没显示或超出视口：' + JSON.stringify(stats.bar))
+      need(where + '-stats', stats.stats && stats.stats.sw <= stats.stats.cw + 1, '统计条横向溢出')
+      if (Number(where.split('@')[1]) <= 900) {
+        need(where + '-stats', stats.bar && stats.nums && stats.bar.bottom <= stats.nums.top + 1, '移动端进度条和数字没分行：' + JSON.stringify({ bar: stats.bar, nums: stats.nums }))
+      }
       /* 表盘和展开详情不能横向滚动：手机点开后应完整落在视口内 */
       const first = page.locator('[data-view="sites"] .site-item').first()
       await first.click()
@@ -287,12 +303,27 @@ async function run() {
 
     const checkDashboard = async (where) => {
       const r = await page.evaluate(() => {
-        const cards = [...document.querySelectorAll('[data-view="dashboard"] .stat-card')]
+        const box = e => e ? { right: Math.round(e.getBoundingClientRect().right), cw: e.clientWidth, sw: e.scrollWidth } : null
+        const cards = [...document.querySelectorAll('[data-view="dashboard"] .stat-card, [data-view="dashboard"] .status-card')]
+        const logs = document.querySelector('[data-view="dashboard"] #dash-logs')
+        const msgs = [...document.querySelectorAll('[data-view="dashboard"] #dash-logs .msg')]
         const iw = innerWidth
-        return { n: cards.length, right: cards.map(c => Math.round(c.getBoundingClientRect().right)), iw }
+        return {
+          n: cards.length,
+          cards: cards.map(box),
+          logs: box(logs),
+          msgs: msgs.map(box),
+          iw
+        }
       })
       need(where, r.n > 0, '总览统计卡没有渲染')
-      r.right.forEach(x => need(where, x <= r.iw + 1, '总览统计卡超出视口'))
+      r.cards.forEach(x => {
+        need(where, x && x.right <= r.iw + 1, '总览统计卡超出视口：' + JSON.stringify({ card: x, iw: r.iw }))
+        need(where, x && x.sw <= x.cw + 1, '总览统计卡横向溢出：' + JSON.stringify(x))
+      })
+      need(where, r.logs && r.logs.right <= r.iw + 1, '实时日志超出视口：' + JSON.stringify({ logs: r.logs, iw: r.iw }))
+      need(where, r.logs && r.logs.sw <= r.logs.cw + 1, '实时日志横向溢出：' + JSON.stringify(r.logs))
+      r.msgs.forEach(x => need(where, x && x.right <= r.iw + 1, '实时日志文本超出视口：' + JSON.stringify(x)))
     }
 
     const pages = ['dashboard', 'sites', 'crawl', 'queue', 'sources', 'logs', 'settings', 'changelog']

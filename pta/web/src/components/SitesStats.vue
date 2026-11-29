@@ -43,11 +43,14 @@ defineProps({
 .ss-nums b { font-size: 15px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1; }
 .ss-nums b.warn { color: var(--amber); }
 @media (max-width: 900px) {
-  .sites-stats { padding: 10px 13px; gap: 10px 14px; }
-  .ss-progress { flex: 1 1 100%; max-width: none; flex-wrap: wrap; justify-content: center; gap: 6px 10px; }
-  .ss-bar { flex: 0 0 200px; width: 200px; max-width: 62%; }
-  .ss-legend { flex: 0 1 auto; justify-content: center; }
-  .ss-nums { width: 100%; justify-content: space-between; gap: 10px; margin-left: 0; align-items: center; }
+  .sites-stats { padding: 10px 13px; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+  .ss-progress { flex: 1 1 100%; max-width: none; flex-wrap: wrap; justify-content: flex-start; gap: 6px 10px; }
+  .ss-bar { flex: 1 1 100%; width: 100%; max-width: 100%; height: 8px; }
+  .ss-legend { flex: 1 1 100%; justify-content: flex-start; }
+  .ss-nums { width: 100%; justify-content: space-between; gap: 6px 12px; margin-left: 0; align-items: center; flex-wrap: wrap; }
   .ss-nums b { font-size: 14px; }
+}
+@media (max-width: 600px) {
+  .ss-nums div { flex: 1 1 42%; }
 }
 </style>

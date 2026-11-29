@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-29T06:03:39.808Z",
+  "at": "2026-11-29T07:39:10.665Z",
   "files": {
     "App.vue": "053200a5aab1fe81",
     "components/CrawlCard.vue": "7a23304c538747c5",
@@ -14,7 +14,7 @@
     "components/SiteMapModal.vue": "f40fcd6586728036",
     "components/SitesList.vue": "39ead7aa6311c71a",
     "components/SitesModals.vue": "edb19f29bcccb0ff",
-    "components/SitesStats.vue": "de6b60ac622f3fdd",
+    "components/SitesStats.vue": "c414b8fa9052cfed",
     "components/SitesToolbar.vue": "244c88048a074386",
     "components/TargetPickerModal.vue": "7553c808796e7707",
     "components/UploadFieldEditor.vue": "9536b08c595de52b",
@@ -33,7 +33,7 @@
     "views/Changelog.vue": "7d21f25b5f7cce75",
     "views/Crawl.css": "a0c237b288e38b0c",
     "views/Crawl.vue": "87ab5ac767056e65",
-    "views/Dashboard.vue": "c6cfbc7cf603c8ca",
+    "views/Dashboard.vue": "7346f0d0a0b30e90",
     "views/Logs.vue": "39e8bfce34dd3fc4",
     "views/Nodes.vue": "92eff546c133a052",
     "views/Queue.vue": "5460a6850535b2a6",

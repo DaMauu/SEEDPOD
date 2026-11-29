@@ -289,8 +289,9 @@ onUnmounted(() => {
   font-family: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace; font-size: 11px;
 }
 #dash-logs .list-item:last-child { border-bottom: 0; }
-#dash-logs .time { color: #47765a; min-width: 56px; }
-#dash-logs .msg { color: #c8f7d6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#dash-logs .time { color: #47765a; min-width: 56px; flex: 0 0 auto; }
+#dash-logs .list-item { min-width: 0; }
+#dash-logs .msg { flex: 1 1 auto; min-width: 0; color: #c8f7d6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #dash-logs .list-item.warn .msg { color: #e3b341; }
 #dash-logs .list-item.error .msg { color: #ff7b72; }
 #dash-logs { margin: 2px -20px -20px; padding: 10px 20px 12px; border-radius: 0 0 12px 12px; }
@@ -310,10 +311,20 @@ onUnmounted(() => {
 .hero-sub{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
 .hero-sub span{font-size:9.5px;letter-spacing:.8px;color:var(--muted)}
 .hero-sub b{font-size:15px;font-weight:600;letter-spacing:0;color:var(--text)}
-@media (max-width: 600px) {
-.stat-grid { grid-template-columns: 1fr; }
+@media (max-width: 1000px) {
+.bento-top, .bento-bottom { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.bento-top > .card, .bento-bottom > .card { height: auto; min-width: 0; }
+.stat-card, .status-card { width: 100%; height: auto; min-width: 0; }
+.card:has(#dash-logs), #dash-logs, #dash-logs .list-item { min-width: 0; }
 }
 @media (max-width: 600px) {
-.bento-top, .bento-bottom { grid-template-columns: 1fr; }
+.stat-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+.bento-top, .bento-bottom { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.stat-card, .status-card { width: 100%; height: auto; min-width: 0; }
+.bento-top > .card, .bento-bottom > .card { height: auto; min-width: 0; }
+.card:has(#dash-logs), #dash-logs, #dash-logs .list-item { min-width: 0; }
+#dash-logs { margin-left: 0; margin-right: 0; }
 }
 </style>
