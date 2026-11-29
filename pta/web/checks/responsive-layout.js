@@ -279,7 +279,8 @@ async function run() {
         const labels = stack ? [...stack.querySelectorAll('.set-field .lbl')] : []
         const firstRows = cards.map(c => box(c.querySelector('.set-field')))
         const fieldHeights = cards.map(c => [...c.querySelectorAll('.set-field')].map(f => Math.round(f.getBoundingClientRect().height)))
-        return { iw: innerWidth, docSw: document.documentElement.scrollWidth, buttons: btns.map(b => ({ t: b.textContent.trim(), right: Math.round(b.getBoundingClientRect().right), cw: b.clientWidth, sw: b.scrollWidth })), cards: cards.map(box), ctls: ctls.map(box), heads: heads.map(box), labels: labels.map(l => ({ lbl: box(l), span: box(l.querySelector('span')), t: l.textContent.trim() })), firstRows: firstRows, fieldHeights: fieldHeights }
+        const fields = stack ? [...stack.querySelectorAll('.set-field')].map(f => ({ lbl: box(f.querySelector('.lbl')), ctl: box(f.querySelector('.ctl')) })) : []
+        return { iw: innerWidth, docSw: document.documentElement.scrollWidth, buttons: btns.map(b => ({ t: b.textContent.trim(), right: Math.round(b.getBoundingClientRect().right), cw: b.clientWidth, sw: b.scrollWidth })), cards: cards.map(box), ctls: ctls.map(box), heads: heads.map(box), labels: labels.map(l => ({ lbl: box(l), span: box(l.querySelector('span')), t: l.textContent.trim() })), firstRows: firstRows, fieldHeights: fieldHeights, fields: fields }
       })
       r.buttons.forEach(b => {
         need(where, b.right <= r.iw + 1, '设置按钮超出视口：' + b.t)
@@ -295,6 +296,7 @@ async function run() {
       r.labels.forEach(l => {
         need(where, l.span && l.lbl && l.span.right <= l.lbl.right + 1, '设置标签文字被截断：' + l.t + ' ' + JSON.stringify(l))
       })
+      r.fields.forEach(f => need(where, f.lbl && f.ctl && f.lbl.right <= f.ctl.left + 2, '设置字段不是左右排列：' + JSON.stringify(f)))
       const hs = r.heads.map(h => h.h)
       need(where, r.heads.length === 3 && Math.max.apply(null, hs) - Math.min.apply(null, hs) <= 1, '设置卡片头高度不一致：' + JSON.stringify(hs))
       const cols = r.iw >= 1200 ? 3 : (r.iw > 700 ? 2 : 1)

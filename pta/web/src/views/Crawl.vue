@@ -75,12 +75,14 @@ const tplPreview = computed(() => {
 const sourceHost = ref('')
 const targetHost = ref('')
 const busy = reactive({ fetch: false, dedupe: false, pub: false, plan: false })
+let typeSaveTimer = null
 const { typeRow, loadTypes, saveTypes, saveFilters } = useCrawlFetchFilters({ rules: rules, sourceHost: sourceHost, toast: toast, getJson: getJson })
 const { limits, sched, schedText, gates, loadSched, setEveryValue, saveLimits, runRound, loadGates, toggleGate, toggleAuto } = useCrawlScheduler({ getJson: getJson, toast: toast, confirmBox: confirmBox, patchUser: patchUser, targetHost: targetHost, detail: detail })
 const { loadFlow, saveFetch, saveScreen, savePub, toggleDetail } = useCrawlFlow({ rules: rules, rx: rx, limits: limits, detail: detail, autoDupe: autoDupe, busy: busy, toast: toast, getJson: getJson, putFlow: putFlow, patchUser: patchUser, saveTypes: saveTypes, saveFilters: saveFilters })
 const { plan, showPlan } = useCrawlPlan({ sourceHost: sourceHost, busy: busy, toast: toast })
 const { sites, siteStatus, siteCfg, targetOpen, targetQ, siteOptions, targetSite, targetOptions, loadSites, saveSource, pickTarget } = useCrawlSites({ getJson: getJson, patchUser: patchUser, toast: toast, reportError: reportError, loadTypes: loadTypes, loadSched: function () { return loadSched() }, sourceHost: sourceHost, targetHost: targetHost })
 function onSourceHost(v) {
+  if (typeSaveTimer) { clearTimeout(typeSaveTimer); typeSaveTimer = null }
   sourceHost.value = v
   saveSource()
 }
@@ -91,7 +93,7 @@ onMounted(function () {
   loadRuntimePresets().then(refreshChips)
   window.addEventListener('pta-presets', refreshChips)
 })
-onBeforeUnmount(function () { window.removeEventListener('pta-presets', refreshChips) })
+onBeforeUnmount(function () { window.removeEventListener('pta-presets', refreshChips); if (typeSaveTimer) clearTimeout(typeSaveTimer) })
 
 const pubGroups = computed(() => (rules.pub || []).map(g => {
   const cells = []
@@ -110,6 +112,11 @@ function toggleFetchChip(r, c) {
   if (i >= 0) sel.splice(i, 1)
   else sel.push(c)
   r.sel = sel
+  /* 类型是抓取的硬闸门：点完自动保存，避免只选不改、抓取还用旧类型 */
+  if (r.t === '类型') {
+    if (typeSaveTimer) clearTimeout(typeSaveTimer)
+    typeSaveTimer = setTimeout(function () { Promise.resolve(saveTypes()).catch(function () { /* 失败保留本地选择，手动保存会再试 */ }) }, 250)
+  }
 }
 function testRx() {
   const sample = String(rx.sample || '').trim()

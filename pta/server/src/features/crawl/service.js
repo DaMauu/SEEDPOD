@@ -183,16 +183,18 @@ function makeCrawl(ctx) {
       if (!str || /^https?:\/\//i.test(str)) return str;
       try { return new URL(str, def.base + '/').toString(); } catch (e) { return str; }
     };
-    const items = rows.slice(0, limit).map(function (r) {
+    let items = rows.slice(0, limit).map(function (r) {
       const rawCatName = String(r.catName || '');
       const catId = String(r.catId || (/^\d+$/.test(rawCatName) ? rawCatName : ''));
       const catLabel = catLabelById[catId] || (rawCatName && !/^\d+$/.test(rawCatName) ? rawCatName : '');
+      /* 只选了一个类型、列表又不给分类时，按本次请求的类型标记，避免整批变成未分类 */
+      const inferredCat = !catId && !catLabel && siteTypes.length === 1 ? siteTypes[0] : '';
       /* 列表页没给下载链接时，用站点自己的 downloadLink 模板补 */
       const dlTpl = String(def.downloadLink || '');
       const dlRaw = r.downloadUrl || (dlTpl ? dlTpl.replace(/\{(?:ID|id|siteId|site_id)\}/g, String(r.id || '')) : '');
       const item = {
         site: host, siteId: String(r.id || ''), title: r.title || '', size: r.size || '',
-        sizeBytes: Number(r.sizeBytes) || 0, cat: catId, catName: catLabel,
+        sizeBytes: Number(r.sizeBytes) || 0, cat: catId, catName: catLabel || inferredCat,
         detailsUrl: absUrl(r.detailsUrl), downloadUrl: absUrl(dlRaw), infohash: r.infohash || '',
         seeders: Number(r.seeders) || 0, addedAt: r.addedAt || '',
         tags: Array.isArray(r.tags) ? r.tags.join(',') : String(r.tags || '')
@@ -205,6 +207,20 @@ function makeCrawl(ctx) {
       const d = marksMod.limitedDaysOf(it, nowMs);
       if (d) { it.marks = it.marks || {}; it.marks.limitedDays = d; }
     });
+    /* 站点搜索页偶尔不回分类参数：已知分类的行再按类型/选中 id 挡一次 */
+    if (siteTypes.length) {
+      const allowedTypes = new Set(siteTypes);
+      const allowedIds = new Set(ids.map(String));
+      const before = items.length;
+      items = items.filter(function (it) {
+        const label = String(it.catName || catLabelById[it.cat] || '');
+        const t = typeOf(label);
+        if (t) return allowedTypes.has(t);
+        if (it.cat) return allowedIds.has(String(it.cat));
+        return true;
+      });
+      if (items.length !== before && ctx.logEvent) ctx.logEvent('warn', '抓取', host + ' · 分类不符已丢弃 ' + (before - items.length) + ' 条');
+    }
     let detail = { want: false, tried: 0, ok: 0, failed: 0, stopped: '', filtered: 0, restricted: 0, backlog: 0 };
     let lastReqAt = rec.lastListAt || nowMs;
 

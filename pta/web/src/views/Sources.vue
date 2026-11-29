@@ -4,13 +4,14 @@
       <input v-model="q" class="input" id="dl-q" placeholder="搜标题 / 分辨率" style="width:220px">
       <select v-model="site" class="select slim" id="dl-site">
         <option value="">全部站点</option>
-        <option v-for="s in siteOptions" :key="s" :value="s">{{ s }}</option>
+        <option v-for="s in siteOptions" :key="s.site" :value="s.site">{{ s.site }}（{{ s.count }}）</option>
       </select>
       <select v-model="type" class="select slim" id="dl-type">
         <option value="">全部类型</option>
         <option v-for="t in typeOptions" :key="t" :value="t">{{ t }}</option>
+        <option value="__none__">未分类</option>
       </select>
-      <select v-model="status" class="select slim" id="dl-status" @change="reload">
+      <select v-model="status" class="select slim" id="dl-status">
         <option value="">全部状态</option>
         <option value="new">待筛选</option>
         <option value="selected">已送审</option>
@@ -119,6 +120,7 @@ const page = ref(0)
 const total = ref(0)
 const rowsAll = ref([])
 const targetHosts = ref([])
+const facets = reactive({ sites: [], types: [] })
 const busy = reactive({ dupe: false, check: false, screen: false, archive: false })
 const defs = ref({})
 let loaded = false
@@ -209,13 +211,21 @@ async function loadSources() {
   const seq = ++loadSeq
   try {
     const qs = new URLSearchParams({ limit: String(LOAD_MAX) })
+    if (q.value.trim()) qs.set('q', q.value.trim())
     if (status.value) qs.set('status', status.value)
+    if (site.value) qs.set('site', site.value)
+    if (type.value) qs.set('type', type.value)
+    if (mark.value) qs.set('mark', mark.value)
     const j = await (await fetch('/api/catalog?' + qs.toString(), { credentials: 'same-origin' })).json()
     /* 快速切筛选时只让最后一次响应落地 */
     if (seq !== loadSeq) return
     if (!j || !j.ok) return
     rowsAll.value = (j.data.items || []).map(mapRow)
     total.value = Number(j.data.total) || 0
+    if (j.data.facets) {
+      facets.sites = Array.isArray(j.data.facets.sites) ? j.data.facets.sites : []
+      facets.types = Array.isArray(j.data.facets.types) ? j.data.facets.types : []
+    }
     loaded = true
   } catch (e) { reportError('Sources', e) } finally { if (seq === loadSeq) loadBusy = false }
 }
@@ -230,8 +240,16 @@ function reload() {
   loadSources()
 }
 
-const siteOptions = computed(() => Array.from(new Set(rowsAll.value.map(r => r.site).filter(Boolean))).sort())
-const typeOptions = computed(() => Array.from(new Set(rowsAll.value.map(r => r.type).filter(Boolean))).sort())
+const siteOptions = computed(() => {
+  if (facets.sites && facets.sites.length) return facets.sites
+  const seen = {}
+  rowsAll.value.forEach(r => { if (r.site && !seen[r.site]) { seen[r.site] = 1; } })
+  return Object.keys(seen).sort().map(site => ({ site: site, count: 0 }))
+})
+const typeOptions = computed(() => {
+  if (facets.types && facets.types.length) return facets.types
+  return Array.from(new Set(rowsAll.value.map(r => r.type).filter(Boolean))).sort()
+})
 
 const filtered = computed(() => {
   const needle = q.value.trim().toLowerCase()
@@ -260,7 +278,12 @@ const countText = computed(() => {
 })
 const emptyText = computed(() => rowsAll.value.length ? '没有匹配的条目' : '数据清单还是空的，去流程页点「抓一页」')
 
-watch([q, site, type, mark], () => { page.value = 0 })
+let qTimer = null
+watch(q, () => {
+  if (qTimer) clearTimeout(qTimer)
+  qTimer = setTimeout(() => { page.value = 0; reload() }, 300)
+})
+watch([site, type, status, mark], () => { page.value = 0; reload() })
 watch(pages, p => { if (page.value > p - 1) page.value = p - 1 })
 
 function markLabel(key, v) {
@@ -420,6 +443,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('hashchange', ensureSources)
   if (bootTimer) clearInterval(bootTimer)
+  if (qTimer) clearTimeout(qTimer)
 })
 </script>
 

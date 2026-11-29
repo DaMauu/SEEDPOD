@@ -43,7 +43,8 @@ const db = openDB(path.join(DATA_DIR, 'seedpod.db'));
 try { require('./features/sites/credentials')(DATA_DIR).migrateFromDB(db); }
 catch (e) { console.warn('[seedpod] cookie 文件迁移失败:', e && e.message ? e.message : e); }
 /* 首次启动把 pack 模板复制成 data/presets.json；之后用户改的是 data 这份 */
-try { require('./features/presets/store')(DATA_DIR).ensure(); }
+const presets = require('./features/presets/store')(DATA_DIR);
+try { presets.ensure(); }
 catch (e) { console.warn('[seedpod] 全局预设初始化失败:', e && e.message ? e.message : e); }
 const LOGIN_FAILS = new Map();
 const ACCOUNT_FAILS = new Map();
@@ -269,18 +270,41 @@ async function build() {
     const q = String(req.query.q || '').toLowerCase();
     const status = String(req.query.status || '');
     const site = String(req.query.site || '').toLowerCase();
+    const type = String(req.query.type || '');
+    const mark = String(req.query.mark || '');
     const limit = Math.max(1, Math.min(2000, Number(req.query.limit) || 50));
     const offset = Math.max(0, Number(req.query.offset) || 0);
     const where = [], args = [];
     if (status) { where.push('status = ?'); args.push(status); }
     if (site) { where.push('site = ?'); args.push(site); }
-    if (q) { where.push('LOWER(title) LIKE ?'); args.push('%' + q + '%'); }
+    if (type === '__none__') where.push("(json_extract(data, '$.catName') IS NULL OR json_extract(data, '$.catName') = '')");
+    else if (type) { where.push("json_extract(data, '$.catName') = ?"); args.push(type); }
+    if (mark === 'any') where.push("json_extract(data, '$.marks') IS NOT NULL AND json_extract(data, '$.marks') != '{}'");
+    else if (mark && ['noRedistribute', 'exclusive', 'diy', 'limited', 'limitedDays', 'existing'].indexOf(mark) >= 0) {
+      where.push("json_extract(data, '$.marks." + mark + "') IS NOT NULL");
+    }
+    if (q) {
+      where.push("(LOWER(title) LIKE ? OR LOWER(COALESCE(json_extract(data, '$.res'), '')) LIKE ? OR LOWER(site) LIKE ?)");
+      args.push('%' + q + '%', '%' + q + '%', '%' + q + '%');
+    }
     const w = where.length ? ' WHERE ' + where.join(' AND ') : '';
     const total = (one('SELECT COUNT(*) AS n FROM catalog' + w, ...args) || { n: 0 }).n;
     const rows = all('SELECT data FROM catalog' + w + ' ORDER BY created_at DESC LIMIT ? OFFSET ?', ...args, limit, offset);
     const byStatus = {};
     all('SELECT status, COUNT(*) AS n FROM catalog GROUP BY status').forEach(function (r) { byStatus[r.status] = r.n; });
-    return ok({ total: total, matched: total, byStatus: byStatus, items: rows.map(function (r) { return jparse(r.data); }).filter(Boolean) });
+    const siteFacets = all('SELECT site, COUNT(*) AS n FROM catalog GROUP BY site ORDER BY LOWER(site)');
+    const typeFacets = all("SELECT json_extract(data, '$.catName') AS k, COUNT(*) AS n FROM catalog WHERE json_extract(data, '$.catName') IS NOT NULL AND json_extract(data, '$.catName') != '' GROUP BY k ORDER BY n DESC");
+    const typeCounts = {};
+    typeFacets.forEach(function (r) { typeCounts[r.k] = r.n; });
+    const typeSeen = {};
+    const types = [];
+    Object.keys(presets.types() || {}).forEach(function (k) {
+      const label = String(presets.types()[k] || '');
+      if (label && !typeSeen[label]) { typeSeen[label] = 1; types.push(label); }
+    });
+    typeFacets.forEach(function (r) { if (r.k && !typeSeen[r.k]) { typeSeen[r.k] = 1; types.push(r.k); } });
+    return ok({ total: total, matched: total, byStatus: byStatus, items: rows.map(function (r) { return jparse(r.data); }).filter(Boolean),
+      facets: { sites: siteFacets.map(function (r) { return { site: r.site, count: r.n }; }), types: types, typeCounts: typeCounts } });
   });
 
   /* ---- 队列 ---- */

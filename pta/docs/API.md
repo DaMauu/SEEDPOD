@@ -71,7 +71,7 @@
 | POST | `/api/queue/:id/prepare` | 整理发布资料 |
 | POST | `/api/queue/:id/check` | 本地查重 |
 | POST | `/api/queue/bulk` | 批量操作 |
-| GET | `/api/catalog` | 词条库 |
+| GET | `/api/catalog` | 词条库；支持 q/site/type/status/mark，返回站点/类型 facets |
 | POST | `/api/catalog` | 新增词条 |
 | POST | `/api/catalog/screen` | 批量初筛 |
 | POST | `/api/catalog/check` | 本地查重 |

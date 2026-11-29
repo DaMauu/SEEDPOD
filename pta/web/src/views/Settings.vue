@@ -342,6 +342,11 @@ onUnmounted(() => {
 @media (max-width: 1199px) {
 .set-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+@media (max-width: 900px) {
+#set-panel .set-fields .set-field { display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr); align-items: center; gap: 10px; }
+#set-panel .set-fields .set-field .lbl { max-width: none; white-space: normal; }
+#set-panel .set-fields .set-field .ctl { width: auto; min-width: 0; justify-content: flex-end; flex-wrap: wrap; }
+}
 @media (max-width: 700px) {
 .set-stack { grid-template-columns: minmax(0, 1fr); }
 .set-card { padding: 14px; }

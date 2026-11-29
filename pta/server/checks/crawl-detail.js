@@ -38,7 +38,7 @@ const detailHtml = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'nexus
       engine: 'nexusphp', base: 'https://detail.example', searchPath: '/torrents.php',
       params: { name: '{q}', 'categories[0]': '{cats}' }, catMode: 'single', catMap: { '电影': '401', '剧集': '402' }
     }, null, 2));
-    fs.writeFileSync(path.join(DATA, 'site-search.local.json'), JSON.stringify({ sites: { [HOST]: { types: ['电影'], cats: { 电影: ['401'] } } } }, null, 2));
+    fs.writeFileSync(path.join(DATA, 'site-search.local.json'), JSON.stringify({ sites: { [HOST]: { types: ['电影', '剧集', '纪录片'], cats: { 电影: ['401'], 剧集: ['402'], 纪录片: ['404'] } } } }, null, 2));
 
     const db = openDB(path.join(DATA, 'seedpod.db'));
     const now = new Date().toISOString();

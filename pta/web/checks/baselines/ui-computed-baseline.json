@@ -1393,7 +1393,7 @@
       "display": "block",
       "position": "static",
       "width": "336px",
-      "height": "1149.09px",
+      "height": "861px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1413,14 +1413,14 @@
         12,
         89,
         336,
-        1149
+        861
       ]
     },
     ".set-card": {
       "display": "block",
       "position": "static",
       "width": "336px",
-      "height": "375.031px",
+      "height": "279px",
       "paddingTop": "0px",
       "paddingBottom": "2px",
       "paddingLeft": "22px",
@@ -1440,14 +1440,14 @@
         12,
         89,
         336,
-        375
+        279
       ]
     },
     ".set-fields": {
       "display": "block",
       "position": "static",
       "width": "292px",
-      "height": "316.031px",
+      "height": "220px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1467,14 +1467,14 @@
         34,
         146,
         292,
-        316
+        220
       ]
     },
     ".set-field": {
-      "display": "flex",
+      "display": "grid",
       "position": "static",
       "width": "292px",
-      "height": "63.4062px",
+      "height": "44px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "22px",
@@ -1484,7 +1484,7 @@
       "fontSize": "13.5px",
       "lineHeight": "21.6px",
       "borderRadius": "0px",
-      "gridTemplateColumns": "none",
+      "gridTemplateColumns": "84.3125px 147.688px",
       "flexDirection": "column",
       "gap": "16px",
       "overflowY": "visible",
@@ -1494,14 +1494,14 @@
         34,
         146,
         292,
-        63
+        44
       ]
     },
     ".main": {
       "display": "flex",
       "position": "static",
       "width": "360px",
-      "height": "1397.89px",
+      "height": "1109.8px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -1521,7 +1521,7 @@
         0,
         0,
         360,
-        1398
+        1110
       ]
     },
     ".dock": {
@@ -2973,7 +2973,7 @@
       "display": "block",
       "position": "static",
       "width": "366px",
-      "height": "1149.09px",
+      "height": "861px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2993,14 +2993,14 @@
         12,
         89,
         366,
-        1149
+        861
       ]
     },
     ".set-card": {
       "display": "block",
       "position": "static",
       "width": "366px",
-      "height": "375.031px",
+      "height": "279px",
       "paddingTop": "0px",
       "paddingBottom": "2px",
       "paddingLeft": "22px",
@@ -3020,14 +3020,14 @@
         12,
         89,
         366,
-        375
+        279
       ]
     },
     ".set-fields": {
       "display": "block",
       "position": "static",
       "width": "322px",
-      "height": "316.031px",
+      "height": "220px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -3047,14 +3047,14 @@
         34,
         146,
         322,
-        316
+        220
       ]
     },
     ".set-field": {
-      "display": "flex",
+      "display": "grid",
       "position": "static",
       "width": "322px",
-      "height": "63.4062px",
+      "height": "44px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "22px",
@@ -3064,7 +3064,7 @@
       "fontSize": "13.5px",
       "lineHeight": "21.6px",
       "borderRadius": "0px",
-      "gridTemplateColumns": "none",
+      "gridTemplateColumns": "94.5156px 167.484px",
       "flexDirection": "column",
       "gap": "16px",
       "overflowY": "visible",
@@ -3074,14 +3074,14 @@
         34,
         146,
         322,
-        63
+        44
       ]
     },
     ".main": {
       "display": "flex",
       "position": "static",
       "width": "390px",
-      "height": "1397.89px",
+      "height": "1109.8px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -3101,7 +3101,7 @@
         0,
         0,
         390,
-        1398
+        1110
       ]
     },
     ".dock": {
@@ -4553,7 +4553,7 @@
       "display": "block",
       "position": "static",
       "width": "744px",
-      "height": "762.062px",
+      "height": "570px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -4573,14 +4573,14 @@
         12,
         89,
         744,
-        762
+        570
       ]
     },
     ".set-card": {
       "display": "block",
       "position": "static",
       "width": "366px",
-      "height": "375.031px",
+      "height": "279px",
       "paddingTop": "0px",
       "paddingBottom": "2px",
       "paddingLeft": "22px",
@@ -4600,14 +4600,14 @@
         12,
         89,
         366,
-        375
+        279
       ]
     },
     ".set-fields": {
       "display": "block",
       "position": "static",
       "width": "322px",
-      "height": "316.031px",
+      "height": "220px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -4627,14 +4627,14 @@
         34,
         146,
         322,
-        316
+        220
       ]
     },
     ".set-field": {
-      "display": "flex",
+      "display": "grid",
       "position": "static",
       "width": "322px",
-      "height": "63.4062px",
+      "height": "44px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "22px",
@@ -4644,7 +4644,7 @@
       "fontSize": "13.5px",
       "lineHeight": "21.6px",
       "borderRadius": "0px",
-      "gridTemplateColumns": "none",
+      "gridTemplateColumns": "94.5156px 167.484px",
       "flexDirection": "column",
       "gap": "16px",
       "overflowY": "visible",
@@ -4654,14 +4654,14 @@
         34,
         146,
         322,
-        63
+        44
       ]
     },
     ".main": {
       "display": "flex",
       "position": "static",
       "width": "768px",
-      "height": "1010.86px",
+      "height": "900px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -4681,7 +4681,7 @@
         0,
         0,
         768,
-        1011
+        900
       ]
     },
     ".dock": {

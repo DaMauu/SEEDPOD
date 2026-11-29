@@ -843,7 +843,7 @@ async function main() {
     const one = await (await fetchA(BASE + '/api/queue/' + encodeURIComponent(aj.data.id))).json();
     need(one.ok && one.data.id === aj.data.id, '队列详情形状不对');
     const cat = await (await fetchA(BASE + '/api/catalog?limit=1')).json();
-    need(cat.ok && typeof cat.data.total === 'number' && typeof cat.data.matched === 'number' && cat.data.byStatus && Array.isArray(cat.data.items), '词条形状不对');
+    need(cat.ok && typeof cat.data.total === 'number' && typeof cat.data.matched === 'number' && cat.data.byStatus && Array.isArray(cat.data.items) && cat.data.facets && Array.isArray(cat.data.facets.sites) && Array.isArray(cat.data.facets.types), '词条形状不对');
     const dls = await (await fetchA(BASE + '/api/downloaders')).json();
     need(dls.ok && Array.isArray(dls.data), '下载器形状不对');
     const bad = await (await fetchA(BASE + '/api/queue/no-such-id')).json();
