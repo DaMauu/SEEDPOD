@@ -1,16 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-11-30 02:35（当前 v0.7.765；新窗口先读「当前交接」）
+最后更新：2026-11-30 02:55（当前 v0.7.765；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.765`，提交待推；检查通过后推送部署。
-- 线上：当前为 0.7.764；部署 0.7.765 后补探活结果。
+- 版本：`0.7.765`，提交 `970de469`；已推送并部署。
+- 线上：`/api/health` 返回 200（0.7.765，306 站，205 个 cookie）；`seedpod` active。
 - 检查：`pta/server/checks/run.sh` 全绿（0.7.765）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
-- 密码：线上仍是 `PANEL_PASS_HASH`；0.7.764 起下次登录成功自动转 `PANEL_PASS` 明文，也可在设置页改密。
-- 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。旧密码仍是哈希，0.7.764 起下次登录自动转明文。
+- 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
+- 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
 - 自检：205 个有 cookie 的站，107 可用；41 登录跳转、24 路径 404、14 Cloudflare、9 网络失败、6 未识别、5 其他 5xx。
 - 后台：无运行中的检查任务。
