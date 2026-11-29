@@ -305,6 +305,7 @@ async function run() {
       const r = await page.evaluate(() => {
         const box = e => e ? { left: Math.round(e.getBoundingClientRect().left), right: Math.round(e.getBoundingClientRect().right), bottom: Math.round(e.getBoundingClientRect().bottom), cw: e.clientWidth, sw: e.scrollWidth } : null
         const cards = [...document.querySelectorAll('[data-view="dashboard"] .stat-card, [data-view="dashboard"] .status-card')]
+        const allCards = [...document.querySelectorAll('[data-view="dashboard"] .bento-top > .card, [data-view="dashboard"] .bento-bottom > .card')]
         const logs = document.querySelector('[data-view="dashboard"] #dash-logs')
         const logCard = logs ? logs.closest('.card') : null
         const msgs = [...document.querySelectorAll('[data-view="dashboard"] #dash-logs .msg')]
@@ -312,6 +313,7 @@ async function run() {
         return {
           n: cards.length,
           cards: cards.map(box),
+          heights: allCards.map(c => Math.round(c.getBoundingClientRect().height)),
           logs: box(logs),
           logCard: box(logCard),
           msgs: msgs.map(box),
@@ -323,6 +325,9 @@ async function run() {
         need(where, x && x.right <= r.iw + 1, '总览统计卡超出视口：' + JSON.stringify({ card: x, iw: r.iw }))
         need(where, x && x.sw <= x.cw + 1, '总览统计卡横向溢出：' + JSON.stringify(x))
       })
+      if (Number(where.split('@')[1]) <= 600) {
+        need(where, r.heights.length > 1 && Math.max.apply(null, r.heights) - Math.min.apply(null, r.heights) <= 1, '首页卡片高度不一致：' + JSON.stringify(r.heights))
+      }
       need(where, r.logs && r.logs.right <= r.iw + 1, '实时日志超出视口：' + JSON.stringify({ logs: r.logs, iw: r.iw }))
       need(where, r.logs && r.logs.sw <= r.logs.cw + 1, '实时日志横向溢出：' + JSON.stringify(r.logs))
       if (Number(where.split('@')[1]) <= 600) {

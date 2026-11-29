@@ -4,7 +4,7 @@
       "display": "grid",
       "position": "static",
       "width": "336px",
-      "height": "553.719px",
+      "height": "614px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -24,14 +24,14 @@
         12,
         89,
         336,
-        554
+        614
       ]
     },
     ".stat-card": {
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "325.156px",
+      "height": "300px",
       "paddingTop": "18px",
       "paddingBottom": "18px",
       "paddingLeft": "20px",
@@ -51,7 +51,7 @@
         12,
         89,
         336,
-        325
+        300
       ]
     },
     ".stat-hero": {
@@ -112,7 +112,7 @@
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "325.156px",
+      "height": "300px",
       "paddingTop": "18px",
       "paddingBottom": "18px",
       "paddingLeft": "20px",
@@ -132,7 +132,7 @@
         12,
         89,
         336,
-        325
+        300
       ]
     },
     ".live": {
@@ -157,7 +157,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         93,
-        448,
+        423,
         31,
         16
       ]
@@ -166,7 +166,7 @@
       "display": "flex",
       "position": "static",
       "width": "360px",
-      "height": "1486.45px",
+      "height": "1804.8px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -186,7 +186,7 @@
         0,
         0,
         360,
-        1486
+        1805
       ]
     },
     ".dock": {
@@ -1584,7 +1584,7 @@
       "display": "grid",
       "position": "static",
       "width": "366px",
-      "height": "553.719px",
+      "height": "614px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1604,14 +1604,14 @@
         12,
         89,
         366,
-        554
+        614
       ]
     },
     ".stat-card": {
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "325.156px",
+      "height": "300px",
       "paddingTop": "18px",
       "paddingBottom": "18px",
       "paddingLeft": "20px",
@@ -1631,7 +1631,7 @@
         12,
         89,
         366,
-        325
+        300
       ]
     },
     ".stat-hero": {
@@ -1692,7 +1692,7 @@
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "325.156px",
+      "height": "300px",
       "paddingTop": "18px",
       "paddingBottom": "18px",
       "paddingLeft": "20px",
@@ -1712,7 +1712,7 @@
         12,
         89,
         366,
-        325
+        300
       ]
     },
     ".live": {
@@ -1737,7 +1737,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         93,
-        448,
+        423,
         31,
         16
       ]
@@ -1746,7 +1746,7 @@
       "display": "flex",
       "position": "static",
       "width": "390px",
-      "height": "1486.45px",
+      "height": "1804.8px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -1766,7 +1766,7 @@
         0,
         0,
         390,
-        1486
+        1805
       ]
     },
     ".dock": {
