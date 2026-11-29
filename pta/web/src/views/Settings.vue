@@ -41,13 +41,15 @@
           <div class="set-card-t">
             <h2 class="set-h2">通知</h2>
           </div>
-          <button class="btn ghost slim" type="button" :disabled="notify.testing || (!notify.telegram && !notify.webhook)" @click="testNotify">{{ notify.testing ? '发送中…' : '发送测试' }}</button>
           <button class="btn primary slim set-save" type="button" :disabled="notify.saving" @click="saveNotify">{{ notify.saving ? '保存中…' : '保存' }}</button>
         </div>
         <div class="set-fields">
           <div class="set-field">
             <div class="lbl"><span>Telegram</span></div>
-            <div class="ctl"><span class="fixed-val ref">{{ notify.telegram ? ('已配置 · ' + (notify.source === 'env' ? '环境变量' : (notify.source === 'file' ? 'setting.env' : '旧面板配置'))) : '未配置' }}</span></div>
+            <div class="ctl set-telegram-ctl">
+              <span class="fixed-val ref">{{ notify.telegram ? ('已配置 · ' + (notify.source === 'env' ? '环境变量' : (notify.source === 'file' ? 'setting.env' : '旧面板配置'))) : '未配置' }}</span>
+              <button class="btn ghost slim set-test" type="button" :disabled="notify.testing || (!notify.telegram && !notify.webhook)" @click="testNotify">{{ notify.testing ? '发送中…' : '发送测试' }}</button>
+            </div>
           </div>
           <div class="set-field">
             <div class="lbl"><span>Bot Token</span></div>
@@ -304,20 +306,20 @@ onUnmounted(() => {
 #set-panel .set-desc { font-size: 11.5px; margin-bottom: 6px; }
 #set-panel .set-fields { margin-top: 6px; }
 #set-panel .set-fields .set-field { min-height: 38px; padding: 4px 0; }
-#set-panel .set-fields .set-field:first-child { padding-top: 4px; }
+#set-panel .set-fields .set-field:first-child { padding-top: 0; }
 #set-panel .set-fields .set-field .lbl span { font-size: 12px; }
 #set-panel .set-fields .set-field .lbl i { font-size: 10.5px; line-height: 14px; }
-#set-panel .set-fields .set-field .ctl { width: 220px; }
+#set-panel .set-fields .set-field .ctl { width: 200px; }
 #set-panel .set-fields .set-field .ctl .input, #set-panel .set-fields .set-field .ctl .select { height: 28px; font-size: 11.5px; }
 #set-panel .set-fields .set-field:has(.switch) .lbl span { display: inline-block; vertical-align: middle; }
 #set-panel .set-fields .set-field:has(.switch) .lbl i { display: inline-block; margin: 0 0 0 8px; vertical-align: middle; }
-#set-panel .set-fields .set-field .lbl { min-width: 0; white-space: nowrap; overflow: hidden; }
+#set-panel .set-fields .set-field .lbl { flex: 0 0 auto; min-width: 0; max-width: 45%; white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.35; }
 #set-panel .set-fields .set-field .lbl span { display: inline-block; vertical-align: middle; }
 #set-panel .set-fields .set-field .lbl i { display: inline-block; margin: 0 0 0 8px; vertical-align: middle;
   overflow: hidden; text-overflow: ellipsis; max-width: 460px; }
 #set-panel .set-fields .set-field .ctl .input, #set-panel .set-fields .set-field .ctl .select { width: 100%; box-sizing: border-box; }
 #set-panel .set-field .ctl .btn { height: 28px; padding: 0 12px; font-size: 11.5px; border-radius: 8px; }
-#set-panel .set-field .ctl { display: flex; align-items: center; justify-content: flex-end; width: 220px; }
+#set-panel .set-field .ctl { display: flex; align-items: center; justify-content: flex-end; width: 200px; }
 #set-panel .set-card { padding: 0 0 4px; }
 #set-panel .set-card > .set-h2 { margin: 16px 22px 2px; }
 #set-panel .set-card > .set-desc { margin: 0 22px 14px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
@@ -327,9 +329,10 @@ onUnmounted(() => {
 #set-panel .set-fields .set-field:last-child { border-bottom: 0; }
 #set-panel .set-fields .set-field .lbl i { max-width: 620px; }
 #set-panel .set-field .ctl .btn { width: 100%; height: 28px; justify-content: center; }
+#set-panel .set-field .ctl .btn.set-test { width: auto; height: 28px; padding: 0 10px; font-size: 11.5px; flex: 0 0 auto; }
 #set-panel .set-field .switch { margin-left: auto; }
-#set-panel .set-card-head { display: flex; align-items: flex-start; justify-content: space-between;
-  flex-wrap: wrap; gap: 16px; padding: 16px 22px 14px; border-bottom: 1px solid var(--line); }
+#set-panel .set-card-head { display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px; min-height: 57px; padding: 16px 22px 12px; border-bottom: 1px solid var(--line); }
 #set-panel .set-card-head > .btn { flex: 0 0 auto; white-space: nowrap; }
 #set-panel .set-card-t { min-width: 0; }
 #set-panel .set-card-head .set-h2 { margin: 0; }
@@ -342,7 +345,6 @@ onUnmounted(() => {
 @media (max-width: 700px) {
 .set-stack { grid-template-columns: minmax(0, 1fr); }
 .set-card { padding: 14px; }
-#set-panel .set-card-head .set-card-t { flex: 1 1 100%; }
 #set-panel .set-card-head > .btn { margin-left: auto; }
 }
 @media (max-width: 1000px) {
@@ -353,6 +355,6 @@ onUnmounted(() => {
 #set-panel .set-fields .set-field .ctl .fixed-val.ref { padding: 0; }
 }
 #set-panel .set-stack .set-card { padding-top: 0; padding-bottom: 2px; }
-#set-panel .set-card-head { padding: 16px 22px 12px; }
-#set-panel .set-fields .set-field { min-height: 38px; padding-top: 2px; padding-bottom: 2px; }
+#set-panel .set-card-head { min-height: 57px; padding: 16px 22px 12px; }
+#set-panel .set-fields .set-field { min-height: 44px; padding-top: 0; padding-bottom: 0; gap: 16px; }
 </style>

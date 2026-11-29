@@ -1393,7 +1393,7 @@
       "display": "block",
       "position": "static",
       "width": "336px",
-      "height": "1192.08px",
+      "height": "1149.09px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1413,14 +1413,14 @@
         12,
         89,
         336,
-        1192
+        1149
       ]
     },
     ".set-card": {
       "display": "block",
       "position": "static",
       "width": "336px",
-      "height": "401.359px",
+      "height": "375.031px",
       "paddingTop": "0px",
       "paddingBottom": "2px",
       "paddingLeft": "22px",
@@ -1440,14 +1440,14 @@
         12,
         89,
         336,
-        401
+        375
       ]
     },
     ".set-fields": {
       "display": "block",
       "position": "static",
       "width": "292px",
-      "height": "303.969px",
+      "height": "316.031px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1465,18 +1465,18 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         34,
-        184,
+        146,
         292,
-        304
+        316
       ]
     },
     ".set-field": {
       "display": "flex",
       "position": "static",
       "width": "292px",
-      "height": "62.5938px",
-      "paddingTop": "4px",
-      "paddingBottom": "2px",
+      "height": "63.4062px",
+      "paddingTop": "0px",
+      "paddingBottom": "0px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -1486,13 +1486,13 @@
       "borderRadius": "0px",
       "gridTemplateColumns": "none",
       "flexDirection": "column",
-      "gap": "6px",
+      "gap": "16px",
       "overflowY": "visible",
       "color": "rgb(17, 24, 39)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         34,
-        184,
+        146,
         292,
         63
       ]
@@ -1501,7 +1501,7 @@
       "display": "flex",
       "position": "static",
       "width": "360px",
-      "height": "1440.88px",
+      "height": "1397.89px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -1521,7 +1521,7 @@
         0,
         0,
         360,
-        1441
+        1398
       ]
     },
     ".dock": {
@@ -2973,7 +2973,7 @@
       "display": "block",
       "position": "static",
       "width": "366px",
-      "height": "1192.08px",
+      "height": "1149.09px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2993,14 +2993,14 @@
         12,
         89,
         366,
-        1192
+        1149
       ]
     },
     ".set-card": {
       "display": "block",
       "position": "static",
       "width": "366px",
-      "height": "401.359px",
+      "height": "375.031px",
       "paddingTop": "0px",
       "paddingBottom": "2px",
       "paddingLeft": "22px",
@@ -3020,14 +3020,14 @@
         12,
         89,
         366,
-        401
+        375
       ]
     },
     ".set-fields": {
       "display": "block",
       "position": "static",
       "width": "322px",
-      "height": "303.969px",
+      "height": "316.031px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -3045,18 +3045,18 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         34,
-        184,
+        146,
         322,
-        304
+        316
       ]
     },
     ".set-field": {
       "display": "flex",
       "position": "static",
       "width": "322px",
-      "height": "62.5938px",
-      "paddingTop": "4px",
-      "paddingBottom": "2px",
+      "height": "63.4062px",
+      "paddingTop": "0px",
+      "paddingBottom": "0px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -3066,13 +3066,13 @@
       "borderRadius": "0px",
       "gridTemplateColumns": "none",
       "flexDirection": "column",
-      "gap": "6px",
+      "gap": "16px",
       "overflowY": "visible",
       "color": "rgb(17, 24, 39)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         34,
-        184,
+        146,
         322,
         63
       ]
@@ -3081,7 +3081,7 @@
       "display": "flex",
       "position": "static",
       "width": "390px",
-      "height": "1440.88px",
+      "height": "1397.89px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -3101,7 +3101,7 @@
         0,
         0,
         390,
-        1441
+        1398
       ]
     },
     ".dock": {
@@ -4553,7 +4553,7 @@
       "display": "block",
       "position": "static",
       "width": "744px",
-      "height": "740.328px",
+      "height": "762.062px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -4573,14 +4573,14 @@
         12,
         89,
         744,
-        740
+        762
       ]
     },
     ".set-card": {
       "display": "block",
       "position": "static",
       "width": "366px",
-      "height": "370.969px",
+      "height": "375.031px",
       "paddingTop": "0px",
       "paddingBottom": "2px",
       "paddingLeft": "22px",
@@ -4600,14 +4600,14 @@
         12,
         89,
         366,
-        371
+        375
       ]
     },
     ".set-fields": {
       "display": "block",
       "position": "static",
       "width": "322px",
-      "height": "303.969px",
+      "height": "316.031px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -4627,16 +4627,16 @@
         34,
         146,
         322,
-        304
+        316
       ]
     },
     ".set-field": {
       "display": "flex",
       "position": "static",
       "width": "322px",
-      "height": "62.5938px",
-      "paddingTop": "4px",
-      "paddingBottom": "2px",
+      "height": "63.4062px",
+      "paddingTop": "0px",
+      "paddingBottom": "0px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -4646,7 +4646,7 @@
       "borderRadius": "0px",
       "gridTemplateColumns": "none",
       "flexDirection": "column",
-      "gap": "6px",
+      "gap": "16px",
       "overflowY": "visible",
       "color": "rgb(17, 24, 39)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -4661,7 +4661,7 @@
       "display": "flex",
       "position": "static",
       "width": "768px",
-      "height": "989.125px",
+      "height": "1010.86px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -4681,7 +4681,7 @@
         0,
         0,
         768,
-        989
+        1011
       ]
     },
     ".dock": {
@@ -6160,7 +6160,7 @@
       "display": "block",
       "position": "static",
       "width": "380.656px",
-      "height": "257px",
+      "height": "279px",
       "paddingTop": "0px",
       "paddingBottom": "2px",
       "paddingLeft": "22px",
@@ -6180,14 +6180,14 @@
         57,
         74,
         381,
-        257
+        279
       ]
     },
     ".set-fields": {
       "display": "block",
       "position": "static",
       "width": "336.656px",
-      "height": "190px",
+      "height": "220px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -6207,16 +6207,16 @@
         79,
         131,
         337,
-        190
+        220
       ]
     },
     ".set-field": {
       "display": "flex",
       "position": "static",
       "width": "336.656px",
-      "height": "38px",
-      "paddingTop": "4px",
-      "paddingBottom": "2px",
+      "height": "44px",
+      "paddingTop": "0px",
+      "paddingBottom": "0px",
       "paddingLeft": "22px",
       "paddingRight": "22px",
       "marginTop": "0px",
@@ -6226,7 +6226,7 @@
       "borderRadius": "0px",
       "gridTemplateColumns": "none",
       "flexDirection": "row",
-      "gap": "24px",
+      "gap": "16px",
       "overflowY": "visible",
       "color": "rgb(17, 24, 39)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -6234,7 +6234,7 @@
         79,
         131,
         337,
-        38
+        44
       ]
     },
     ".main": {

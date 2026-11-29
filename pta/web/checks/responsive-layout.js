@@ -275,7 +275,11 @@ async function run() {
         const stack = document.querySelector('[data-view="settings"] .set-stack')
         const cards = stack ? [...stack.querySelectorAll(':scope > .set-card')] : []
         const ctls = stack ? [...stack.querySelectorAll('.set-field .ctl')] : []
-        return { iw: innerWidth, docSw: document.documentElement.scrollWidth, buttons: btns.map(b => ({ t: b.textContent.trim(), right: Math.round(b.getBoundingClientRect().right), cw: b.clientWidth, sw: b.scrollWidth })), cards: cards.map(box), ctls: ctls.map(box) }
+        const heads = stack ? [...stack.querySelectorAll(':scope > .set-card > .set-card-head')] : []
+        const labels = stack ? [...stack.querySelectorAll('.set-field .lbl')] : []
+        const firstRows = cards.map(c => box(c.querySelector('.set-field')))
+        const fieldHeights = cards.map(c => [...c.querySelectorAll('.set-field')].map(f => Math.round(f.getBoundingClientRect().height)))
+        return { iw: innerWidth, docSw: document.documentElement.scrollWidth, buttons: btns.map(b => ({ t: b.textContent.trim(), right: Math.round(b.getBoundingClientRect().right), cw: b.clientWidth, sw: b.scrollWidth })), cards: cards.map(box), ctls: ctls.map(box), heads: heads.map(box), labels: labels.map(l => ({ lbl: box(l), span: box(l.querySelector('span')), t: l.textContent.trim() })), firstRows: firstRows, fieldHeights: fieldHeights }
       })
       r.buttons.forEach(b => {
         need(where, b.right <= r.iw + 1, '设置按钮超出视口：' + b.t)
@@ -288,13 +292,25 @@ async function run() {
         need(where, c && c.sw <= c.cw + 1, '设置卡片内容横向溢出：' + JSON.stringify(c))
       })
       r.ctls.forEach(c => need(where, c && c.sw <= c.cw + 1, '设置控件横向溢出：' + JSON.stringify(c)))
+      r.labels.forEach(l => {
+        need(where, l.span && l.lbl && l.span.right <= l.lbl.right + 1, '设置标签文字被截断：' + l.t + ' ' + JSON.stringify(l))
+      })
+      const hs = r.heads.map(h => h.h)
+      need(where, r.heads.length === 3 && Math.max.apply(null, hs) - Math.min.apply(null, hs) <= 1, '设置卡片头高度不一致：' + JSON.stringify(hs))
       const cols = r.iw >= 1200 ? 3 : (r.iw > 700 ? 2 : 1)
       if (cols === 3) {
         need(where, Math.abs(r.cards[0].top - r.cards[1].top) <= 1 && Math.abs(r.cards[1].top - r.cards[2].top) <= 1, '设置页桌面不是一行三卡：' + JSON.stringify(r.cards))
         need(where, r.cards[0].left < r.cards[1].left && r.cards[1].left < r.cards[2].left, '设置页三卡没有横向排开：' + JSON.stringify(r.cards))
         need(where, r.cards.every(c => c.w < r.iw * 0.45), '设置页三卡没有变窄：' + JSON.stringify(r.cards))
-        const hs = r.cards.map(c => c.h)
-        need(where, Math.max.apply(null, hs) - Math.min.apply(null, hs) <= 1, '设置页同一行三卡高度不一致：' + JSON.stringify(hs))
+        const chs = r.cards.map(c => c.h)
+        need(where, Math.max.apply(null, chs) - Math.min.apply(null, chs) <= 1, '设置页同一行三卡高度不一致：' + JSON.stringify(chs))
+        const tops = r.firstRows.map(c => c && c.top)
+        need(where, Math.abs(tops[0] - tops[1]) <= 1 && Math.abs(tops[1] - tops[2]) <= 1, '设置页首行没有对齐：' + JSON.stringify(tops))
+        const minRows = Math.min.apply(null, r.fieldHeights.map(x => x.length))
+        for (let i = 0; i < minRows; i++) {
+          const hs = r.fieldHeights.map(x => x[i])
+          need(where, Math.max.apply(null, hs) - Math.min.apply(null, hs) <= 1, '设置页第 ' + (i + 1) + ' 行高度不一致：' + JSON.stringify(hs))
+        }
       } else if (cols === 2) {
         need(where, Math.abs(r.cards[0].top - r.cards[1].top) <= 1 && r.cards[0].left !== r.cards[1].left, '设置页中屏不是两列：' + JSON.stringify(r.cards.slice(0, 2)))
         need(where, r.cards[2].top > r.cards[0].top && r.cards[2].left === r.cards[0].left, '设置页第三张卡没有换行到左侧：' + JSON.stringify(r.cards))
