@@ -159,6 +159,7 @@ module.exports = function (app, ctx) {
             const cd = jparse(crow && crow.data) || {};
             cd.status = 'skipped';
             cd.dupe = 'dupe';
+            cd.dupeBy = 'auto';
             cd.dupeTarget = String(hosts[0] || '').slice(0, 200);
             cd.dupeHosts = hosts;
             cd.dupeAt = now();

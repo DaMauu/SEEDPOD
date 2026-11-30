@@ -57,6 +57,7 @@
               <i v-if="r.site" class="cat-site">{{ r.site }}</i>
               <i v-if="r.seeders" class="cat-site">做种 {{ r.seeders }}</i>
               <em v-if="r.existing" class="chip warn" :title="r.dupNote || '跟队列/本地库/已发布里的某条重复'">已有</em>
+              <i v-if="r.dupeBy === 'manual'" class="cat-site">手工查重</i>
               <template v-if="r.dupe">
                 <a v-if="r.dupeUrl" class="chip" :class="dupeTone(r.dupe)" :href="r.dupeUrl" target="_blank" rel="noopener noreferrer" :title="dupeTip(r)">{{ dupeText(r) }}</a>
                 <em v-else class="chip" :class="dupeTone(r.dupe)" :title="dupeTip(r)">{{ dupeText(r) }}</em>
@@ -81,6 +82,7 @@
               <span class="soft">{{ r.status === 'published' ? '已发布' : '已送审' }}</span>
             </template>
             <template v-else>
+              <button class="link-btn" type="button" @click="checkOne(r)">查重</button>
               <button class="link-btn" type="button" @click="sendOne(r)">送审</button>
               <button class="link-btn" type="button" @click="setStatus(r, 'archived')">归档</button>
             </template>
@@ -181,6 +183,7 @@ function mapRow(it) {
     existing: !!(it.marks && it.marks.existing),
     dupNote: it.dupNote || '',
     dupe: it.dupe || '',
+    dupeBy: it.dupeBy || '',
     dupeUrl: it.dupeUrl || '',
     dupeTitle: it.dupeTitle || '',
     dupeTarget: it.dupeTarget || '',
@@ -292,15 +295,15 @@ function markLabel(key, v) {
   return MARK_LABEL[key]
 }
 function dupeTone(v) {
-  const map = { clean: 'np', diy: 'warn', dupe: 'warn', error: 'warn' }
+  const map = { clean: 'np', diy: 'warn', dupe: 'warn', same: 'warn', other: 'warn', error: 'warn' }
   return map[v] || 'np'
 }
 function dupeText(r) {
-  const map = { clean: '可发', diy: '仅DIY可发', dupe: '已有原盘', error: '没查成' }
+  const map = { clean: '无原盘', diy: '仅DIY原盘', dupe: '已有原盘', same: '同站已有', other: '仅非原盘', error: '查重失败' }
   return (map[r.dupe] || r.dupe) + (r.dupeSizeGB ? ' ' + r.dupeSizeGB + 'GB' : '')
 }
 function dupeTip(r) {
-  return '向 ' + (r.dupeTarget || '目标站') + ' 查过 · ' + (r.dupeAt || '') + (r.dupeTitle ? ' · 命中：' + r.dupeTitle : '')
+  return (r.dupeBy === 'manual' ? '手工' : '自动') + '向 ' + (r.dupeTarget || '目标站') + ' 查过 · ' + (r.dupeAt || '') + (r.dupeTitle ? ' · 命中：' + r.dupeTitle : '')
 }
 async function toggleMark(r, key) {
   const lock = 'm:' + r.id
@@ -331,6 +334,27 @@ async function setStatus(r, next) {
     toast((j && j.error && j.error.message) || '操作失败')
   } catch (e) { toast('请求发不出去') } finally { delete rowBusy[lock] }
 }
+async function checkOne(r) {
+  if (!target.value) { toast('先在左边选一个目标站（要有 cookie）'); return }
+  const lock = 'd:' + r.id
+  if (rowBusy[lock]) return
+  rowBusy[lock] = true
+  try {
+    const j = await (await fetch('/api/dupe/check', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ host: target.value, ids: [r.id], limit: 1 })
+    })).json()
+    if (j && j.ok) {
+      const d = j.data || {}
+      const s = Object.keys(d.byStatus || {}).map(k => k + ' ' + d.byStatus[k]).join(' · ')
+      toast('已查重 · ' + (s || '无结果'))
+      loadSources()
+      return
+    }
+    toast((j && j.error && j.error.message) || '查重失败')
+  } catch (e) { toast('查重请求发不出去') } finally { delete rowBusy[lock] }
+}
+
 async function sendOne(r) {
   const lock = 'x:' + r.id
   if (rowBusy[lock]) return

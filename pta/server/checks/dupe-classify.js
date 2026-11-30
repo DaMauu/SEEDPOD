@@ -29,9 +29,10 @@ check('DIY 单独标记，不冒充普通原盘', function () {
   need(r.status === 'diy' && r.row, 'DIY 状态不对：' + r.status);
 });
 
-check('非原盘/Encode 不参与原盘判重', function () {
+check('非原盘/Encode 单独标记，不冒充原盘重复', function () {
   const r = classify('Movie 2024 2160p UHD Blu-ray', 60, [row('Movie 2024 2160p WEB-DL', 60)]);
-  need(r.status === 'clean', 'WEB-DL 不该判原盘重复：' + r.status);
+  need(r.status === 'other', 'WEB-DL 应标仅非原盘：' + r.status);
+  need(classify('Movie 2024 2160p UHD Blu-ray', 60, []).status === 'clean', '空结果应为 clean');
 });
 
 for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));

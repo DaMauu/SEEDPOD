@@ -324,7 +324,7 @@ module.exports = function (app, ctx) {
     const ids = Array.isArray(b.ids) ? b.ids.map(String) : [];
     const rows = all("SELECT id, data FROM catalog WHERE status = 'new' ORDER BY created_at DESC LIMIT 500");
     let pool = rows.map(function (r) { const it = jparse(r.data) || {}; it.id = r.id; return it; })
-      .filter(function (x) { return x.dupe !== 'dupe'; });
+      .filter(function (x) { return x.dupe !== 'dupe' && x.dupe !== 'same'; });
     if (ids.length) pool = pool.filter(function (x) { return ids.indexOf(x.id) >= 0; });
     const picked = pool.slice(0, limit);
     const gap = Math.max(8, Math.min(Number(cfgRow().interval) || 30, 20)) * 1000;
@@ -334,6 +334,14 @@ module.exports = function (app, ctx) {
       const kw = keyword(it.title);
       const url = adapters.buildSearchUrl(def, kw, null);
       const rec = { id: it.id, title: it.title, keyword: kw, url: url, status: 'error', rows: 0 };
+      if (String(it.site || '').toLowerCase() === host) {
+        const next = Object.assign({}, it, { dupe: 'same', dupeBy: 'manual', dupeAt: now(), dupeTitle: it.title, dupeTarget: host, dupeNote: '目标站与来源站相同' });
+        db.prepare('UPDATE catalog SET data = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(next), now(), it.id);
+        rec.status = 'same';
+        rec.matched = it.title;
+        out.push(rec);
+        continue;
+      }
       try {
         const dnsGate = await urlGuard.assertNoRebind(url);
         if (!dnsGate.ok) throw new Error(dnsGate.err);
@@ -349,11 +357,11 @@ module.exports = function (app, ctx) {
         rec.ms = Date.now() - t0;
         rec.matched = verdict.row ? String(verdict.row.title || '').slice(0, 160) : '';
         rec.matchedGB = verdict.row && verdict.row.sizeBytes ? Math.round(Number(verdict.row.sizeBytes) / 107374182.4) / 10 : 0;
-        const next = Object.assign({}, it, { dupe: verdict.status, dupeUrl: url, dupeAt: now(), dupeTitle: rec.matched, dupeSizeGB: rec.matchedGB, dupeTarget: host });
+        const next = Object.assign({}, it, { dupe: verdict.status, dupeBy: 'manual', dupeUrl: url, dupeAt: now(), dupeTitle: rec.matched, dupeSizeGB: rec.matchedGB, dupeTarget: host });
         db.prepare('UPDATE catalog SET data = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(next), now(), it.id);
       } catch (e) {
         rec.error = String(e && e.message || e).slice(0, 120);
-        const next = Object.assign({}, it, { dupe: 'error', dupeAt: now(), dupeTarget: host });
+        const next = Object.assign({}, it, { dupe: 'error', dupeBy: 'manual', dupeAt: now(), dupeTarget: host });
         db.prepare('UPDATE catalog SET data = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(next), now(), it.id);
       }
       out.push(rec);
