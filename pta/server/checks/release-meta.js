@@ -1,0 +1,26 @@
+/* 发布身份解析：标题归一、年份/分辨率/媒介/编码/地区/季集、ID 提取。 */
+const path = require('path');
+const rm = require(path.join(__dirname, '..', 'src', 'features', 'media', 'release-meta.js'));
+const results = [];
+function check(name, fn) { try { fn(); results.push([true, name, '']); } catch (e) { results.push([false, name, e && e.message ? e.message : String(e)]); } }
+function need(c, m) { if (!c) throw new Error(m); }
+check('电影标题点号/空格归一，版本字段正确', function () {
+  const r = rm.parse('Movie.2024.2160p.UHD.BluRay.Remux.HEVC.TrueHD.7.1-GRP', { catName: '电影' });
+  need(r.kind === 'movie' && r.titleNorm === 'movie', '标题/类型不对：' + JSON.stringify(r));
+  need(r.year === 2024 && r.resolution === '2160p' && r.medium === 'remux' && r.codec === 'h265', '版本字段不对：' + JSON.stringify(r));
+});
+check('剧集季集单独提取，不混进标题', function () {
+  const r = rm.parse('Ta Na Me Jiao S01 2026 1080p WEB-DL H.264-GROUP', { catName: '电影' });
+  need(r.kind === 'tv' && r.season === '1', '季集/类型不对：' + JSON.stringify(r));
+  need(r.titleNorm === 'ta na me jiao', '标题混入季集：' + r.titleNorm);
+});
+check('ID 从文本提取，ID 不作为版本字段', function () {
+  const ids = rm.idsOf('imdb tt1234567 douban.com/subject/1234567/ themoviedb.org/movie/7654321');
+  need(ids.imdb === 'tt1234567' && ids.douban === '1234567' && ids.tmdb === '7654321', 'ID 不对：' + JSON.stringify(ids));
+  const r = rm.parse('Movie 2024 1080p BluRay x264-GRP', { text: 'tt1234567' });
+  need(r.ids.imdb === 'tt1234567' && r.medium === 'bluray' && r.codec === 'h264', '解析不对：' + JSON.stringify(r));
+});
+for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));
+const failed = results.filter(function (r) { return !r[0]; }).length;
+console.log('\n' + (results.length - failed) + '/' + results.length + ' 通过');
+process.exit(failed ? 1 : 0);

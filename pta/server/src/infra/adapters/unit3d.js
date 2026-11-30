@@ -1,4 +1,5 @@
 const sizeLib = require('./size');
+const releaseMeta = require('../../features/media/release-meta');
 const rowTagLib = require('./row-tags');
 /* UNIT3D 站点适配：只做解析与 URL 拼装，不发任何请求。
    UNIT3D 的种子页是 /torrents，每个种子是 /torrents/<id>，下载是 /torrents/<id>/download，
@@ -86,6 +87,9 @@ function parseList(html) {
       id: mk.id,
       title: mk.title.slice(0, 300),
       catId: cat ? cat[1] : '',
+      imdb: releaseMeta.idsOf(win).imdb,
+      tmdb: releaseMeta.idsOf(win).tmdb,
+      douban: releaseMeta.idsOf(win).douban,
       size: size ? size[1].replace(/\s+/g, ' ') : '',
       sizeBytes: size ? sizeLib.parseSize(size[1]) : 0,
       detailsUrl: mk.href,

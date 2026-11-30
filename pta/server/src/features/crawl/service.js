@@ -3,6 +3,7 @@
    每次抓取受站点间隔与每日上限约束，失败也记时间戳，避免连续重试。 */
 const adapters = require('../../infra/adapters/index');
 const marksMod = require('../screen/marks');
+const releaseMeta = require('../media/release-meta');
 const urlGuard = require('../../infra/url-guard');
 const flowConfig = require('../settings/flow-config');
 const { typeOf, selectedTypesOf } = require('./category');
@@ -219,6 +220,10 @@ function makeCrawl(ctx) {
         tags: Array.isArray(r.tags) ? r.tags.join(',') : String(r.tags || '')
       };
       item.marks = marksMod.marksOf(item);
+      item.release = releaseMeta.parse(item.title, { catName: item.catName, tags: item.tags, text: [item.title, item.tags, r.imdb, r.tmdb, r.douban].filter(Boolean).join(' ') });
+      item.imdb = item.release.ids.imdb || '';
+      item.tmdb = item.release.ids.tmdb || '';
+      item.douban = item.release.ids.douban || '';
       return item;
     }).filter(function (x) { return x.title && x.siteId; });
     /* 站上发布时间不满 7 天的限转，按目标站规矩拦在送审前 */
@@ -405,6 +410,11 @@ function makeCrawl(ctx) {
           } else {
             const dh = await res2.text().catch(function () { return ''; });
             const d = adapters.parseDetail(dh);
+            const rel = releaseMeta.parse(it.title, { catName: d.category || it.catName, tags: [it.tags, d.tags].filter(Boolean).join(','), text: dh });
+            it.release = Object.assign({}, it.release || {}, rel, { ids: Object.assign({}, (it.release && it.release.ids) || {}, rel.ids) });
+            it.imdb = it.release.ids.imdb || it.imdb || '';
+            it.tmdb = it.release.ids.tmdb || it.tmdb || '';
+            it.douban = it.release.ids.douban || it.douban || '';
             if (d.sizeBytes) { it.sizeBytes = d.sizeBytes; it.size = d.sizeText || it.size; }
             if (d.category && !it.catName) it.catName = d.category;
             if (d.medium) it.medium = d.medium;

@@ -1,4 +1,5 @@
 const sizeLib = require('./size');
+const releaseMeta = require('../../features/media/release-meta');
 const rowTagLib = require('./row-tags');
 const rowTags = rowTagLib.rowTags;
 const { attrValue } = require('./attrs');
@@ -124,7 +125,10 @@ function parseDataRows(src) {
       sizeBytes: sizeBytes,
       detailsUrl: det || 'details.php?id=' + id,
       downloadUrl: dl || '',
-      seeders: seeders ? Number(seeders) || 0 : undefined
+      seeders: seeders ? Number(seeders) || 0 : undefined,
+      imdb: releaseMeta.idsOf(inner).imdb,
+      tmdb: releaseMeta.idsOf(inner).tmdb,
+      douban: releaseMeta.idsOf(inner).douban
     });
   }
   return out.map(function (r) {
