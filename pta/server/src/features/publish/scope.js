@@ -1,5 +1,6 @@
 /* 发布版本范围：只决定哪些词条进入自动发布，不改变查重规则。 */
 const rm = require('../media/release-meta');
+const LEGACY = { '原盘': 'full_disc', 'Remux': 'remux', 'Encode': 'encode', 'WEB-DL': 'webdl', 'WEBRip': 'webrip', 'HDTV': 'hdtv', 'DVD': 'dvd' };
 
 function mediumOf(item) {
   const it = item || {};
@@ -24,6 +25,7 @@ function matches(scopeRow, item, siteRec) {
     if (!Array.isArray(sel) || !sel.length) return true;
     return sel.map(String).indexOf(medium) >= 0;
   }
+  if (LEGACY[mode]) return medium === LEGACY[mode];
   if (mode === '指定范围') {
     const list = Array.isArray(row.scope) ? row.scope.map(String) : [];
     if (!list.length) return false;

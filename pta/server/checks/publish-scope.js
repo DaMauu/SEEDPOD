@@ -18,6 +18,10 @@ check('指定范围只放选中的媒介', function () {
 check('指定范围空选不放行，避免静默全发', function () {
   need(scope.matches({ v: '指定范围', scope: [] }, remux, null) === false, '空选仍放行');
 });
+check('旧版单值仍按媒介过滤，不放行全部', function () {
+  need(scope.matches({ v: 'Remux' }, remux, null) === true, '旧值 Remux 没放行');
+  need(scope.matches({ v: 'Remux' }, web, null) === false, '旧值 Remux 放行了 WEB-DL');
+});
 check('跟当前抓取版本读来源站媒介筛选', function () {
   const row = { v: '跟当前抓取版本' };
   need(scope.matches(row, remux, { search: { filters: { selected: { medium: ['remux'] } } } }) === true, '筛选命中被拦');
