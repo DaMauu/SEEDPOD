@@ -1,7 +1,8 @@
 /* 查重与抓取计划（Fastify v2）。查重会真搜一次目标站，限条数；计划只读本地配置不发请求。 */
 const adapters = require('../infra/adapters/index');
 const dupeClassify = require('../features/screen/dupe-classify');
-const { typeOf } = require('../features/crawl/category');
+const { typeOf, selectedTypesOf } = require('../features/crawl/category');
+const flowConfig = require('../features/settings/flow-config');
 const configSchema = require('../features/settings/config-schema');
 const urlGuard = require('../infra/url-guard');
 const { setCookieHeaders } = require('../features/sites/cookie-format');
@@ -281,7 +282,11 @@ module.exports = function (app, ctx) {
     const def = readDef(host);
     const cfg = cfgRow();
     const preset = presetOf(host);
-    const cats = (preset && preset.cats) || {};
+    const wanted = selectedTypesOf(flowConfig.read(ctx));
+    let catList = (def && Array.isArray(def.catList)) ? def.catList : [];
+    if (wanted.length) catList = catList.filter(function (c) { return wanted.indexOf(typeOf(c.label)) >= 0 || wanted.indexOf(String(c.label)) >= 0; });
+    const cats = {};
+    catList.forEach(function (c) { const g = typeOf(c.label) || String(c.label); (cats[g] = cats[g] || []).push(String(c.id)); });
     const groups = Object.keys(cats);
     const allIds = [];
     groups.forEach(function (k) { (cats[k] || []).forEach(function (id) { allIds.push(id); }); });
@@ -289,6 +294,7 @@ module.exports = function (app, ctx) {
     const warnings = [];
     if (!preset) warnings.push('还没有搜索预设，分类 id 未知');
     if (!def) warnings.push('没有站点定义，拼不出搜索 URL');
+    if (wanted.length && !allIds.length) warnings.push('流程页选的类型在站点分类里没匹配到');
     const searchUrls = [];
     if (def && def.base) {
       const recF = siteStore.get(host);

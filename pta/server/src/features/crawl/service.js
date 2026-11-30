@@ -224,11 +224,25 @@ function makeCrawl(ctx) {
     let detail = { want: false, tried: 0, ok: 0, failed: 0, stopped: '', filtered: 0, restricted: 0, backlog: 0 };
     let lastReqAt = rec.lastListAt || nowMs;
 
-    /* 媒介/分辨率：站点搜索页不支持参数时，抓完按标题本地过滤 */
+    /* 媒介/分辨率/编码/音频：站点搜索页没真正带上的维度，抓完按标题本地过滤 */
     try {
       const flt = def.filters || {};
       const vals = (flt && flt.values) || {};
       const sel = (flt && flt.selected) || {};
+      const PARAM = { medium: 'medium', codec: 'codec', audio: 'audiocodec', resolution: 'standard', discount: 'spstate' };
+      const urlObj = new URL(url0);
+      /* 只有 URL 里真的带上且值一致，才算站点搜索已处理这个维度 */
+      const applied = function (dim) {
+        const names = flt.params || {};
+        return presets.expandDims(dim, sel[dim]).some(function (k) {
+          const v = (vals[dim] || {})[k];
+          if (v == null || v === '') return false;
+          const pv = names[dim];
+          const pname = pv && typeof pv === 'object' && !Array.isArray(pv) ? (pv[k] || pv['*']) : pv;
+          const param = String(pname || PARAM[dim]);
+          return urlObj.searchParams.has(param) && urlObj.searchParams.get(param) === String(v);
+        });
+      };
       const MEDIA = {
         full_disc: /full\s*disc|bdmv|blu-?ray|\buhd\b|\biso\b|原盘/i,
         uhd_full_disc: /uhd.*(disc|iso)|2160p.*(disc|iso)|4k.*(disc|iso)/i,
@@ -244,17 +258,29 @@ function makeCrawl(ctx) {
         tvrip: /tvrip/i,
         vhs: /vhs/i
       };
-      /* 站点搜索已经带了这个维度的值，就不再按标题二次过滤，否则会把正常结果误杀 */
-      const hasSite = function (dim) { return presets.expandDims(dim, sel[dim]).some(function (k) { return (vals[dim] || {})[k] != null; }); };
-      const medSel = hasSite('medium') ? [] : presets.expandDims('medium', sel.medium).map(function (k) { return MEDIA[k]; }).filter(Boolean);
-      const resSel = hasSite('resolution') ? [] : presets.expandDims('resolution', sel.resolution).map(function (k) { return String(k).toLowerCase(); });
-      if (medSel.length || resSel.length) {
+      const CODEC = {
+        h264: /\b(h\.?264|avc)\b/i, h265: /\b(h\.?265|hevc)\b/i, mpeg2: /mpeg-?2/i,
+        vc1: /vc-?1/i, xvid: /xvid/i, mpeg1: /mpeg-?1/i, av1: /\bav1\b/i
+      };
+      const AUDIO = {
+        truehd: /truehd/i, dts_hd: /dts[- .]?(hd|x|ma)\b/i, ac3: /\bac-?3\b|dolby\s*digital/i,
+        lpcm: /\blpcm\b|\bpcm\b/i, flac: /\bflac\b/i, mp3: /\bmp3\b/i, aac: /\baac\b/i,
+        ape: /\bape\b/i, eac3: /\be-?ac-?3\b|\bdd\+?\b/i, opus: /\bopus\b/i, mp2: /\bmp2\b/i,
+        mp1: /\bmp1\b/i, noaudio: /no\s*audio|无音轨|无声/i
+      };
+      const medSel = applied('medium') ? [] : presets.expandDims('medium', sel.medium).map(function (k) { return MEDIA[k]; }).filter(Boolean);
+      const resSel = applied('resolution') ? [] : presets.expandDims('resolution', sel.resolution).map(function (k) { return String(k).toLowerCase(); });
+      const codecSel = applied('codec') ? [] : presets.expandDims('codec', sel.codec).map(function (k) { return CODEC[k]; }).filter(Boolean);
+      const audioSel = applied('audio') ? [] : presets.expandDims('audio', sel.audio).map(function (k) { return AUDIO[k]; }).filter(Boolean);
+      if (medSel.length || resSel.length || codecSel.length || audioSel.length) {
         const keep = items.filter(function (it) {
           const t = String(it.title || '');
           const res = String(it.res || '');
           const okRes = !resSel.length || resSel.some(function (x) { return (res || t).toLowerCase().indexOf(x) >= 0; });
           const okMed = !medSel.length || medSel.some(function (re) { return re.test(t); });
-          return okRes && okMed;
+          const okCodec = !codecSel.length || codecSel.some(function (re) { return re.test(t); });
+          const okAudio = !audioSel.length || audioSel.some(function (re) { return re.test(t); });
+          return okRes && okMed && okCodec && okAudio;
         });
         if (keep.length !== items.length) {
           detail.filtered = items.length - keep.length;
