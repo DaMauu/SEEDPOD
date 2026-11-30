@@ -1,26 +1,17 @@
 /* 发布阶段：并发发布 approved 队列，上传目标站后再注入下载器。 */
 const { targetReady } = require('../publish/release-gates');
 const flowConfig = require('../settings/flow-config');
-const releaseMeta = require('../media/release-meta');
 function makePublishPhase(deps) {
   return async function runPublishPhase(o) {
     const { one, all, jparse, targetService, crossseed, bumpSiteFail, resetSiteFail, publishLimit } = o;
     const flow = flowConfig.read(o.ctx || { one: one });
-    const scope = String(flowConfig.value(flow, '发布版本范围', '全部') || '全部');
-    const scopeMap = { '原盘': 'full_disc', 'Remux': 'remux', 'Encode': 'encode', 'WEB-DL': 'webdl', 'WEBRip': 'webrip', 'HDTV': 'hdtv', 'DVD': 'dvd' };
+    const scopeRow = flow['发布版本范围'] || {};
+    const scope = String(scopeRow.v || '全部');
     const siteStore = o.ctx && o.ctx.DATA_DIR ? require('../sites/store')(o.ctx.DATA_DIR) : null;
+    const scopeLib = require('../publish/scope');
     function inScope(it) {
-      if (scope === '全部') return true;
-      const rel = it.release && it.release.medium ? it.release : releaseMeta.parse(it.title || '', { catName: it.catName || it.category, tags: it.tags });
-      const medium = String(rel.medium || '');
-      if (scope === '跟当前抓取版本') {
-        if (!siteStore || !it.site) return true;
-        const rec = siteStore.get(it.site);
-        const sel = (rec && rec.search && rec.search.filters && rec.search.filters.selected && rec.search.filters.selected.medium) || [];
-        if (!sel.length) return true;
-        return sel.map(String).indexOf(medium) >= 0;
-      }
-      return medium === (scopeMap[scope] || '');
+      const rec = siteStore && it.site ? siteStore.get(it.site) : null;
+      return scopeLib.matches(scopeRow, it, rec);
     }
     const pubDeps = o.deps || {};
           const cfgRow = one("SELECT v FROM meta WHERE k = 'config'");

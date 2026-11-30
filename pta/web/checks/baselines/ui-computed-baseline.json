@@ -467,7 +467,7 @@
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "3825.75px",
+      "height": "3648.52px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -487,7 +487,7 @@
         12,
         89,
         336,
-        3826
+        3649
       ]
     },
     ".crawl-card": {
@@ -521,7 +521,7 @@
       "display": "flex",
       "position": "relative",
       "width": "336px",
-      "height": "880.594px",
+      "height": "639.859px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -541,7 +541,7 @@
         12,
         1797,
         336,
-        881
+        640
       ]
     },
     ".drawer-head": {
@@ -629,7 +629,7 @@
       "display": "flex",
       "position": "static",
       "width": "360px",
-      "height": "4074.55px",
+      "height": "3897.31px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -649,7 +649,7 @@
         0,
         0,
         360,
-        4075
+        3897
       ]
     },
     ".dock": {
@@ -2047,7 +2047,7 @@
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "3437px",
+      "height": "3328.55px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2067,7 +2067,7 @@
         12,
         89,
         366,
-        3437
+        3329
       ]
     },
     ".crawl-card": {
@@ -2101,7 +2101,7 @@
       "display": "flex",
       "position": "relative",
       "width": "366px",
-      "height": "743.031px",
+      "height": "571.078px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2121,7 +2121,7 @@
         12,
         1573,
         366,
-        743
+        571
       ]
     },
     ".drawer-head": {
@@ -2209,7 +2209,7 @@
       "display": "flex",
       "position": "static",
       "width": "390px",
-      "height": "3685.8px",
+      "height": "3577.34px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -2229,7 +2229,7 @@
         0,
         0,
         390,
-        3686
+        3577
       ]
     },
     ".dock": {
@@ -3627,7 +3627,7 @@
       "display": "flex",
       "position": "static",
       "width": "744px",
-      "height": "2364.5px",
+      "height": "2337.72px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -3647,7 +3647,7 @@
         12,
         89,
         744,
-        2365
+        2338
       ]
     },
     ".crawl-card": {
@@ -3681,7 +3681,7 @@
       "display": "flex",
       "position": "relative",
       "width": "744px",
-      "height": "536.688px",
+      "height": "467.906px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -3701,7 +3701,7 @@
         12,
         916,
         744,
-        537
+        468
       ]
     },
     ".drawer-head": {
@@ -3789,7 +3789,7 @@
       "display": "flex",
       "position": "static",
       "width": "768px",
-      "height": "2613.3px",
+      "height": "2586.52px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -3809,7 +3809,7 @@
         0,
         0,
         768,
-        2613
+        2587
       ]
     },
     ".dock": {
@@ -5207,7 +5207,7 @@
       "display": "flex",
       "position": "static",
       "width": "1166px",
-      "height": "1331.48px",
+      "height": "1373.48px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -5227,7 +5227,7 @@
         57,
         74,
         1166,
-        1331
+        1373
       ]
     },
     ".crawl-card": {
@@ -5369,7 +5369,7 @@
       "display": "flex",
       "position": "static",
       "width": "1230px",
-      "height": "1505.48px",
+      "height": "1547.48px",
       "paddingTop": "30px",
       "paddingBottom": "36px",
       "paddingLeft": "32px",
@@ -5389,7 +5389,7 @@
         25,
         0,
         1230,
-        1505
+        1547
       ]
     },
     ".dock": {

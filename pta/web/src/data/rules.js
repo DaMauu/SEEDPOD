@@ -147,14 +147,6 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
     "sum": "命中重复直接跳过",
     "rows": [
       {
-        "t": "发布版本范围",
-        "type": "pick",
-        "v": "全部",
-        "opts": ["全部", "跟当前抓取版本", "原盘", "Remux", "Encode", "WEB-DL", "WEBRip", "HDTV", "DVD"],
-        "hint": "默认全部；切换版本时改成跟当前抓取版本",
-        "label": "发布版本范围"
-      },
-      {
         "t": "目标站已有原盘",
         "type": "switch",
         "on": true,
@@ -275,6 +267,35 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
     "name": "⑥ 发布（站点要求）",
     "sum": "每个站怎么填",
     "rows": [
+      {
+        "t": "发布版本范围",
+        "type": "scope",
+        "v": "全部",
+        "label": "发布版本范围",
+        "hint": "默认全部；切版本用跟当前抓取版本；指定范围按类别多选",
+        "groups": [
+          { "label": "电影/剧集", "items": [
+            { "key": "full_disc", "label": "原盘" }, { "key": "remux", "label": "Remux" },
+            { "key": "encode", "label": "Encode" }, { "key": "webdl", "label": "WEB-DL" },
+            { "key": "webrip", "label": "WEBRip" }, { "key": "hdtv", "label": "HDTV" },
+            { "key": "dvd", "label": "DVD" }, { "key": "bluray", "label": "Blu-ray" }
+          ] },
+          { "label": "音乐", "items": [
+            { "key": "cd", "label": "CD" }, { "key": "sacd", "label": "SACD" },
+            { "key": "vinyl", "label": "黑胶" }, { "key": "cassette", "label": "磁带" },
+            { "key": "dat", "label": "DAT" }, { "key": "digital", "label": "数字" }
+          ] },
+          { "label": "游戏", "items": [
+            { "key": "pc", "label": "PC" }, { "key": "ps5", "label": "PS5" },
+            { "key": "ps4", "label": "PS4" }, { "key": "xbox", "label": "Xbox" },
+            { "key": "switch", "label": "Switch" }
+          ] },
+          { "label": "软件/书", "items": [
+            { "key": "software", "label": "软件" }, { "key": "ebook", "label": "电子书" },
+            { "key": "audiobook", "label": "有声书" }
+          ] }
+        ]
+      },
       {
         "t": "发布到",
         "same": "publish-all",

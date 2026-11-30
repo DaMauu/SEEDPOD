@@ -20,6 +20,19 @@
     <button class="btn ghost slim" type="button" :disabled="!!r.on" @click="r.on = true">{{ r.on ? '已应用' : '应用' }}</button>
   </div>
   <button v-else-if="r.type === 'button'" class="btn ghost slim" type="button" @click="onButton">{{ r.v || r.t }}</button>
+  <div v-else-if="r.type === 'scope'" class="scope-pick">
+    <select v-model="r.v" class="select">
+      <option value="全部">全部</option>
+      <option value="跟当前抓取版本">跟当前抓取版本</option>
+      <option value="指定范围">指定范围</option>
+    </select>
+    <div v-if="r.v === '指定范围'" class="scope-groups">
+      <div v-for="g in (r.groups || [])" :key="g.label" class="scope-group">
+        <b>{{ g.label }}</b>
+        <button v-for="it in (g.items || [])" :key="it.key" class="cat-chip" :class="{ on: (r.scope || []).includes(it.key) }" type="button" @click="toggleScope(it.key)">{{ it.label }}</button>
+      </div>
+    </div>
+  </div>
   <div v-else-if="r.type === 'custom'" v-html="r.html"></div>
   <input v-else v-model="r.v" class="input" :disabled="r.todo" :placeholder="r.ph">
 </template>
@@ -34,6 +47,14 @@ function toggleChip(c) {
   if (i >= 0) sel.splice(i, 1)
   else sel.push(c)
   r.sel = sel
+}
+function toggleScope(key) {
+  const r = props.r
+  const sel = Array.isArray(r.scope) ? r.scope.slice() : []
+  const i = sel.indexOf(key)
+  if (i >= 0) sel.splice(i, 1)
+  else sel.push(key)
+  r.scope = sel
 }
 function onButton() {
   const t = String(props.r.t || '')
@@ -50,3 +71,9 @@ function onButton() {
   if (window.PTA && window.PTA.toast) window.PTA.toast('这个入口还没接')
 }
 </script>
+<style scoped>
+.scope-pick { display: flex; flex-direction: column; gap: 8px; }
+.scope-groups { display: flex; flex-direction: column; gap: 6px; }
+.scope-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.scope-group b { font-size: 11px; color: var(--muted); min-width: 64px; }
+</style>

@@ -13,7 +13,7 @@ export function useCrawlFlow(opts) {
   const saveFilters = opts.saveFilters
 
 function serialize(groups) {
-  return (groups || []).map(g => (g.rows || []).map(r => ({ t: r.t, v: r.v, on: r.on, sel: r.sel })))
+  return (groups || []).map(g => (g.rows || []).map(r => ({ t: r.t, v: r.v, on: r.on, sel: r.sel, scope: r.scope })))
 }
 
 function migrateDedupeSwitches(saved) {
@@ -53,6 +53,7 @@ function applySaved(groups, saved) {
     if (v.v !== undefined) r.v = v.v
     if (v.on !== undefined) r.on = v.on
     if (v.sel) r.sel = v.sel
+    if (v.scope) r.scope = v.scope
   }))
 }
 

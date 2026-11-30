@@ -53,6 +53,10 @@ function mediumOf(title) {
   if (/\b(?:ps5|ps4|xbox|switch|nintendo)\b/i.test(s)) {
     const m = /\b(ps5|ps4|xbox|switch|nintendo)\b/i.exec(s); return m ? m[1].toLowerCase() : 'other';
   }
+  if (/\b(?:pc|windows|linux)\b/i.test(s)) return 'pc';
+  if (/\b(?:epub|pdf|mobi|azw3)\b/i.test(s)) return 'ebook';
+  if (/\b(?:m4b|audiobook)\b/i.test(s)) return 'audiobook';
+  if (/\bdigital\b/i.test(s)) return 'digital';
   if (/\bblu-?ray\b/i.test(s)) return 'bluray';
   if (/\b(?:encode|x264|x265|h\.?26[45]|hevc|avc)\b/i.test(s)) return 'encode';
   return 'other';
