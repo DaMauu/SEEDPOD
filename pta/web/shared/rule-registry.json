@@ -141,6 +141,14 @@
       ]
     },
     {
+      "key": "发布版本范围",
+      "type": "text",
+      "default": "全部",
+      "readers": [
+        "src/features/scheduler/publish.js"
+      ]
+    },
+    {
       "key": "自动附加 MediaInfo",
       "type": "switch",
       "default": true,

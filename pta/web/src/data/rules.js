@@ -147,6 +147,14 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
     "sum": "命中重复直接跳过",
     "rows": [
       {
+        "t": "发布版本范围",
+        "type": "pick",
+        "v": "全部",
+        "opts": ["全部", "跟当前抓取版本", "原盘", "Remux", "Encode", "WEB-DL", "WEBRip", "HDTV", "DVD"],
+        "hint": "默认全部；切换版本时改成跟当前抓取版本",
+        "label": "发布版本范围"
+      },
+      {
         "t": "目标站已有原盘",
         "type": "switch",
         "on": true,

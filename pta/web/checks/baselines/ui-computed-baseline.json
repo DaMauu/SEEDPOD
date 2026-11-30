@@ -467,7 +467,7 @@
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "3585.02px",
+      "height": "3825.75px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -487,7 +487,7 @@
         12,
         89,
         336,
-        3585
+        3826
       ]
     },
     ".crawl-card": {
@@ -521,7 +521,7 @@
       "display": "flex",
       "position": "relative",
       "width": "336px",
-      "height": "639.859px",
+      "height": "880.594px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -541,7 +541,7 @@
         12,
         1797,
         336,
-        640
+        881
       ]
     },
     ".drawer-head": {
@@ -629,7 +629,7 @@
       "display": "flex",
       "position": "static",
       "width": "360px",
-      "height": "3833.81px",
+      "height": "4074.55px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -649,7 +649,7 @@
         0,
         0,
         360,
-        3834
+        4075
       ]
     },
     ".dock": {
@@ -2047,7 +2047,7 @@
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "3265.05px",
+      "height": "3437px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2067,7 +2067,7 @@
         12,
         89,
         366,
-        3265
+        3437
       ]
     },
     ".crawl-card": {
@@ -2101,7 +2101,7 @@
       "display": "flex",
       "position": "relative",
       "width": "366px",
-      "height": "571.078px",
+      "height": "743.031px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2121,7 +2121,7 @@
         12,
         1573,
         366,
-        571
+        743
       ]
     },
     ".drawer-head": {
@@ -2209,7 +2209,7 @@
       "display": "flex",
       "position": "static",
       "width": "390px",
-      "height": "3513.84px",
+      "height": "3685.8px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -2229,7 +2229,7 @@
         0,
         0,
         390,
-        3514
+        3686
       ]
     },
     ".dock": {
@@ -3627,7 +3627,7 @@
       "display": "flex",
       "position": "static",
       "width": "744px",
-      "height": "2295.72px",
+      "height": "2364.5px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -3647,7 +3647,7 @@
         12,
         89,
         744,
-        2296
+        2365
       ]
     },
     ".crawl-card": {
@@ -3681,7 +3681,7 @@
       "display": "flex",
       "position": "relative",
       "width": "744px",
-      "height": "467.906px",
+      "height": "536.688px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -3701,7 +3701,7 @@
         12,
         916,
         744,
-        468
+        537
       ]
     },
     ".drawer-head": {
@@ -3789,7 +3789,7 @@
       "display": "flex",
       "position": "static",
       "width": "768px",
-      "height": "2544.52px",
+      "height": "2613.3px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -3809,7 +3809,7 @@
         0,
         0,
         768,
-        2545
+        2613
       ]
     },
     ".dock": {

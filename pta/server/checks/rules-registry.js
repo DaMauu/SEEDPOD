@@ -60,7 +60,7 @@ check('注册表是 UI/服务端共享源，key/类型/默认值一致', () => {
       need(row.type === 'switch', 'UI 类型不一致：' + meta.key + ' → ' + row.type);
       need(row.on === (meta.default !== false), 'UI 默认值不一致：' + meta.key);
     } else {
-      need(row.type === 'text' || row.type === 'custom', 'UI 类型不兼容：' + meta.key + ' → ' + row.type);
+      need(row.type === 'text' || row.type === 'custom' || row.type === 'pick', 'UI 类型不兼容：' + meta.key + ' → ' + row.type);
     }
   });
 });

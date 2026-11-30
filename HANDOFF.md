@@ -1,14 +1,14 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-11-30 19:00（当前 v0.7.778；新窗口先读「当前交接」）
+最后更新：2026-11-30 19:30（当前 v0.7.779；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.778`，提交待推；检查通过后推送部署。
-- 线上：当前为 0.7.777；部署 0.7.778 后补探活结果。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.778）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 版本：`0.7.779`，提交待推；检查通过后推送部署。
+- 线上：当前为 0.7.778；部署 0.7.779 后补探活结果。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.779）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -81,6 +81,7 @@
 61. 抓取分页上限 500，解析总条数/总页数并按总数停；新增 crawl-paging 检查。
 62. 新增 release 元数据解析与抓取入库；NP/U3D 列表 ID 优先，详情补；旧词条待回填。
 63. 查重改同作品+同版本比较器；手工/自动共用，状态 same/other/none/unknown；新增 dupe-compare 检查。
+64. 流程页加发布版本范围；发布阶段按 release.medium 过滤 approved 队列；默认全部，切版本用跟当前抓取版本。
 
 ### 体检结论（只记事实）
 

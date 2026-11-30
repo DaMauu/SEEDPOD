@@ -1,8 +1,27 @@
 /* 发布阶段：并发发布 approved 队列，上传目标站后再注入下载器。 */
 const { targetReady } = require('../publish/release-gates');
+const flowConfig = require('../settings/flow-config');
+const releaseMeta = require('../media/release-meta');
 function makePublishPhase(deps) {
   return async function runPublishPhase(o) {
     const { one, all, jparse, targetService, crossseed, bumpSiteFail, resetSiteFail, publishLimit } = o;
+    const flow = flowConfig.read(o.ctx || { one: one });
+    const scope = String(flowConfig.value(flow, '发布版本范围', '全部') || '全部');
+    const scopeMap = { '原盘': 'full_disc', 'Remux': 'remux', 'Encode': 'encode', 'WEB-DL': 'webdl', 'WEBRip': 'webrip', 'HDTV': 'hdtv', 'DVD': 'dvd' };
+    const siteStore = o.ctx && o.ctx.DATA_DIR ? require('../sites/store')(o.ctx.DATA_DIR) : null;
+    function inScope(it) {
+      if (scope === '全部') return true;
+      const rel = it.release && it.release.medium ? it.release : releaseMeta.parse(it.title || '', { catName: it.catName || it.category, tags: it.tags });
+      const medium = String(rel.medium || '');
+      if (scope === '跟当前抓取版本') {
+        if (!siteStore || !it.site) return true;
+        const rec = siteStore.get(it.site);
+        const sel = (rec && rec.search && rec.search.filters && rec.search.filters.selected && rec.search.filters.selected.medium) || [];
+        if (!sel.length) return true;
+        return sel.map(String).indexOf(medium) >= 0;
+      }
+      return medium === (scopeMap[scope] || '');
+    }
     const pubDeps = o.deps || {};
           const cfgRow = one("SELECT v FROM meta WHERE k = 'config'");
           const cfg = JSON.parse(cfgRow ? cfgRow.v : 'null') || {};
@@ -12,13 +31,14 @@ function makePublishPhase(deps) {
           const db = o.db;
           const now = function () { return new Date().toISOString(); };
           const heldAlertIds = [];
-          let ok = 0, failed = 0, held = 0, heldOld = 0;
+          let ok = 0, failed = 0, held = 0, heldOld = 0, scopeSkipped = 0;
           const errors = [];
           const queueRows = rows.slice();
           async function worker() {
             while (queueRows.length) {
               const row = queueRows.shift();
               const it = jparse(row.data) || {};
+              if (!inScope(it)) { scopeSkipped++; continue; }
               if (!it.targetSite || !it.downloadUrl) continue;
               /* 目标站计划没就绪时不碰下载器和目标站，直接记失败等人工补 */
               const gate = targetReady(it);
@@ -117,7 +137,7 @@ function makePublishPhase(deps) {
           const workers = [];
           for (let i = 0; i < Math.min(conc, rows.length); i++) workers.push(worker());
           await Promise.all(workers);
-          return { checked: rows.length, ok: ok, failed: failed, held: held, heldOld: heldOld, heldAlertIds: heldAlertIds, errors: errors, concurrency: conc };
+          return { checked: rows.length, ok: ok, failed: failed, held: held, heldOld: heldOld, heldAlertIds: heldAlertIds, errors: errors, concurrency: conc, scope: scope, scopeSkipped: scopeSkipped };
   };
 }
 
