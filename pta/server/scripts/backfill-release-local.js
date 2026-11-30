@@ -4,6 +4,7 @@ const { DatabaseSync } = require('node:sqlite');
 const DATA = path.resolve(require('../src/infra/env').read('DATA_DIR', 'PTA_DATA') || path.join(__dirname, '..', '..', '..', 'data'));
 const rm = require('../src/features/media/release-meta');
 const db = new DatabaseSync(path.join(DATA, 'seedpod.db'));
+db.exec('PRAGMA busy_timeout=15000');
 const rows = db.prepare('SELECT id, data FROM catalog').all();
 const upd = db.prepare('UPDATE catalog SET data = ? WHERE id = ?');
 let updated = 0, ids = 0;

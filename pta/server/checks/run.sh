@@ -49,6 +49,7 @@ run crawl-detail crawl-detail.js
 run crawl-loop crawl-loop.js
 run crawl-paging crawl-paging.js
 run release-meta release-meta.js
+run detail-merge detail-merge.js
 run category-policy category-policy.js
 run screen-type screen-type.js
 run prepare-guard prepare-guard.js

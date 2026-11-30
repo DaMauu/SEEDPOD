@@ -11,6 +11,7 @@ const rm = require('../src/features/media/release-meta');
 const { buildSiteSearchUrl } = require('../src/features/sites/search-url');
 const { parseTotal, parseTotalPages } = require('../src/features/crawl/service');
 const db = new DatabaseSync(path.join(DATA, 'seedpod.db'));
+db.exec('PRAGMA busy_timeout=15000');
 const only = process.env.BACKFILL_SITE || '';
 const maxPages = Number(process.env.BACKFILL_MAX_PAGES) || 5000;
 const gap = Math.max(10000, Number(process.env.BACKFILL_INTERVAL_MS) || 12000);
