@@ -271,6 +271,7 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
         "t": "发布版本范围",
         "type": "scope",
         "v": "全部",
+        "wide": true,
         "label": "发布版本范围",
         "hint": "默认全部；切版本用跟当前抓取版本；指定范围按类别多选",
         "groups": [
@@ -281,14 +282,17 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
             { "key": "dvd", "label": "DVD" }, { "key": "bluray", "label": "Blu-ray" }
           ] },
           { "label": "音乐", "items": [
+            { "key": "music", "label": "音乐（全部）" },
             { "key": "cd", "label": "CD" }, { "key": "sacd", "label": "SACD" },
             { "key": "vinyl", "label": "黑胶" }, { "key": "cassette", "label": "磁带" },
-            { "key": "dat", "label": "DAT" }, { "key": "digital", "label": "数字" }
+            { "key": "soundboard", "label": "Soundboard" }, { "key": "track", "label": "单曲" },
+            { "key": "digital", "label": "数字" }
           ] },
           { "label": "游戏", "items": [
+            { "key": "game", "label": "游戏（全部）" },
             { "key": "pc", "label": "PC" }, { "key": "ps5", "label": "PS5" },
             { "key": "ps4", "label": "PS4" }, { "key": "xbox", "label": "Xbox" },
-            { "key": "switch", "label": "Switch" }
+            { "key": "switch", "label": "Switch" }, { "key": "nintendo", "label": "Nintendo" }
           ] },
           { "label": "软件/书", "items": [
             { "key": "software", "label": "软件" }, { "key": "ebook", "label": "电子书" },
