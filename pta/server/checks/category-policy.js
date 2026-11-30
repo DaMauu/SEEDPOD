@@ -47,10 +47,13 @@ check('多选类型和未匹配提示', () => {
   need(r.unmatched.length === 1 && r.unmatched[0] === '不存在', '未匹配提示不对：' + JSON.stringify(r.unmatched));
 });
 
-check('流程类型读取只认 fetch[0] 的「类型」', () => {
-  const flow = { sets: { fetch: [[{ t: '类型', sel: ['电影'] }], [{ t: '类型', sel: ['音乐'] }]] } };
-  const types = cp.selectedTypesOf(flow);
+check('流程类型读取兼容摊平结构和 fetch[0]', () => {
+  const raw = { sets: { fetch: [[{ t: '类型', sel: ['电影'] }], [{ t: '类型', sel: ['音乐'] }]] } };
+  const types = cp.selectedTypesOf(raw);
   need(types.length === 1 && types[0] === '电影', '流程类型：' + JSON.stringify(types));
+  const flat = { '类型': { t: '类型', sel: ['电影', '剧集'] } };
+  const flatTypes = cp.selectedTypesOf(flat);
+  need(flatTypes.length === 2 && flatTypes[0] === '电影' && flatTypes[1] === '剧集', '摊平流程类型：' + JSON.stringify(flatTypes));
 });
 
 for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));

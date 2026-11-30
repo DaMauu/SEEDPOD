@@ -36,6 +36,9 @@ function typeOf(label) {
 
 /* 流程页 ① 抓取卡里的「类型」选择 */
 function selectedTypesOf(flow) {
+  /* flowConfig.read 给的是摊平后的 name -> row；兼容旧的 { sets: { fetch } } 结构 */
+  const direct = flow && flow['类型'];
+  if (direct) return Array.isArray(direct.sel) ? direct.sel.map(String).filter(Boolean) : [];
   const groups = flow && flow.sets && flow.sets.fetch;
   const rows = Array.isArray(groups) && Array.isArray(groups[0]) ? groups[0] : [];
   const row = rows.filter(function (r) { return r && r.t === '类型'; })[0];
