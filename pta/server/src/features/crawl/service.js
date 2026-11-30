@@ -235,12 +235,16 @@ function makeCrawl(ctx) {
       const applied = function (dim) {
         const names = flt.params || {};
         return presets.expandDims(dim, sel[dim]).some(function (k) {
-          const v = (vals[dim] || {})[k];
-          if (v == null || v === '') return false;
+          const raw = (vals[dim] || {})[k];
+          if (raw == null || raw === '') return false;
           const pv = names[dim];
-          const pname = pv && typeof pv === 'object' && !Array.isArray(pv) ? (pv[k] || pv['*']) : pv;
-          const param = String(pname || PARAM[dim]);
-          return urlObj.searchParams.has(param) && urlObj.searchParams.get(param) === String(v);
+          const pvKey = pv && typeof pv === 'object' && !Array.isArray(pv) ? (pv[k] || pv['*']) : pv;
+          const ps = Array.isArray(pvKey) ? pvKey : [pvKey];
+          const vs = Array.isArray(raw) ? raw : [raw];
+          return vs.every(function (v, i) {
+            const param = String(ps[i] || ps[0] || PARAM[dim]);
+            return urlObj.searchParams.has(param) && urlObj.searchParams.get(param) === String(v);
+          });
         });
       };
       const MEDIA = {

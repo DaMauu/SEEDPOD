@@ -8,9 +8,9 @@
       "meta": { "name": "52PT", "nameZh": "", "engine": "nexusphp", "urlRef": "site-urls.json#52pt.site" },
       "search": {
         "path": "/torrents.php", "params": { "search": "{q}", "cat": "{cats}", "incldead": "0", "inclbookmarked": "0", "search_area": "0", "search_mode": "0", "spstate": "0" }, "catMode": "key", "catSlot": "1",
-        "type": { "movie": ["401"], "concert": ["408"], "documentary": ["404"], "anime": ["405"], "tv": ["402"], "sports": ["407"], "other": ["409"], "adult": ["411"], "variety": ["403"], "mv": ["406"], "stage": ["410"] }, "medium": { "bluray": ["full_disc = medium11 = 1", "bluray = medium2 = 1"] },
+        "type": { "movie": ["401"], "concert": ["408"], "documentary": ["404"], "anime": ["405"], "tv": ["402"], "sports": ["407"], "other": ["409"], "adult": ["411"], "variety": ["403"], "mv": ["406"], "stage": ["410"] }, "medium": { "bluray": ["bluray = medium2 = 1", "bluray = medium11 = 1", "bluray = medium1 = 1", "bluray = medium4 = 1", "bluray = medium5 = 1", "bluray = medium14 = 1", "bluray = medium15 = 1", "bluray = medium12 = 1", "bluray = medium13 = 1"] },
         "resolution": {}, "discount": { "thirty": "spstate = 7", "half": "spstate = 5", "normal": "spstate = 1", "free": "spstate = 2", "2x": "spstate = 3", "2x_half": "spstate = 6", "2x_free": "spstate = 4" }, "restriction": {},
-        "selected": { "medium": ["full_disc"] }, "limits": {}, "downloadLink": "", "refreshCron": ""
+        "selected": { "medium": ["bluray"] }, "limits": {}, "downloadLink": "", "refreshCron": ""
       },
       "publish": {
         "upload": { "path": "", "formPath": "", "fileField": "", "fields": {} }, "verify": { "path": "" },
@@ -2968,9 +2968,9 @@
       "meta": { "name": "BTSCHOOL 比特校园", "nameZh": "", "engine": "nexusphp", "urlRef": "site-urls.json#pt.btschool.club" },
       "search": {
         "path": "/torrents.php", "params": { "search": "{q}", "cat": "{cats}", "incldead": "0" }, "catMode": "key", "catSlot": "1",
-        "type": { "movie": ["405"], "tv": ["406", "412"], "anime": ["407"], "documentary": ["408"], "other": ["404", "402", "410", "415"], "game": ["411"], "music": ["409"] }, "medium": { "bluray": ["bluray = medium1 = 1", "uhd_full_disc = medium12 = 1"], "remux": ["remux = medium3 = 1"], "encode": ["encode = medium7 = 1"], "webdl": ["webdl = medium10 = 1"], "hdtv": ["hdtv = medium5 = 1"], "dvd": ["dvd = medium6 = 1"] },
+        "type": { "movie": ["405"], "tv": ["406", "412"], "anime": ["407"], "documentary": ["408"], "other": ["404", "402", "410", "415"], "game": ["411"], "music": ["409"] }, "medium": { "bluray": ["bluray = medium1 = 1", "bluray = medium12 = 1"], "remux": ["remux = medium3 = 1"], "encode": ["encode = medium7 = 1"], "webdl": ["webdl = medium10 = 1"], "hdtv": ["hdtv = medium5 = 1"], "dvd": ["dvd = medium6 = 1"] },
         "resolution": {}, "discount": {}, "restriction": {},
-        "selected": { "medium": ["full_disc"] }, "limits": {}, "downloadLink": "", "refreshCron": ""
+        "selected": { "medium": ["bluray"] }, "limits": {}, "downloadLink": "", "refreshCron": ""
       },
       "publish": {
         "upload": { "path": "", "formPath": "", "fileField": "", "fields": {} }, "verify": { "path": "" },

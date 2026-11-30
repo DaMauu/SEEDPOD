@@ -101,8 +101,16 @@ function makeSiteStore(dataDir, opts) {
             value = o.value;
           }
           if (value === '') return;
-          (values[dim] = values[dim] || {})[key] = value;
-          (params[dim] = params[dim] || {})[key] = param;
+          const addPair = function (obj, k, v) {
+            const cur = obj[k];
+            if (cur === undefined) obj[k] = v;
+            else if (Array.isArray(cur)) cur.push(v);
+            else obj[k] = [cur, v];
+          };
+          values[dim] = values[dim] || {};
+          params[dim] = params[dim] || {};
+          addPair(values[dim], key, value);
+          addPair(params[dim], key, param);
           if (s.labels && s.labels[dim] && s.labels[dim][key] != null) {
             (labels[dim] = labels[dim] || {})[key] = String(s.labels[dim][key]);
           }
@@ -192,10 +200,17 @@ function makeSiteStore(dataDir, opts) {
       if (!src || typeof src !== 'object' || Array.isArray(src)) return;
       const dst = out[dim] || {};
       Object.keys(src).forEach(function (key) {
-        const v = src[key];
-        if (v == null || v === '') return;
+        const raw = src[key];
+        if (raw == null || raw === '') return;
         const group = presets.parentOf(dim, key);
-        (dst[group] = dst[group] || []).push(fmt.formatSearchOption(key, paramOf(params[dim], key, dim), String(v), dim === 'medium'));
+        const vals = Array.isArray(raw) ? raw : [raw];
+        const pv = params[dim] && params[dim][key];
+        const ps = Array.isArray(pv) ? pv : [pv];
+        vals.forEach(function (v, i) {
+          if (v == null || v === '') return;
+          const param = ps[i] !== undefined && ps[i] !== '' ? String(ps[i]) : paramOf(params[dim], key, dim);
+          (dst[group] = dst[group] || []).push(fmt.formatSearchOption(key, param, String(v), dim === 'medium'));
+        });
       });
       if (Object.keys(dst).length) {
         if (dim !== 'medium') {
@@ -507,7 +522,10 @@ function makeSiteStore(dataDir, opts) {
         if (!v) return;
         if (typeof v === 'object' && !Array.isArray(v)) {
           const one = {};
-          Object.keys(v).forEach(function (k) { if (v[k]) one[k] = String(v[k]); });
+          Object.keys(v).forEach(function (k) {
+            if (Array.isArray(v[k])) { if (v[k].length) one[k] = v[k].map(String); }
+            else if (v[k]) one[k] = String(v[k]);
+          });
           if (Object.keys(one).length) pm[dim] = one;
         } else pm[dim] = String(v);
       });
@@ -518,7 +536,9 @@ function makeSiteStore(dataDir, opts) {
       const key = presets.keyOfDim(dim, label);
       if (!key || val == null || val === '') return;
       out.values[dim] = out.values[dim] || {};
-      if (out.values[dim][key] == null) out.values[dim][key] = String(val);
+      const v = Array.isArray(val) ? val.map(String) : String(val);
+      if (out.values[dim][key] == null) out.values[dim][key] = v;
+      else if (Array.isArray(v)) out.values[dim][key] = [].concat(out.values[dim][key], v);
     }
     function addSel(dim, x) {
       if (dim === 'team') return;

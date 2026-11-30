@@ -152,11 +152,15 @@ function parseSearchPreset(html, presets) {
     values[dim] = values[dim] || {};
     params[dim] = params[dim] || {};
     labels[dim] = labels[dim] || {};
-    if (values[dim][key] == null) {
-      values[dim][key] = String(val);
-      params[dim][key] = String(fieldName || '');
-      labels[dim][key] = String(label || '');
-    }
+    const addPair = function (obj, k, v) {
+      const cur = obj[k];
+      if (cur === undefined) obj[k] = v;
+      else if (Array.isArray(cur)) cur.push(v);
+      else obj[k] = [cur, v];
+    };
+    addPair(values[dim], key, String(val));
+    addPair(params[dim], key, String(fieldName || ''));
+    if (labels[dim][key] == null) labels[dim][key] = String(label || '');
   }
 
   for (const f of form.parse(html)) {

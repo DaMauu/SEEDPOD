@@ -159,6 +159,23 @@ check('搜索 URL 带媒介/编码/音频/分辨率，不带制作组', function
   need(url.indexOf('team1=1') < 0, '不该再拼制作组：' + url);
 });
 
+check('一个大分类映射多个站点参数时全部拼进去', function () {
+  const site = {
+    url: { base: 'https://x.example' },
+    search: {
+      path: '/torrents.php', params: { search: '{q}', cat: '{cats}' }, catMode: 'single', catSlot: '',
+      cats: { movie: ['401'] },
+      filters: {
+        values: { medium: { bluray: ['1', '1'] } },
+        params: { medium: { bluray: ['medium2', 'medium11'] } },
+        selected: { medium: ['bluray'] }
+      }
+    }
+  };
+  const url = buildSiteSearchUrl(site, ['401'], '', presets);
+  need(url.indexOf('medium2=1') >= 0 && url.indexOf('medium11=1') >= 0, '一个分类多个参数没拼全：' + url);
+});
+
 check('同一单选参数多选时不拼重复值', function () {
   const site = {
     url: { base: 'https://x.example' },

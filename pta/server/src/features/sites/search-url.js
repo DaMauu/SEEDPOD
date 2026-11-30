@@ -27,21 +27,25 @@ function buildSiteSearchUrl(site, ids, q, presets) {
         if (key && keys.indexOf(key) < 0) keys.push(key);
       });
       keys.forEach(function (key) {
-        const v = (vals[dim] || {})[key];
-        if (v == null || v === '') return;
+        const raw = (vals[dim] || {})[key];
+        if (raw == null || raw === '') return;
         const pv = names[dim];
-        const pname = pv && typeof pv === 'object' && !Array.isArray(pv) ? (pv[key] || pv['*']) : pv;
-        const param = String(pname || PARAM[dim]);
-        if (added[param] === '__skip__') return;
-        if (added[param] != null) {
-          if (added[param] !== String(v)) {
-            u.searchParams.delete(param);
-            added[param] = '__skip__';
+        const pvKey = pv && typeof pv === 'object' && !Array.isArray(pv) ? (pv[key] || pv['*']) : pv;
+        const params = Array.isArray(pvKey) ? pvKey : [pvKey];
+        const values = Array.isArray(raw) ? raw : [raw];
+        values.forEach(function (v, i) {
+          const param = String(params[i] || params[0] || PARAM[dim]);
+          if (added[param] === '__skip__') return;
+          if (added[param] != null) {
+            if (added[param] !== String(v)) {
+              u.searchParams.delete(param);
+              added[param] = '__skip__';
+            }
+            return;
           }
-          return;
-        }
-        u.searchParams.append(param, String(v));
-        added[param] = String(v);
+          u.searchParams.append(param, String(v));
+          added[param] = String(v);
+        });
       });
     });
     return u.toString();
