@@ -121,6 +121,7 @@ module.exports = function (app, ctx) {
         db.prepare('UPDATE catalog SET data = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(it), now(), r.id);
       }
     });
+    if (ctx.logEvent && checked) ctx.logEvent('info', '查重', '本地查重 · 检查 ' + checked + ' 条 · 已有 ' + dup + ' 条');
     return ok({ checked: checked, dup: dup });
   });
 

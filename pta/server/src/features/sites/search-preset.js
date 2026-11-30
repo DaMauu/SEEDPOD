@@ -108,10 +108,7 @@ function mapType(label, presets) {
 function mapDim(dim, label, presets) {
   const k = presets.keyOfDim(dim, label);
   if (k) return k;
-  if (dim === 'codec' || dim === 'audio') {
-    const t = token(label);
-    if (t) return t;
-  }
+  if (dim === 'codec' || dim === 'audio') return 'other';
   return '';
 }
 

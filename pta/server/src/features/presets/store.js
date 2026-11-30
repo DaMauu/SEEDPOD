@@ -184,6 +184,33 @@ function makePresets(dataDir) {
     const hits = Object.keys(aliases).filter(function (a) { return a.length >= 2 && raw.toLowerCase().indexOf(a) >= 0; });
     hits.sort(function (a, b) { return b.length - a.length; });
     if (hits.length) return aliases[hits[0]];
+    /* 站点常把多个别名拼成一个标签，例如 H264/AVC/x264、H265/HEVC/x265 */
+    if (dim === 'codec') {
+      if (/h264|avc|x264/i.test(t)) return 'h264';
+      if (/h265|hevc|x265/i.test(t)) return 'h265';
+      if (/mpeg2/i.test(t)) return 'mpeg2';
+      if (/mpeg1/i.test(t)) return 'mpeg1';
+      if (/vc1/i.test(t)) return 'vc1';
+      if (/xvid/i.test(t)) return 'xvid';
+      if (/av1/i.test(t)) return 'av1';
+      if (opts.other) return 'other';
+    }
+    if (dim === 'audio') {
+      if (/truehd|atmos/i.test(t)) return 'truehd';
+      if (/dtshd|dtsx|dtsma|dts/i.test(t)) return 'dts_hd';
+      if (/eac3|ddp|dolbydigitalplus/i.test(t)) return 'eac3';
+      if (/ac3|dolbydigital/i.test(t)) return 'ac3';
+      if (/lpcm|pcm/i.test(t)) return 'lpcm';
+      if (/flac/i.test(t)) return 'flac';
+      if (/mp3/i.test(t)) return 'mp3';
+      if (/aac/i.test(t)) return 'aac';
+      if (/ape/i.test(t)) return 'ape';
+      if (/opus/i.test(t)) return 'opus';
+      if (/mp2/i.test(t)) return 'mp2';
+      if (/mp1/i.test(t)) return 'mp1';
+      if (/noaudio|无声|无音频/i.test(t)) return 'noaudio';
+      if (opts.other) return 'other';
+    }
     if (dim === 'resolution') {
       const m = /(480|576|720|1080)[pi]/i.exec(raw);
       if (m) return m[0].toLowerCase();

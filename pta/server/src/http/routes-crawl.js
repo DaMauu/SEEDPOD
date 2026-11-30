@@ -360,6 +360,10 @@ module.exports = function (app, ctx) {
       if (i < picked.length - 1) await new Promise(function (r) { setTimeout(r, gap); });
     }
     const byStatus = out.reduce(function (a, x) { a[x.status] = (a[x.status] || 0) + 1; return a; }, {});
+    if (ctx.logEvent && out.length) {
+      const summary = Object.keys(byStatus).map(function (k) { return k + ' ' + byStatus[k]; }).join(' / ');
+      ctx.logEvent(byStatus.error ? 'warn' : 'info', '查重', '目标站 ' + host + ' · 检查 ' + out.length + ' 条 · ' + summary);
+    }
     return ok(reply, { host: host, engine: def.engine || '', checked: out.length, results: out, byStatus: byStatus });
   });
 };
