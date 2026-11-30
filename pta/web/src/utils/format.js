@@ -8,7 +8,18 @@ export function fmtBytes(n) {
   return (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' ' + u[i]
 }
 
-/* 统一时间显示：只留月-日 时:分，列表/详情共用 */
+/* 统一时间显示：按浏览器本地时区，只留月-日 时:分 */
 export function stageTime(iso) {
-  return String(iso || '').slice(5, 16).replace('T', ' ')
+  const t = new Date(iso)
+  if (!iso || isNaN(t.getTime())) return ''
+  const p2 = n => String(n).padStart(2, '0')
+  return p2(t.getMonth() + 1) + '-' + p2(t.getDate()) + ' ' + p2(t.getHours()) + ':' + p2(t.getMinutes())
+}
+
+/* 日志时间：按浏览器本地时区，只留时:分:秒 */
+export function localTime(iso) {
+  const t = new Date(iso)
+  if (!iso || isNaN(t.getTime())) return ''
+  const p2 = n => String(n).padStart(2, '0')
+  return p2(t.getHours()) + ':' + p2(t.getMinutes()) + ':' + p2(t.getSeconds())
 }

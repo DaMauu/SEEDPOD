@@ -33,6 +33,7 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { reportError } from '../utils/errors'
+import { localTime } from '../utils/format'
 import { loggedIn, viewVisible } from '../utils/ui'
 
 const filters = [
@@ -70,7 +71,7 @@ async function loadLogs() {
     if (!r.ok) return
     const j = await r.json()
     if (j.ok) {
-      rows.value = (j.data || []).map(x => ({ id: x.id, t: x.t, lvl: x.lvl, tag: x.tag, msg: x.msg }))
+      rows.value = (j.data || []).map(x => ({ id: x.id, t: localTime(x.ts) || x.t, lvl: x.lvl, tag: x.tag, msg: x.msg }))
       lastId.value = rows.value.length ? rows.value[rows.value.length - 1].id : 0
       loaded = true
       scrollDown()
@@ -88,7 +89,7 @@ function connect() {
       const d = JSON.parse(ev.data)
       push({
         id: d.id,
-        t: d.t || '',
+        t: localTime(d.ts) || d.t || '',
         lvl: d.lvl === 'warn' ? 'warn' : d.lvl === 'error' ? 'error' : 'info',
         tag: d.tag || d.src || '服务',
         msg: d.msg || ''

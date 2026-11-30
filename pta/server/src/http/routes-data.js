@@ -69,6 +69,7 @@ module.exports = function (app, ctx) {
   }
   const SSE = new Set();
   const now = () => new Date().toISOString();
+  const localClock = (ts) => { const d = new Date(ts); return isNaN(d.getTime()) ? '' : d.toLocaleTimeString('zh-CN', { hour12: false }); };
 
   /* ---- 日志：写库并推 SSE ---- */
   function logEvent(level, src, msg) {
@@ -78,7 +79,7 @@ module.exports = function (app, ctx) {
       const r = db.prepare('INSERT INTO logs(ts, level, src, msg) VALUES(?, ?, ?, ?)').run(ts, level || 'info', src || '', String(msg || '').slice(0, 2000));
       id = Number(r.lastInsertRowid) || 0;
     } catch (e) { console.warn('[seedpod] ignored:', e && e.message ? e.message : e) }
-    pushOne({ id: id, t: ts.slice(11, 19), lvl: level || 'info', tag: src || '', msg: msg });
+    pushOne({ id: id, t: localClock(ts), ts: ts, lvl: level || 'info', tag: src || '', msg: msg });
   }
   function pushOne(row) {
     const line = JSON.stringify(row);
@@ -92,7 +93,7 @@ module.exports = function (app, ctx) {
     const rows = level
       ? all('SELECT * FROM logs WHERE level = ? ORDER BY id DESC LIMIT ?', level, limit).reverse()
       : all('SELECT * FROM logs ORDER BY id DESC LIMIT ?', limit).reverse();
-    return ok(rows.map(function (r) { return { id: r.id, t: String(r.ts).slice(11, 19), lvl: r.level, tag: r.src, msg: r.msg }; }));
+    return ok(rows.map(function (r) { return { id: r.id, t: localClock(r.ts), ts: r.ts, lvl: r.level, tag: r.src, msg: r.msg }; }));
   });
 
   app.get('/api/logs/stream', async (req, reply) => {
@@ -105,7 +106,7 @@ module.exports = function (app, ctx) {
         ? all('SELECT id, ts, level, src, msg FROM logs WHERE id > ? ORDER BY id ASC LIMIT 200', last)
         : all('SELECT id, ts, level, src, msg FROM logs ORDER BY id DESC LIMIT 60').reverse();
       rows.forEach(function (r) {
-        reply.raw.write('data: ' + JSON.stringify({ id: r.id, t: String(r.ts).slice(11, 19), lvl: r.level, tag: r.src, msg: r.msg }) + '\n\n');
+        reply.raw.write('data: ' + JSON.stringify({ id: r.id, t: localClock(r.ts), ts: r.ts, lvl: r.level, tag: r.src, msg: r.msg }) + '\n\n');
       });
     } catch (e) { console.warn('[seedpod] ignored:', e && e.message ? e.message : e) }
     SSE.add(reply.raw);

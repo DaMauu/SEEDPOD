@@ -101,6 +101,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { reportError } from '../utils/errors'
+import { stageTime } from '../utils/format'
 import { toast, confirmBox, loggedIn, viewVisible } from '../utils/ui'
 
 const PAGE_SIZE = 100
@@ -169,7 +170,7 @@ function mapRow(it) {
     site: it.site || '',
     res: it.res || matchRes(it.title),
     size: it.size || '',
-    time: it.createdAt ? String(it.createdAt).slice(5, 16).replace('T', ' ') : '',
+    time: stageTime(it.createdAt),
     status: it.status || '',
     statusTxt: ST_TXT[it.status] || it.status || '',
     marks: it.marks || {},
@@ -183,7 +184,7 @@ function mapRow(it) {
     dupeUrl: it.dupeUrl || '',
     dupeTitle: it.dupeTitle || '',
     dupeTarget: it.dupeTarget || '',
-    dupeAt: String(it.dupeAt || '').slice(0, 16).replace('T', ' '),
+    dupeAt: stageTime(it.dupeAt),
     dupeSizeGB: it.dupeSizeGB || 0
   }
 }

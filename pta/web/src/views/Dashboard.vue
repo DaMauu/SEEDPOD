@@ -75,7 +75,7 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { fmtBytes } from '../utils/format'
+import { fmtBytes, stageTime } from '../utils/format'
 import { reportError } from '../utils/errors'
 import { loggedIn, viewVisible } from '../utils/ui'
 
@@ -119,8 +119,7 @@ const health = computed(() => {
   }
 })
 function dateOf(p) {
-  const raw = String(p.publishedAt || p.at || '')
-  return raw.slice(5, 16).replace('T', ' ')
+  return stageTime(p.publishedAt || p.at || '')
 }
 async function loadDashboard() {
   if (busy || !loggedIn()) return
