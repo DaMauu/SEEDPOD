@@ -76,11 +76,11 @@ const sourceHost = ref('')
 const targetHost = ref('')
 const busy = reactive({ fetch: false, dedupe: false, pub: false, plan: false })
 let typeSaveTimer = null
-const { typeRow, loadTypes, saveTypes, saveFilters } = useCrawlFetchFilters({ rules: rules, sourceHost: sourceHost, toast: toast, getJson: getJson })
+const { loadFilters, saveFilters } = useCrawlFetchFilters({ rules: rules, sourceHost: sourceHost, toast: toast, getJson: getJson })
 const { limits, sched, schedText, gates, loadSched, setEveryValue, saveLimits, runRound, loadGates, toggleGate, toggleAuto } = useCrawlScheduler({ getJson: getJson, toast: toast, confirmBox: confirmBox, patchUser: patchUser, targetHost: targetHost, detail: detail })
-const { loadFlow, saveFetch, saveScreen, savePub, toggleDetail } = useCrawlFlow({ rules: rules, rx: rx, limits: limits, detail: detail, autoDupe: autoDupe, busy: busy, toast: toast, getJson: getJson, putFlow: putFlow, patchUser: patchUser, saveTypes: saveTypes, saveFilters: saveFilters })
+const { loadFlow, saveFetch, saveFetchTypes, saveScreen, savePub, toggleDetail } = useCrawlFlow({ rules: rules, rx: rx, limits: limits, detail: detail, autoDupe: autoDupe, busy: busy, toast: toast, getJson: getJson, putFlow: putFlow, patchUser: patchUser, saveFilters: saveFilters })
 const { plan, showPlan } = useCrawlPlan({ sourceHost: sourceHost, busy: busy, toast: toast })
-const { sites, siteStatus, siteCfg, targetOpen, targetQ, siteOptions, targetSite, targetOptions, loadSites, saveSource, pickTarget } = useCrawlSites({ getJson: getJson, patchUser: patchUser, toast: toast, reportError: reportError, loadTypes: loadTypes, loadSched: function () { return loadSched() }, sourceHost: sourceHost, targetHost: targetHost })
+const { sites, siteStatus, siteCfg, targetOpen, targetQ, siteOptions, targetSite, targetOptions, loadSites, saveSource, pickTarget } = useCrawlSites({ getJson: getJson, patchUser: patchUser, toast: toast, reportError: reportError, loadFilters: loadFilters, loadSched: function () { return loadSched() }, sourceHost: sourceHost, targetHost: targetHost })
 function onSourceHost(v) {
   if (typeSaveTimer) { clearTimeout(typeSaveTimer); typeSaveTimer = null }
   sourceHost.value = v
@@ -115,7 +115,7 @@ function toggleFetchChip(r, c) {
   /* 类型是抓取的硬闸门：点完自动保存，避免只选不改、抓取还用旧类型 */
   if (r.t === '类型') {
     if (typeSaveTimer) clearTimeout(typeSaveTimer)
-    typeSaveTimer = setTimeout(function () { Promise.resolve(saveTypes()).catch(function () { /* 失败保留本地选择，手动保存会再试 */ }) }, 250)
+    typeSaveTimer = setTimeout(function () { Promise.resolve(saveFetchTypes()).catch(function () { /* 失败保留本地选择，手动保存会再试 */ }) }, 250)
   }
 }
 function testRx() {

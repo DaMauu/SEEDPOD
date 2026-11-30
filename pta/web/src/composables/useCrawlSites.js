@@ -5,7 +5,7 @@ export function useCrawlSites(opts) {
   const patchUser = opts.patchUser
   const toast = opts.toast
   const reportError = opts.reportError
-  const loadTypes = opts.loadTypes
+  const loadFilters = opts.loadFilters
   const loadSched = opts.loadSched
   const sourceHost = opts.sourceHost
   const targetHost = opts.targetHost
@@ -39,14 +39,14 @@ async function loadSites() {
   } catch (e) { reportError('Crawl', e) }
   if (!siteOptions.value.some(s => s.host === sourceHost.value)) sourceHost.value = ''
   if (targetHost.value && !sites.value.some(s => s.host === targetHost.value)) targetHost.value = ''
-  loadTypes()
+  loadFilters()
   loadSched()
   if (!siteOptions.value.some(s => s.host === targetHost.value)) targetHost.value = ''
 }
 
 function saveSource() {
   try { localStorage.setItem('pta.crawlSite', sourceHost.value) } catch (e) { reportError('Crawl', e) }
-  loadTypes()
+  loadFilters()
 }
 
 async function pickTarget(host) {

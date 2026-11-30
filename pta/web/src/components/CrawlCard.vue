@@ -3,8 +3,8 @@
     <div class="drawer-head">
       <div class="drawer-t"><div class="drawer-title">① 抓取</div></div>
       <div class="drawer-head-right crawl-head-tools">
-        <select :value="sourceHost" class="input slim crawl-source" id="crawl-site" title="从哪个站看抓取计划" @change="$emit('update:sourceHost', $event.target.value)">
-          <option value="">选来源站</option>
+        <select :value="sourceHost" class="input slim crawl-source" id="crawl-site" title="只影响当前站的筛选配置和抓取计划预览；定时抓取仍跑所有启用站" @change="$emit('update:sourceHost', $event.target.value)">
+          <option value="">预览/配置站点</option>
           <option v-for="s in siteOptions" :key="s.host" :value="s.host">{{ s.title }}</option>
         </select>
         <button class="btn ghost slim" id="crawl-plan-btn" type="button" title="只读本地配置，不发请求" :disabled="busy.plan" @click="$emit('show-plan')">{{ busy.plan ? '读取中…' : '看地址' }}</button>

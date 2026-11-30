@@ -10,7 +10,6 @@ export function useCrawlFlow(opts) {
   const getJson = opts.getJson
   const putFlow = opts.putFlow
   const patchUser = opts.patchUser
-  const saveTypes = opts.saveTypes
   const saveFilters = opts.saveFilters
 
 function serialize(groups) {
@@ -85,19 +84,26 @@ async function saveFetch() {
   if (busy.fetch) return
   busy.fetch = true
   try {
-    const [a, b, c, d] = await Promise.all([
+    const [a, b, c] = await Promise.all([
       patchUser({ listInterval: limits.listInterval, interval: limits.interval, windowMinutes: limits.windowMinutes, maxPerWindow: limits.maxPerWindow, breaker: limits.breaker, detail: !!detail.value }),
       putFlow({ fetch: serialize(rules.fetch) }, { deny: rx.deny }),
-      saveTypes(),
       saveFilters()
     ])
-    const bad = [a, b, c, d].find(j => !j || !j.ok)
+    const bad = [a, b, c].find(j => !j || !j.ok)
     toast(bad ? ((bad && bad.error && bad.error.message) || '服务端拒绝了这次保存') : '抓取设置已保存')
   } catch (e) {
     toast('保存请求发不出去')
   } finally {
     busy.fetch = false
   }
+}
+
+/* 类型是全局流程配置：点 chip 后只保存 flow，不依赖来源站 */
+async function saveFetchTypes() {
+  try {
+    const j = await putFlow({ fetch: serialize(rules.fetch) })
+    return j || { ok: false, error: 'FLOW_SAVE_FAILED' }
+  } catch (e) { return { ok: false, error: 'NETWORK' } }
 }
 
 async function saveScreen() {
@@ -132,5 +138,5 @@ async function toggleDetail() {
   } catch (e) { detail.value = prev; toast('开关请求发不出去') }
 }
 
-  return { loadFlow, saveFetch, saveScreen, savePub, toggleDetail };
+  return { loadFlow, saveFetch, saveFetchTypes, saveScreen, savePub, toggleDetail };
 }
