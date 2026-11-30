@@ -8,7 +8,7 @@
       "meta": { "name": "52PT", "nameZh": "", "engine": "nexusphp", "urlRef": "site-urls.json#52pt.site" },
       "search": {
         "path": "/torrents.php", "params": { "search": "{q}", "cat": "{cats}", "incldead": "0", "inclbookmarked": "0", "search_area": "0", "search_mode": "0", "spstate": "0" }, "catMode": "key", "catSlot": "1",
-        "type": { "movie": ["401"], "concert": ["408"], "documentary": ["404"], "anime": ["405"], "tv": ["402"], "sports": ["407"], "other": ["409"], "adult": ["411"], "variety": ["403"], "mv": ["406"], "stage": ["410"] }, "medium": { "bluray": ["full_disc = medium11 = 1"] },
+        "type": { "movie": ["401"], "concert": ["408"], "documentary": ["404"], "anime": ["405"], "tv": ["402"], "sports": ["407"], "other": ["409"], "adult": ["411"], "variety": ["403"], "mv": ["406"], "stage": ["410"] }, "medium": { "bluray": ["full_disc = medium11 = 1", "bluray = medium2 = 1"] },
         "resolution": {}, "discount": { "thirty": "spstate = 7", "half": "spstate = 5", "normal": "spstate = 1", "free": "spstate = 2", "2x": "spstate = 3", "2x_half": "spstate = 6", "2x_free": "spstate = 4" }, "restriction": {},
         "selected": { "medium": ["full_disc"] }, "limits": {}, "downloadLink": "", "refreshCron": ""
       },

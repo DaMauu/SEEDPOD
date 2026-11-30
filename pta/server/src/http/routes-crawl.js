@@ -3,6 +3,7 @@ const adapters = require('../infra/adapters/index');
 const dupeClassify = require('../features/screen/dupe-classify');
 const { typeOf, selectedTypesOf } = require('../features/crawl/category');
 const flowConfig = require('../features/settings/flow-config');
+const { buildSiteSearchUrl } = require('../features/sites/search-url');
 const configSchema = require('../features/settings/config-schema');
 const urlGuard = require('../infra/url-guard');
 const { setCookieHeaders } = require('../features/sites/cookie-format');
@@ -297,21 +298,8 @@ module.exports = function (app, ctx) {
     if (wanted.length && !allIds.length) warnings.push('流程页选的类型在站点分类里没匹配到');
     const searchUrls = [];
     if (def && def.base) {
-      const recF = siteStore.get(host);
-      const flt = (recF && recF.search.filters) || {};
-      const vals = flt.values || {};
-      const sel = flt.selected || {};
-      let u = adapters.buildSearchUrl(def, '{q}', allIds);
-      try {
-        const uu = new URL(u);
-        [['medium', 'medium'], ['resolution', 'standard'], ['discount', 'spstate']].forEach(function (p) {
-          (sel[p[0]] || []).forEach(function (k) {
-            const v = (vals[p[0]] || {})[k];
-            if (v != null && v !== '') uu.searchParams.append(p[1], String(v));
-          });
-        });
-        u = uu.toString();
-      } catch (e) { /* 保留原地址 */ }
+      /* 和实际抓取共用同一个拼 URL 函数：空搜索词、真实筛选参数，不再显示 {q} 或猜参数名 */
+      const u = buildSiteSearchUrl(def, allIds, '', presets);
       searchUrls.push({ cat: '合并', catId: allIds.join('/'), url: u });
     }
     return ok(reply, {

@@ -1,14 +1,14 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-11-30 05:20（当前 v0.7.769；新窗口先读「当前交接」）
+最后更新：2026-11-30 05:40（当前 v0.7.770；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.769`，提交 `0d28677c`；已推送并部署。
-- 线上：`/api/health` 返回 200（0.7.769，306 站，205 个 cookie）；`seedpod` active。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.769）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 版本：`0.7.770`，提交待推；检查通过后推送部署。
+- 线上：当前为 0.7.769；部署 0.7.770 后补探活结果。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.770）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -71,6 +71,7 @@
 51. 抓取计划按流程类型显示；媒介/分辨率/编码/音频在站点未真正带参数时按标题本地过滤。
 52. 修复 `selectedTypesOf()` 读摊平流程结构；保存电影后实际只请求电影分类，抓取计划和抓取共用。
 53. 类型选择改全局 flow，不再按来源站存；来源站只用于当前站筛选配置和计划预览，定时抓取仍跑所有启用站。
+54. 搜索 URL 预览改用实际抓取函数；52PT 补 Blu-ray `medium2=1`，媒介按实际选中 key 拼。
 
 ### 体检结论（只记事实）
 

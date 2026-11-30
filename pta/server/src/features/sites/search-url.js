@@ -21,7 +21,12 @@ function buildSiteSearchUrl(site, ids, q, presets) {
        避免后一个值覆盖前一个，把“全选”变成只筛最后一项。 */
     const added = {};
     Object.keys(PARAM).forEach(function (dim) {
-      presets.expandDims(dim, sel[dim]).forEach(function (key) {
+      const keys = [];
+      (Array.isArray(sel[dim]) ? sel[dim] : []).forEach(function (x) {
+        const key = presets.keyOfDim(dim, x) || String(x);
+        if (key && keys.indexOf(key) < 0) keys.push(key);
+      });
+      keys.forEach(function (key) {
         const v = (vals[dim] || {})[key];
         if (v == null || v === '') return;
         const pv = names[dim];
