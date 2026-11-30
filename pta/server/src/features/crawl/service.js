@@ -4,6 +4,7 @@
 const adapters = require('../../infra/adapters/index');
 const marksMod = require('../screen/marks');
 const releaseMeta = require('../media/release-meta');
+const crawlScope = require('../media/crawl-scope');
 const urlGuard = require('../../infra/url-guard');
 const flowConfig = require('../settings/flow-config');
 const { typeOf, selectedTypesOf } = require('./category');
@@ -203,6 +204,7 @@ function makeCrawl(ctx) {
       if (!str || /^https?:\/\//i.test(str)) return str;
       try { return new URL(str, def.base + '/').toString(); } catch (e) { return str; }
     };
+    const scopeSnap = crawlScope.snapshot(def.filters && def.filters.selected, nowISO());
     let items = rows.slice(0, limit).map(function (r) {
       const rawCatName = String(r.catName || '');
       const catId = String(r.catId || (/^\d+$/.test(rawCatName) ? rawCatName : ''));
@@ -217,7 +219,8 @@ function makeCrawl(ctx) {
         sizeBytes: Number(r.sizeBytes) || 0, cat: catId, catName: catLabel || inferredCat,
         detailsUrl: absUrl(r.detailsUrl), downloadUrl: absUrl(dlRaw), infohash: r.infohash || '',
         seeders: Number(r.seeders) || 0, addedAt: r.addedAt || '',
-        tags: Array.isArray(r.tags) ? r.tags.join(',') : String(r.tags || '')
+        tags: Array.isArray(r.tags) ? r.tags.join(',') : String(r.tags || ''),
+        crawlScope: scopeSnap
       };
       item.marks = marksMod.marksOf(item);
       item.release = releaseMeta.parse(item.title, { catName: item.catName, tags: item.tags, text: [item.title, item.tags, r.imdb, r.tmdb, r.douban].filter(Boolean).join(' ') });

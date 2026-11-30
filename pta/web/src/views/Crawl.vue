@@ -76,6 +76,7 @@ const sourceHost = ref('')
 const targetHost = ref('')
 const busy = reactive({ fetch: false, dedupe: false, pub: false, plan: false })
 let typeSaveTimer = null
+let filterSaveTimer = null
 const { loadFilters, saveFilters } = useCrawlFetchFilters({ rules: rules, sourceHost: sourceHost, toast: toast, getJson: getJson })
 const { limits, sched, schedText, gates, loadSched, setEveryValue, saveLimits, runRound, loadGates, toggleGate, toggleAuto } = useCrawlScheduler({ getJson: getJson, toast: toast, confirmBox: confirmBox, patchUser: patchUser, targetHost: targetHost, detail: detail })
 const { loadFlow, saveFetch, saveFetchTypes, saveScreen, savePub, toggleDetail } = useCrawlFlow({ rules: rules, rx: rx, limits: limits, detail: detail, autoDupe: autoDupe, busy: busy, toast: toast, getJson: getJson, putFlow: putFlow, patchUser: patchUser, saveFilters: saveFilters })
@@ -83,6 +84,7 @@ const { plan, showPlan } = useCrawlPlan({ sourceHost: sourceHost, busy: busy, to
 const { sites, siteStatus, siteCfg, targetOpen, targetQ, siteOptions, targetSite, targetOptions, loadSites, saveSource, pickTarget } = useCrawlSites({ getJson: getJson, patchUser: patchUser, toast: toast, reportError: reportError, loadFilters: loadFilters, loadSched: function () { return loadSched() }, sourceHost: sourceHost, targetHost: targetHost })
 function onSourceHost(v) {
   if (typeSaveTimer) { clearTimeout(typeSaveTimer); typeSaveTimer = null }
+  if (filterSaveTimer) { clearTimeout(filterSaveTimer); filterSaveTimer = null }
   sourceHost.value = v
   saveSource()
 }
@@ -93,7 +95,7 @@ onMounted(function () {
   loadRuntimePresets().then(refreshChips)
   window.addEventListener('pta-presets', refreshChips)
 })
-onBeforeUnmount(function () { window.removeEventListener('pta-presets', refreshChips); if (typeSaveTimer) clearTimeout(typeSaveTimer) })
+onBeforeUnmount(function () { window.removeEventListener('pta-presets', refreshChips); if (typeSaveTimer) clearTimeout(typeSaveTimer); if (filterSaveTimer) clearTimeout(filterSaveTimer) })
 
 const pubGroups = computed(() => (rules.pub || []).map(g => {
   const cells = []
@@ -112,6 +114,12 @@ function toggleFetchChip(r, c) {
   if (i >= 0) sel.splice(i, 1)
   else sel.push(c)
   r.sel = sel
+  /* 筛选自动保存，保证发布范围看到的“当前设定”就是后端保存的值 */
+  if (filterSaveTimer) clearTimeout(filterSaveTimer)
+  filterSaveTimer = setTimeout(function () {
+    filterSaveTimer = null
+    Promise.resolve(saveFilters({ silent: true })).catch(function () { /* 失败保留本地选择，手动保存会再试 */ })
+  }, 400)
   /* 类型是抓取的硬闸门：点完自动保存，避免只选不改、抓取还用旧类型 */
   if (r.t === '类型') {
     if (typeSaveTimer) clearTimeout(typeSaveTimer)

@@ -72,6 +72,23 @@ function codecOf(title) {
   if (/av1/.test(t)) return 'av1';
   return '';
 }
+function audioOf(title) {
+  const s = textOf(title);
+  if (/truehd|atmos/i.test(s)) return 'truehd';
+  if (/dts[- .]?(hd|x|ma)\b/i.test(s)) return 'dts_hd';
+  if (/\bac-?3\b|dolby\s*digital/i.test(s)) return 'ac3';
+  if (/\blpcm\b|\bpcm\b/i.test(s)) return 'lpcm';
+  if (/\bflac\b/i.test(s)) return 'flac';
+  if (/\bmp3\b/i.test(s)) return 'mp3';
+  if (/\baac\b/i.test(s)) return 'aac';
+  if (/\bape\b/i.test(s)) return 'ape';
+  if (/\be-?ac-?3\b|\bdd\+|\bddp\b/i.test(s)) return 'eac3';
+  if (/\bopus\b/i.test(s)) return 'opus';
+  if (/\bmp2\b/i.test(s)) return 'mp2';
+  if (/\bmp1\b/i.test(s)) return 'mp1';
+  if (/no\s*audio|无音轨|无声/i.test(s)) return 'noaudio';
+  return '';
+}
 function regionOf(text) {
   const s = textOf(text);
   if (/国粤|国语|大陆|简中|中字/.test(s)) return 'cn';
@@ -106,6 +123,7 @@ function parse(title, opts) {
   const medium = mediumOf(title);
   const resolution = resolutionOf(title);
   const codec = codecOf(title);
+  const audio = audioOf(title);
   const region = regionOf(text);
   const ids = idsOf(text);
   return {
@@ -116,6 +134,7 @@ function parse(title, opts) {
     resolution: resolution,
     medium: medium,
     codec: codec,
+    audio: audio,
     region: region,
     season: se.season,
     episode: se.episode,
@@ -123,4 +142,4 @@ function parse(title, opts) {
     variantKey: [kind, medium, resolution, codec, region, se.season, se.episode].join('|')
   };
 }
-module.exports = { parse: parse, idsOf: idsOf, cleanTitle: cleanTitle, titleCore: titleCore, kindOf: kindOf, mediumOf: mediumOf, codecOf: codecOf, regionOf: regionOf, resolutionOf: resolutionOf };
+module.exports = { parse: parse, idsOf: idsOf, cleanTitle: cleanTitle, titleCore: titleCore, kindOf: kindOf, mediumOf: mediumOf, codecOf: codecOf, audioOf: audioOf, regionOf: regionOf, resolutionOf: resolutionOf };

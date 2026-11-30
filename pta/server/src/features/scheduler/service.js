@@ -168,6 +168,8 @@ function makeScheduler(ctx, deps) {
         if (!sc.skipped) bits.push('初筛 ' + (Number(sc.selected) || 0));
         if (!rv.skippedStep) bits.push('终审 ready ' + (Number(rv.ready) || 0) + ' / hold ' + (Number(rv.hold) || 0));
         if (pb && pb.published !== undefined) bits.push('发布 ' + (Number(pb.published) || 0));
+        if (pb && Number(pb.scopeUnknown)) bits.push('范围未确认 ' + Number(pb.scopeUnknown));
+        else if (pb && Number(pb.scopeSkipped)) bits.push('范围外 ' + Number(pb.scopeSkipped));
         ctx.logEvent(phaseFail ? 'warn' : 'info', '调度', (phaseFail ? '部分失败 · ' : '完成 · ') + bits.join(' · '));
       }
       const phaseErrorText = phaseFail ? ('部分阶段失败：' + firstErr.phase + '/' + firstErr.code + ' ' + firstErr.message).slice(0, 400) : '';

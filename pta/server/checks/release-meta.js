@@ -7,7 +7,7 @@ function need(c, m) { if (!c) throw new Error(m); }
 check('电影标题点号/空格归一，版本字段正确', function () {
   const r = rm.parse('Movie.2024.2160p.UHD.BluRay.Remux.HEVC.TrueHD.7.1-GRP', { catName: '电影' });
   need(r.kind === 'movie' && r.titleNorm === 'movie', '标题/类型不对：' + JSON.stringify(r));
-  need(r.year === 2024 && r.resolution === '2160p' && r.medium === 'remux' && r.codec === 'h265', '版本字段不对：' + JSON.stringify(r));
+  need(r.year === 2024 && r.resolution === '2160p' && r.medium === 'remux' && r.codec === 'h265' && r.audio === 'truehd', '版本字段不对：' + JSON.stringify(r));
 });
 check('剧集季集单独提取，不混进标题', function () {
   const r = rm.parse('Ta Na Me Jiao S01 2026 1080p WEB-DL H.264-GROUP', { catName: '电影' });

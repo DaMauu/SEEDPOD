@@ -158,6 +158,7 @@ function screenCatalog(ctx, opts) {
       catId: String(it.cat || '').slice(0, 20),
       category: String(it.category || parsed.category || '').slice(0, 40),
       res: it.res || '', size: it.size || '', site: it.site || '', infohash: it.infohash || '', catalogId: r.id,
+      crawlScope: it.crawlScope || null,
       downloadUrl: it.downloadUrl || '', detailsUrl: String(it.detailsUrl || '').slice(0, 300), siteId: it.siteId || '',
       subtitle: String(it.subtitle || '').slice(0, 300), cn: cnOf(it.subtitle),
       year: it.year || match.yearOf(title) || '', category: it.category || '',

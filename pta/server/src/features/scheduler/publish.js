@@ -7,11 +7,15 @@ function makePublishPhase(deps) {
     const flow = flowConfig.read(o.ctx || { one: one });
     const scopeRow = flow['发布版本范围'] || {};
     const scope = String(scopeRow.v || '全部');
-    const siteStore = o.ctx && o.ctx.DATA_DIR ? require('../sites/store')(o.ctx.DATA_DIR) : null;
     const scopeLib = require('../publish/scope');
-    function inScope(it) {
-      const rec = siteStore && it.site ? siteStore.get(it.site) : null;
-      return scopeLib.matches(scopeRow, it, rec);
+    /* 只认抓取时冻结的快照；旧队列没有就尝试从 catalog 补一次，绝不读站点当前设置。 */
+    function scopeSnapshot(it) {
+      if (it.crawlScope) return it.crawlScope;
+      if (!it.catalogId) return null;
+      const cr = one('SELECT data FROM catalog WHERE id = ?', it.catalogId);
+      const cd = cr ? jparse(cr.data) : null;
+      if (cd && cd.crawlScope) { it.crawlScope = cd.crawlScope; return it.crawlScope; }
+      return null;
     }
     const pubDeps = o.deps || {};
           const cfgRow = one("SELECT v FROM meta WHERE k = 'config'");
@@ -22,14 +26,20 @@ function makePublishPhase(deps) {
           const db = o.db;
           const now = function () { return new Date().toISOString(); };
           const heldAlertIds = [];
-          let ok = 0, failed = 0, held = 0, heldOld = 0, scopeSkipped = 0;
+          let ok = 0, failed = 0, held = 0, heldOld = 0, scopeSkipped = 0, scopeUnknown = 0;
+          const scopeReasons = {};
           const errors = [];
           const queueRows = rows.slice();
           async function worker() {
             while (queueRows.length) {
               const row = queueRows.shift();
               const it = jparse(row.data) || {};
-              if (!inScope(it)) { scopeSkipped++; continue; }
+              const sc = scopeLib.evaluate(scopeRow, it, scopeSnapshot(it));
+              if (!sc.ok) {
+                if (sc.unknown) scopeUnknown++; else scopeSkipped++;
+                scopeReasons[sc.reason] = (Number(scopeReasons[sc.reason]) || 0) + 1;
+                continue;
+              }
               if (!it.targetSite || !it.downloadUrl) continue;
               /* 目标站计划没就绪时不碰下载器和目标站，直接记失败等人工补 */
               const gate = targetReady(it);
@@ -128,7 +138,7 @@ function makePublishPhase(deps) {
           const workers = [];
           for (let i = 0; i < Math.min(conc, rows.length); i++) workers.push(worker());
           await Promise.all(workers);
-          return { checked: rows.length, ok: ok, failed: failed, held: held, heldOld: heldOld, heldAlertIds: heldAlertIds, errors: errors, concurrency: conc, scope: scope, scopeSkipped: scopeSkipped };
+          return { checked: rows.length, ok: ok, failed: failed, held: held, heldOld: heldOld, heldAlertIds: heldAlertIds, errors: errors, concurrency: conc, scope: scope, scopeSkipped: scopeSkipped, scopeUnknown: scopeUnknown, scopeReasons: scopeReasons };
   };
 }
 

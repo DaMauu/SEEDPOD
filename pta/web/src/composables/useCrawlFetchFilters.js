@@ -23,7 +23,7 @@ export function useCrawlFetchFilters(opts) {
     })
   }
 
-  async function saveFilters() {
+  async function saveFilters(opts) {
     if (!sourceHost.value) return { ok: true, skipped: true }
     try {
       const get = (t) => {
@@ -38,9 +38,9 @@ export function useCrawlFetchFilters(opts) {
       const j = await r.json().catch(() => null)
       const vals = (j && j.ok && j.data && j.data.filters && j.data.filters.values) || {}
       const missing = Object.keys(body.selected).filter(k => body.selected[k].length && !Object.keys(vals[k] || {}).length)
-      if (missing.length) toast('本站搜索页没有这些选项：' + missing.join('/'))
+      if (missing.length && !(opts && opts.silent)) toast('本站搜索页没有这些选项：' + missing.join('/'))
       return { ok: !!(r.ok && j && j.ok), error: j && j.error && j.error.message }
-    } catch (e) { toast('过滤条件请求发不出去'); return { ok: false, error: 'NETWORK' } }
+    } catch (e) { if (!(opts && opts.silent)) toast('过滤条件请求发不出去'); return { ok: false, error: 'NETWORK' } }
   }
 
   return { loadFilters, saveFilters }
