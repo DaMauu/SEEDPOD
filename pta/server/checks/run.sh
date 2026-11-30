@@ -57,6 +57,7 @@ run release-sync release-sync.js
 run publish-id-capture publish-id-capture.js
 run marks marks.js
 run dupe-classify dupe-classify.js
+run dupe-compare dupe-compare.js
 run dupe-policy dupe-policy.js
 run collage collage.js
 run flow-config flow-config.js

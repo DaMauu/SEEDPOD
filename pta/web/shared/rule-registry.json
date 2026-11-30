@@ -147,14 +147,6 @@
       "readers": [
         "src/features/publish/release.js"
       ]
-    },
-    {
-      "key": "原盘判定关键词",
-      "type": "text",
-      "default": "原盘|Full Disc|BDMV|ISO",
-      "readers": [
-        "src/features/publish/target-service.js"
-      ]
     }
   ],
   "aliases": {

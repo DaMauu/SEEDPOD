@@ -81,7 +81,6 @@ check('旧 flow 配置可读，默认值集中', () => {
   need(flowConfig.on({}, '必须有简介', false) === false, '显式默认值应覆盖共享源');
   need(flowConfig.on({}, '必须有简介', true) === true, '显式默认值应覆盖注册表');
   need(flowConfig.number({}, '图片上传重试') === 2, '数字默认值不对');
-  need(flowConfig.value({}, '原盘判定关键词').indexOf('BDMV') >= 0, '文本默认值不对');
 });
 
 const pass = results.filter(function (r) { return r[0]; }).length;

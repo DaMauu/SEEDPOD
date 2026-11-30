@@ -188,7 +188,8 @@ function mapRow(it) {
     dupeTitle: it.dupeTitle || '',
     dupeTarget: it.dupeTarget || '',
     dupeAt: stageTime(it.dupeAt),
-    dupeSizeGB: it.dupeSizeGB || 0
+    dupeSizeGB: it.dupeSizeGB || 0,
+    dupeMatch: it.dupeMatch || null
   }
 }
 async function loadDefs() {
@@ -295,15 +296,15 @@ function markLabel(key, v) {
   return MARK_LABEL[key]
 }
 function dupeTone(v) {
-  const map = { clean: 'np', diy: 'warn', dupe: 'warn', same: 'warn', other: 'warn', error: 'warn' }
+  const map = { clean: 'np', dupe: 'warn', same: 'warn', other: 'warn', unknown: 'warn', error: 'warn' }
   return map[v] || 'np'
 }
 function dupeText(r) {
-  const map = { clean: '无原盘', diy: '仅DIY原盘', dupe: '已有原盘', same: '同站已有', other: '仅非原盘', error: '查重失败' }
+  const map = { clean: '无', dupe: '同版本已有', same: '同站已有', other: '已有其他版本', unknown: '无法确认', error: '查重失败' }
   return (map[r.dupe] || r.dupe) + (r.dupeSizeGB ? ' ' + r.dupeSizeGB + 'GB' : '')
 }
 function dupeTip(r) {
-  return (r.dupeBy === 'manual' ? '手工' : '自动') + '向 ' + (r.dupeTarget || '目标站') + ' 查过 · ' + (r.dupeAt || '') + (r.dupeTitle ? ' · 命中：' + r.dupeTitle : '')
+  return (r.dupeBy === 'manual' ? '手工' : '自动') + '向 ' + (r.dupeTarget || '目标站') + ' 查过 · ' + (r.dupeAt || '') + (r.dupeTitle ? ' · 命中：' + r.dupeTitle : '') + (r.dupeMatch && r.dupeMatch.conflict ? ' · ID 冲突' : '')
 }
 async function toggleMark(r, key) {
   const lock = 'm:' + r.id

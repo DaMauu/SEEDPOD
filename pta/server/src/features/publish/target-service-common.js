@@ -2,7 +2,8 @@
 const fs = require('fs');
 const path = require('path');
 const flowConfig = require('../settings/flow-config');
-const { dupeDecision, dedupeSwitchOn } = require('./target-rules');
+const { dedupeSwitchOn } = require('./target-rules');
+const dupeCompare = require('../screen/dupe-compare');
 
 function makeServiceCommon(deps) {
   const target = deps.target;
@@ -90,20 +91,12 @@ function makeServiceCommon(deps) {
       } catch (e) { /* 详情读不到就只用标题判定 */ }
     }
     foundTitle = foundTitle.slice(0, 4000);
-    const isDiy = /diy|diy原盘|自译|自制字幕|修改菜单/i.test(foundTitle);
-    const isRemux = /remux/i.test(foundTitle);
-    const fullWords = String(flowConfig.value(flowCfg, '原盘判定关键词', '原盘|Full Disc|BDMV|ISO'))
-      .split('|').map(function (x) { return String(x || '').trim(); }).filter(Boolean);
-    const fullRe = new RegExp(fullWords.map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'i');
-    const isFullDisc = fullRe.test(foundTitle) && !isRemux && !isDiy;
     const restricted = /禁转|限转/.test(foundTitle);
-    /* 开关语义：原盘/禁转开关开=跳过，DIY 开关开=仍可发；其余重复一律跳过 */
     const ruleRestrict = dedupeSwitchOn(flowCfg, '禁转/限转处理', true);
-    const ruleDiy = dedupeSwitchOn(flowCfg, '目标站只有 DIY', true);
-    const ruleFull = dedupeSwitchOn(flowCfg, '目标站已有原盘', true);
-    const kind = isDiy ? 'diy' : (isFullDisc ? 'full_disc' : (isRemux ? 'remux' : 'other'));
-    const skip = dupeDecision(kind, restricted, { restrict: ruleRestrict, diy: ruleDiy, full: ruleFull });
-    return { ok: true, found: true, skip: skip, kind: kind, title: foundTitle.slice(0, 200), verify: pre.data, restricted: restricted };
+    const cmp = dupeCompare.compare(itemData, [{ title: foundTitle, catName: itemData.catName, tags: itemData.tags, text: foundTitle }]);
+    if (cmp.status === 'unknown') return { ok: false, code: 'DUPE_UNKNOWN', message: '目标站版本无法确认' };
+    const skip = cmp.status === 'dupe' || (restricted && ruleRestrict);
+    return { ok: true, found: true, skip: skip, kind: cmp.status, title: foundTitle.slice(0, 200), verify: pre.data, restricted: restricted, compare: cmp };
   }
 
   return { fillSourceTitle, fetchPublished, checkDupe };

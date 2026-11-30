@@ -166,13 +166,6 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
         "on": true,
         "hint": "开启后源种带禁转/限转直接跳过；关闭则不检查",
         "label": "跳过禁转/限转处理"
-      },
-      {
-        "t": "原盘判定关键词",
-        "type": "text",
-        "v": "原盘|Full Disc|BDMV|ISO",
-        "label": "原盘判定关键词",
-        "hint": "标题/副标题/简介/标签都看；Remux/DIY 不算"
       }
     ]
   }

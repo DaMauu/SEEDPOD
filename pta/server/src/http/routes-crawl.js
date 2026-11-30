@@ -1,6 +1,6 @@
 /* 查重与抓取计划（Fastify v2）。查重会真搜一次目标站，限条数；计划只读本地配置不发请求。 */
 const adapters = require('../infra/adapters/index');
-const dupeClassify = require('../features/screen/dupe-classify');
+const dupeCompare = require('../features/screen/dupe-compare');
 const { typeOf, selectedTypesOf } = require('../features/crawl/category');
 const flowConfig = require('../features/settings/flow-config');
 const { buildSiteSearchUrl } = require('../features/sites/search-url');
@@ -350,14 +350,14 @@ module.exports = function (app, ctx) {
         try { cookieStore.mergeSetCookie(host, setCookieHeaders(res.headers), db); } catch (e) { /* 续期失败不挡查重 */ }
         const html = await res.text().catch(function () { return ''; });
         const list = res.status === 200 ? adapters.parseList(html, def.engine || '') : [];
-        const srcGB = Number(it.sizeBytes) ? Number(it.sizeBytes) / 1073741824 : 0;
-        const verdict = dupeClassify.classify(it.title, srcGB, list, tolerance);
-        rec.status = verdict.status;
+        const verdict = dupeCompare.compare(it, list);
+        rec.status = verdict.status === 'none' ? 'clean' : verdict.status;
         rec.rows = list.length;
         rec.ms = Date.now() - t0;
         rec.matched = verdict.row ? String(verdict.row.title || '').slice(0, 160) : '';
         rec.matchedGB = verdict.row && verdict.row.sizeBytes ? Math.round(Number(verdict.row.sizeBytes) / 107374182.4) / 10 : 0;
-        const next = Object.assign({}, it, { dupe: verdict.status, dupeBy: 'manual', dupeUrl: url, dupeAt: now(), dupeTitle: rec.matched, dupeSizeGB: rec.matchedGB, dupeTarget: host });
+        rec.conflict = !!verdict.conflict;
+        const next = Object.assign({}, it, { dupe: rec.status, dupeBy: 'manual', dupeUrl: url, dupeAt: now(), dupeTitle: rec.matched, dupeSizeGB: rec.matchedGB, dupeTarget: host, dupeMatch: { source: verdict.source, target: verdict.row || null, conflict: !!verdict.conflict } });
         db.prepare('UPDATE catalog SET data = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(next), now(), it.id);
       } catch (e) {
         rec.error = String(e && e.message || e).slice(0, 120);

@@ -179,7 +179,7 @@ module.exports = async function run(ctx) {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.evaluate(function () { location.hash = '#sources'; });
     await page.waitForTimeout(1600);
-    need((await page.locator('.dl-row').innerText()).indexOf('已有原盘') >= 0, '删除前没显示 dupe');
+    need((await page.locator('.dl-row').innerText()).indexOf('同版本已有') >= 0, '删除前没显示 dupe');
     const markOpts = await page.locator('#dl-mark option').evaluateAll(function (os) { return os.map(function (o) { return (o.value || '') + ':' + (o.textContent || ''); }); });
     need(!markOpts.some(function (x) { return /dupe|已有原盘/i.test(x); }), 'dupe 过滤下拉还暴露旧字段：' + JSON.stringify(markOpts));
     cleared = true;
@@ -187,7 +187,7 @@ module.exports = async function run(ctx) {
     await page.waitForTimeout(200);
     await page.evaluate(function () { location.hash = '#sources'; });
     await page.waitForTimeout(1600);
-    need((await page.locator('.dl-row').innerText()).indexOf('已有原盘') < 0, '删除后还显示旧 dupe');
+    need((await page.locator('.dl-row').innerText()).indexOf('同版本已有') < 0, '删除后还显示旧 dupe');
     await page.close();
   });
 
