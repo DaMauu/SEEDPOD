@@ -16,6 +16,23 @@ const { makeMetaFill } = require('../media/meta-fill');
 const BUSY = new Set();
 
 function nowISO() { return new Date().toISOString(); }
+function parseTotal(html) {
+  const s = String(html || '');
+  const pats = [
+    /共\s*([\d,]+)\s*(?:条|个|項|项|筆|笔)/i,
+    /(?:总计|合计|Total|Results?)\s*[:：]?\s*([\d,]+)/i,
+    /(?:of|共)\s*([\d,]+)\s*(?:results?|items?|torrents?|条)/i,
+    /([\d,]+)\s*(?:results?|torrents?)\s*(?:found|条)/i
+  ];
+  for (const re of pats) { const m = re.exec(s); if (m) { const n = Number(String(m[1]).replace(/,/g, '')); if (Number.isFinite(n) && n >= 0) return n; } }
+  return 0;
+}
+function parseTotalPages(html) {
+  const m = /共\s*([\d,]+)\s*页/i.exec(String(html || ''));
+  if (!m) return 0;
+  const n = Number(String(m[1]).replace(/,/g, ''));
+  return Number.isFinite(n) && n >= 0 ? n : 0;
+}
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, Math.max(0, ms)); }); }
 
 function catListFromCats(cats) {
@@ -177,7 +194,9 @@ function makeCrawl(ctx) {
     rec.lastListAt = Date.now();
     let rows = [];
     try { rows = adapters.parseList(html, def.engine) || []; } catch (e) { rows = []; }
-    const limit = Math.max(1, Math.min(200, Number(opts.limit) || 100));
+    const totalItems = parseTotal(html);
+    const totalPages = parseTotalPages(html);
+    const limit = Math.max(1, Math.min(500, Number(opts.limit) || 500));
     const absUrl = function (u) {
       const str = String(u || '');
       if (!str || /^https?:\/\//i.test(str)) return str;
@@ -451,10 +470,11 @@ function makeCrawl(ctx) {
     saveState(state);
     if (ctx.logEvent) {
       const bits = [host, '第 ' + page + ' 页', rows.length + ' 条', '新增 ' + out.added];
+      if (totalItems || totalPages) bits.push('总数 ' + (totalItems || '?') + ' / ' + (totalPages || '?') + ' 页');
       if (detail.want) bits.push('详情 ' + detail.ok + '/' + detail.tried + (detail.stopped ? '（停了：' + detail.stopped + '）' : ''));
       ctx.logEvent('info', '抓取', bits.join(' · '));
     }
-    return { host: host, url: url, page: page, status: status, ms: Date.now() - t0, rows: rows.length, limit: limit,
+    return { host: host, url: url, page: page, status: status, ms: Date.now() - t0, rows: rows.length, stored: items.length, total: totalItems, totalPages: totalPages, limit: limit,
       categoryId: ids[0] || '', categories: catMap.length, added: out.added, updated: out.updated, skipped: out.skipped,
       pageKey: rows.length ? (String(rows[0].id || '') + '|' + String(rows[rows.length - 1].id || '') + '|' + rows.length) : '', nextPage: rec.page + 1, daily: { day: rec.day, count: rec.dayCount }, rotated: false, window: { minutes: Math.round(lim.windowMs / 60000), count: rec.count, max: lim.maxPerWindow }, nextAllowedMs: lim.listGapMs, detail: detail };
   }
@@ -462,4 +482,4 @@ function makeCrawl(ctx) {
   return { crawlOnce: crawlOnce };
 }
 
-module.exports = { makeCrawl };
+module.exports = { makeCrawl, parseTotal, parseTotalPages };

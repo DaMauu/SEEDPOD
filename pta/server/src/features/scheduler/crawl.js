@@ -43,11 +43,12 @@ function makeCrawlPhase() {
             const mode = (crawlState[x.host] && crawlState[x.host].fullDoneAt) ? 'incremental' : 'full';
             let siteOk = false, siteFailed = false, siteSkipped = false, endBy = '';
             let lastKey = '';
+            let totalItems = 0, totalPages = 0, pageSize = 0;
             for (let pageNo = 0; pageNo < 1000; pageNo++) {
               let r = null;
               for (let attempt = 0; attempt < 3; attempt++) {
                 try {
-                  r = await crawl.crawlOnce(x.host, { limit: 100, detail: pageNo === 0 ? undefined : false });
+                  r = await crawl.crawlOnce(x.host, { limit: 500, detail: pageNo === 0 ? undefined : false });
                 } catch (e) {
                   siteFailed = true;
                   bumpSiteFail(x.host, e && e.message ? e.message : '抓取异常');
@@ -72,6 +73,9 @@ function makeCrawlPhase() {
               pages++;
               added += Number(r.added) || 0;
               rows += Number(r.rows) || 0;
+              if (Number(r.total) > 0) totalItems = Number(r.total);
+              if (Number(r.totalPages) > 0) totalPages = Number(r.totalPages);
+              if (Number(r.rows) > 0) pageSize = Math.max(pageSize, Number(r.rows));
               resetSiteFail(x.host);
               const key = String(r.pageKey || '');
               if (pageNo > 0 && key && key === lastKey) { endBy = 'repeated-page'; break; }
@@ -82,6 +86,8 @@ function makeCrawlPhase() {
                 break;
               }
               if (!Number(r.rows)) { endBy = 'end'; break; }
+              if (totalPages && Number(r.page) >= totalPages) { endBy = 'total-pages'; break; }
+              if (totalItems && pageSize && Number(r.page) * pageSize >= totalItems) { endBy = 'total-items'; break; }
               await sleepFor(gapMs + 250);
             }
             /* 第一次抓完整个预设后标 fullDoneAt；之后增量：遇到 0 新增就停，并从第 1 页重开 */
