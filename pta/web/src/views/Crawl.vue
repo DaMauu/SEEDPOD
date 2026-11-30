@@ -5,7 +5,7 @@
       <SchedulerBar :sched="sched" :sched-text="schedText" :limits="limits" @every="setEveryValue" @save="saveLimits" />
       <CrawlCard :source-host="sourceHost" @update:source-host="onSourceHost" :site-options="siteOptions" :busy="busy" :fetch-sum="fetchSum" :plan="plan" :fetch-rows="fetchRows" :detail="detail" @show-plan="showPlan" @save-fetch="saveFetch" @toggle-fetch-chip="toggleFetchChip" @toggle-detail="toggleDetail" />
       <ScreenDedupeCard :busy="busy" :rx-rows="rxRows" :auto-dupe="autoDupe" :dedupe-switches="dedupeSwitches" :dedupe-inputs="dedupeInputs" :rule-component="RuleOrSpecial" :rule-control="RuleControl" @save="saveScreen" @toggle-auto-dupe="autoDupe = !autoDupe" />
-      <PublishCard :groups="pubGroups" :busy="busy" :rule-component="RuleOrSpecial" @maps="mapOpen = true" @save="savePub" />
+      <PublishCard :groups="pubGroups" :busy="busy" :rule-component="RuleOrSpecial" @maps="mapOpen = true" @save="savePub" @change="onPubRuleChange" />
     </div>
 
     <SiteMapModal v-model:open="mapOpen" />
@@ -77,16 +77,26 @@ const targetHost = ref('')
 const busy = reactive({ fetch: false, dedupe: false, pub: false, plan: false })
 let typeSaveTimer = null
 let filterSaveTimer = null
+let pubSaveTimer = null
 const { loadFilters, saveFilters } = useCrawlFetchFilters({ rules: rules, sourceHost: sourceHost, toast: toast, getJson: getJson })
 const { limits, sched, schedText, gates, loadSched, setEveryValue, saveLimits, runRound, loadGates, toggleGate, toggleAuto } = useCrawlScheduler({ getJson: getJson, toast: toast, confirmBox: confirmBox, patchUser: patchUser, targetHost: targetHost, detail: detail })
 const { loadFlow, saveFetch, saveFetchTypes, saveScreen, savePub, toggleDetail } = useCrawlFlow({ rules: rules, rx: rx, limits: limits, detail: detail, autoDupe: autoDupe, busy: busy, toast: toast, getJson: getJson, putFlow: putFlow, patchUser: patchUser, saveFilters: saveFilters })
 const { plan, showPlan } = useCrawlPlan({ sourceHost: sourceHost, busy: busy, toast: toast })
 const { sites, siteStatus, siteCfg, targetOpen, targetQ, siteOptions, targetSite, targetOptions, loadSites, saveSource, pickTarget } = useCrawlSites({ getJson: getJson, patchUser: patchUser, toast: toast, reportError: reportError, loadFilters: loadFilters, loadSched: function () { return loadSched() }, sourceHost: sourceHost, targetHost: targetHost })
 function onSourceHost(v) {
-  if (typeSaveTimer) { clearTimeout(typeSaveTimer); typeSaveTimer = null }
-  if (filterSaveTimer) { clearTimeout(filterSaveTimer); filterSaveTimer = null }
+  if (typeSaveTimer) { clearTimeout(typeSaveTimer); typeSaveTimer = null; Promise.resolve(saveFetchTypes()).catch(function (e) { reportError('Crawl.saveTypes', e) }) }
+  if (filterSaveTimer) { clearTimeout(filterSaveTimer); filterSaveTimer = null; Promise.resolve(saveFilters({ silent: true })).catch(function (e) { reportError('Crawl.saveFilters', e) }) }
   sourceHost.value = v
   saveSource()
+}
+function onPubRuleChange(r) {
+  if (!r || r.t !== '发布版本范围') return
+  if (pubSaveTimer) clearTimeout(pubSaveTimer)
+  pubSaveTimer = setTimeout(function () {
+    pubSaveTimer = null
+    if (filterSaveTimer) { clearTimeout(filterSaveTimer); filterSaveTimer = null }
+    Promise.resolve(savePub()).catch(function (e) { reportError('Crawl.savePub', e) })
+  }, 150)
 }
 useCrawlBoot({ sites: sites, gates: gates, loadSites: loadSites, loadGates: loadGates, loadFlow: loadFlow })
 function refreshChips() { applyPresetChips(rules, runtimePresets.value) }
@@ -95,7 +105,12 @@ onMounted(function () {
   loadRuntimePresets().then(refreshChips)
   window.addEventListener('pta-presets', refreshChips)
 })
-onBeforeUnmount(function () { window.removeEventListener('pta-presets', refreshChips); if (typeSaveTimer) clearTimeout(typeSaveTimer); if (filterSaveTimer) clearTimeout(filterSaveTimer) })
+onBeforeUnmount(function () {
+  window.removeEventListener('pta-presets', refreshChips)
+  if (typeSaveTimer) { clearTimeout(typeSaveTimer); typeSaveTimer = null; Promise.resolve(saveFetchTypes()).catch(function (e) { reportError('Crawl.saveTypes', e) }) }
+  if (filterSaveTimer) { clearTimeout(filterSaveTimer); filterSaveTimer = null; Promise.resolve(saveFilters({ silent: true })).catch(function (e) { reportError('Crawl.saveFilters', e) }) }
+  if (pubSaveTimer) { clearTimeout(pubSaveTimer); pubSaveTimer = null; Promise.resolve(savePub()).catch(function (e) { reportError('Crawl.savePub', e) }) }
+})
 
 const pubGroups = computed(() => (rules.pub || []).map(g => {
   const cells = []

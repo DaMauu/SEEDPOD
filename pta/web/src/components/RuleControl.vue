@@ -7,7 +7,7 @@
   </div>
   <button v-else-if="r.type === 'switch'" class="switch" :class="{ on: r.on }" type="button" :disabled="r.todo" @click="r.on = !r.on"><i></i></button>
   <div v-else-if="r.type === 'pick'" class="cat-row pick-row">
-    <button v-for="o in (r.opts || [])" :key="o" class="cat-chip" :class="{ on: r.v === o }" type="button" :disabled="r.todo" @click="r.v = o">{{ o }}</button>
+    <button v-for="o in (r.opts || [])" :key="o" class="cat-chip" :class="{ on: r.v === o }" type="button" :disabled="r.todo" @click="pick(o)">{{ o }}</button>
   </div>
   <select v-else-if="r.type === 'select'" v-model="r.v" class="select" :disabled="r.todo">
     <option v-if="!r.v" value="">未选择</option>
@@ -26,6 +26,11 @@
 
 <script setup>
 const props = defineProps({ r: { type: Object, required: true } })
+const emit = defineEmits(['change'])
+function pick(o) {
+  props.r.v = o
+  emit('change', props.r)
+}
 
 function toggleChip(c) {
   const r = props.r

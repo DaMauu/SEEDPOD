@@ -127,6 +127,8 @@ async function savePub() {
   if (busy.pub) return
   busy.pub = true
   try {
+    /* 发布范围依赖抓取筛选；保存发布设置前先把当前筛选落库，避免两边不同步 */
+    try { await saveFilters({ silent: true }) } catch (e) { /* 筛选保存失败不挡发布设置，手动保存会再试 */ }
     const j = await putFlow({ pub: serialize(rules.pub) }, { deny: rx.deny })
     toast(j && j.ok ? '发布设置已保存' : ((j && j.error && j.error.message) || '服务端拒绝了这次保存'))
   } catch (e) { toast('保存请求发不出去') } finally { busy.pub = false }

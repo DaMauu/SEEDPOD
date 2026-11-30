@@ -11,7 +11,7 @@ export function useRuleOrSpecial(opts) {
   const rx = opts.rx
   const testRx = opts.testRx
 
-function RuleOrSpecial(props) {
+function RuleOrSpecial(props, ctx) {
   const r = props.r
   const kind = specialOf(r)
   if (kind === 'target') {
@@ -41,7 +41,7 @@ function RuleOrSpecial(props) {
       h('em', { id: 'rx-out', class: rx.outClass }, rx.out)
     ])
   }
-  return h(RuleControl, { r })
+  return h(RuleControl, { r, onChange: ctx && ctx.attrs && ctx.attrs.onChange })
 }
 RuleOrSpecial.props = { r: { type: Object, required: true } }
 

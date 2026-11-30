@@ -273,7 +273,7 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
         "v": "全部",
         "wide": true,
         "opts": ["全部", "按当前抓取设定"],
-        "hint": "默认全部；按抓取时已保存的媒介/分辨率/编码/音频；没保存筛选不自动发",
+        "hint": "选择后自动保存；按抓取时已保存的媒介/分辨率/编码/音频",
         "label": "发布版本范围"
       },
       {

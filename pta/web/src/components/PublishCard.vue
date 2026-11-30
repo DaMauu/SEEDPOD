@@ -20,7 +20,7 @@
                 </template>
                 <template v-else>
                   <span class="pair-lbl">{{ r.label || r.t }}<em v-if="r.todo" class="todo-badge">未接</em></span>
-                  <div class="ctl"><component :is="ruleComponent" :r="r" /></div>
+                  <div class="ctl"><component :is="ruleComponent" :r="r" @change="$emit('change', r)" /></div>
                 </template>
               </div>
             </div>
@@ -29,7 +29,7 @@
             </div>
             <div v-else class="set-field" :class="{ wide: cell.rows[0].wide, pick: cell.rows[0].type === 'pick' || cell.rows[0].inline, todo: cell.rows[0].todo }">
               <div class="lbl"><span>{{ cell.rows[0].label || cell.rows[0].t }}</span><em v-if="cell.rows[0].todo" class="todo-badge">未接</em></div>
-              <div class="ctl"><component :is="ruleComponent" :r="cell.rows[0]" /></div>
+              <div class="ctl"><component :is="ruleComponent" :r="cell.rows[0]" @change="$emit('change', cell.rows[0])" /></div>
             </div>
           </template>
         </div>
@@ -44,7 +44,7 @@ defineProps({
   busy: { type: Object, required: true },
   ruleComponent: { type: [Object, Function], required: true }
 })
-defineEmits(['maps', 'save'])
+defineEmits(['maps', 'save', 'change'])
 </script>
 
 <style scoped>
