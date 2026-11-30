@@ -46,6 +46,7 @@ function upd(host, row) {
     const ids = (def && def.catList || []).map(x => String(x.id));
     if (!def || !ids.length) { results.push({ host, status: 'NO_CATEGORY' }); return; }
     const rec = st[host] || { page: 1, updated: 0, status: 'running' };
+    if (rec.status === 'DONE') { results.push({ host, status: 'DONE', page: rec.page, updated: rec.updated, total: rec.total, pages: rec.pages }); return; }
     const base = buildSiteSearchUrl(def, ids, '', presets);
     for (let page = Number(rec.page) || 1; page <= maxPages; page++) {
       if (page > 1) await sleep(gap);
