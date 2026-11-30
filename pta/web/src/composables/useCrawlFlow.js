@@ -13,7 +13,7 @@ export function useCrawlFlow(opts) {
   const saveFilters = opts.saveFilters
 
 function serialize(groups) {
-  return (groups || []).map(g => (g.rows || []).map(r => ({ t: r.t, v: r.v, on: r.on, sel: r.sel, scope: r.scope })))
+  return (groups || []).map(g => (g.rows || []).map(r => ({ t: r.t, v: r.v, on: r.on, sel: r.sel })))
 }
 
 function migrateDedupeSwitches(saved) {
@@ -51,9 +51,12 @@ function applySaved(groups, saved) {
     const v = byT[r.t] || (sameShape && Array.isArray(saved[gi]) ? saved[gi][ri] : null)
     if (!v) return
     if (v.v !== undefined) r.v = v.v
+    if (r.t === '发布版本范围') {
+      if (r.v === '指定范围' || r.v === '跟当前抓取版本') r.v = '按当前抓取设定'
+      else if (r.v !== '全部' && r.v !== '按当前抓取设定') r.v = '全部'
+    }
     if (v.on !== undefined) r.on = v.on
     if (v.sel) r.sel = v.sel
-    if (v.scope) r.scope = v.scope
   }))
 }
 

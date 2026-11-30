@@ -269,36 +269,12 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
     "rows": [
       {
         "t": "发布版本范围",
-        "type": "scope",
+        "type": "pick",
         "v": "全部",
         "wide": true,
-        "label": "发布版本范围",
-        "hint": "默认全部；切版本用跟当前抓取版本；指定范围按类别多选",
-        "groups": [
-          { "label": "电影/剧集", "items": [
-            { "key": "full_disc", "label": "原盘" }, { "key": "remux", "label": "Remux" },
-            { "key": "encode", "label": "Encode" }, { "key": "webdl", "label": "WEB-DL" },
-            { "key": "webrip", "label": "WEBRip" }, { "key": "hdtv", "label": "HDTV" },
-            { "key": "dvd", "label": "DVD" }, { "key": "bluray", "label": "Blu-ray" }
-          ] },
-          { "label": "音乐", "items": [
-            { "key": "music", "label": "音乐（全部）" },
-            { "key": "cd", "label": "CD" }, { "key": "sacd", "label": "SACD" },
-            { "key": "vinyl", "label": "黑胶" }, { "key": "cassette", "label": "磁带" },
-            { "key": "soundboard", "label": "Soundboard" }, { "key": "track", "label": "单曲" },
-            { "key": "digital", "label": "数字" }
-          ] },
-          { "label": "游戏", "items": [
-            { "key": "game", "label": "游戏（全部）" },
-            { "key": "pc", "label": "PC" }, { "key": "ps5", "label": "PS5" },
-            { "key": "ps4", "label": "PS4" }, { "key": "xbox", "label": "Xbox" },
-            { "key": "switch", "label": "Switch" }, { "key": "nintendo", "label": "Nintendo" }
-          ] },
-          { "label": "软件/书", "items": [
-            { "key": "software", "label": "软件" }, { "key": "ebook", "label": "电子书" },
-            { "key": "audiobook", "label": "有声书" }
-          ] }
-        ]
+        "opts": ["全部", "按当前抓取设定"],
+        "hint": "默认全部；按当前抓取设定跟随来源站媒介/分辨率/编码筛选",
+        "label": "发布版本范围"
       },
       {
         "t": "发布到",

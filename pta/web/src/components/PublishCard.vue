@@ -191,15 +191,20 @@ defineEmits(['maps', 'save'])
   min-height: 28px; max-width: 100%; padding: 0;
   border: 0; border-radius: 0; background: transparent;
 }
-.pub-card .target-pick.empty { border: 0; background: transparent; }
+.pub-card .target-pick.is-empty { border: 0; background: transparent; }
 .pub-card .target-pick .tp-link { font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #cbd0d8; }
-.pub-card .target-pick .tp-link.empty { font-weight: 400; color: var(--muted); text-decoration: none; }
+.pub-card .target-pick .tp-link.is-empty { font-weight: 400; color: var(--muted); text-decoration: none; }
 .pub-card .target-pick .tp-change-text { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; flex: 0 0 auto; }
 .pub-card .target-pick .tp-change-text:hover { text-decoration: underline; }
 .pub-card :deep(.target-pick .tp-link) { font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #cbd0d8; }
-.pub-card :deep(.target-pick .tp-link.empty) { font-weight: 400; color: var(--muted); text-decoration: none; }
+.pub-card :deep(.target-pick .tp-link.is-empty) { font-weight: 400; color: var(--muted); text-decoration: none; }
 .pub-card :deep(.target-pick .tp-change-text) { border: 0 !important; background: none !important; padding: 0 !important; color: var(--accent); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; flex: 0 0 auto; min-width: 0; }
 .pub-card :deep(.target-pick .tp-change-text:hover) { text-decoration: underline; }
+/* ⑥ 发布：单列卡片里 pick 项改成上下排，避免 200px 标签把选项挤到看不见 */
+.pub-card .flow-group .set-fields .set-field.pick { grid-template-columns: 1fr; gap: 4px; }
+.pub-card .flow-group .set-fields .set-field.pick .lbl { margin-bottom: 2px; }
+.pub-card .flow-group .set-fields .set-field.pick .ctl { justify-content: flex-start; }
+.pub-card .flow-group .set-fields .set-field.pick .pick-row { flex-wrap: wrap; justify-content: flex-start; overflow-x: visible; }
 @media (max-width: 760px) {
 .pub-card .flow-group .set-fields .set-field, .pub-card .flow-group .set-fields .set-field.pick { grid-template-columns: 1fr; gap: 4px; }
 .pub-card .flow-group .set-fields .set-field .ctl { justify-content: flex-start; flex-wrap: wrap; }

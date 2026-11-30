@@ -19,11 +19,11 @@ function RuleOrSpecial(props) {
     const open = () => { targetQ.value = ''; targetOpen.value = true }
     const kids = []
     kids.push(h('b', {
-      id: 'tp-name', class: 'tp-link' + (cur ? '' : ' empty'), title: cur ? cur.host : '',
+      id: 'tp-name', class: 'tp-link' + (cur ? '' : ' is-empty'), title: cur ? cur.host : '',
       onClick: open
     }, cur ? (cur.title || cur.host) : '未选择站点'))
     kids.push(h('button', { class: 'tp-change-text', id: 'tp-change', type: 'button', onClick: open }, cur ? '更改' : '选择'))
-    return h('div', { class: 'target-pick' + (cur ? '' : ' empty') }, kids)
+    return h('div', { class: 'target-pick' + (cur ? '' : ' is-empty') }, kids)
   }
   if (kind === 'tpl') {
     return h('div', { class: 'tpl-wrap' }, [
