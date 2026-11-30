@@ -6,8 +6,8 @@
 
 ### 现在的状态
 
-- 版本：`0.7.786`，提交待推；检查通过后推送部署。
-- 线上：当前为 0.7.785；部署 0.7.786 后补探活结果。
+- 版本：`0.7.786`，已推送并部署；探活返回 0.7.786。
+- 线上：`0.7.786`，`/api/dev` 返回 catalog 79,308、sites 306、credentials 205。
 - 检查：`pta/server/checks/run.sh` 全绿（0.7.786）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
