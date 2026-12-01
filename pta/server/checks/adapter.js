@@ -35,7 +35,7 @@ check('解析列表', () => {
   need(r.id === '1001', 'id 不对：' + r.id);
   need(r.title === 'Fixture Movie 2020 1080p Blu-ray AVC', '标题不对：' + r.title);
   need(r.size === '22.10 GB', '大小不对：' + r.size);
-  need(r.catId === '401', '分类 id 不对：' + r.catId);
+  need(r.SearchCategoryId === '401', '分类 id 不对：' + r.SearchCategoryId);
   need(/download\.php\?id=1001/.test(r.downloadUrl), '下载链接没取到：' + r.downloadUrl);
   need(/details\.php\?id=1001/.test(r.detailsUrl), '详情链接没取到：' + r.detailsUrl);
   need(r.tags.indexOf('HR') >= 0 && r.tags.indexOf('禁转') >= 0, '行内 HR/禁转 标签没取到：' + JSON.stringify(r.tags));
@@ -332,16 +332,16 @@ check('翻页地址拼接', () => {
 
 check('分类游标会轮转', () => {
   const { nextCursor } = require(path.join(ROOT, 'server', 'src', 'features', 'crawl', 'cursor.js'));
-  let r = nextCursor({ catCount: 3, catIdx: 0, page: 2, rows: 50 });
-  need(r.catIdx === 0 && r.page === 2 && !r.rotated, '有下一页时不该换分类：' + JSON.stringify(r));
-  r = nextCursor({ catCount: 3, catIdx: 0, page: 5, rows: 0 });
-  need(r.catIdx === 1 && r.page === 0 && r.rotated, '空页应换到下一类：' + JSON.stringify(r));
-  r = nextCursor({ catCount: 3, catIdx: 2, page: 5, rows: 0 });
-  need(r.catIdx === 0 && r.page === 0, '最后一类应回到第一类：' + JSON.stringify(r));
-  r = nextCursor({ catCount: 3, catIdx: 1, page: 5, rows: 0, rotate: false });
-  need(r.catIdx === 1 && r.page === 0 && !r.rotated, '抓这一类不该换分类：' + JSON.stringify(r));
-  r = nextCursor({ catCount: 1, catIdx: 0, page: 5, rows: 0 });
-  need(r.catIdx === 0 && r.page === 0, '只有一类时原地归零：' + JSON.stringify(r));
+  let r = nextCursor({ catCount: 3, SearchCategoryIndex: 0, page: 2, rows: 50 });
+  need(r.SearchCategoryIndex === 0 && r.page === 2 && !r.rotated, '有下一页时不该换分类：' + JSON.stringify(r));
+  r = nextCursor({ catCount: 3, SearchCategoryIndex: 0, page: 5, rows: 0 });
+  need(r.SearchCategoryIndex === 1 && r.page === 0 && r.rotated, '空页应换到下一类：' + JSON.stringify(r));
+  r = nextCursor({ catCount: 3, SearchCategoryIndex: 2, page: 5, rows: 0 });
+  need(r.SearchCategoryIndex === 0 && r.page === 0, '最后一类应回到第一类：' + JSON.stringify(r));
+  r = nextCursor({ catCount: 3, SearchCategoryIndex: 1, page: 5, rows: 0, rotate: false });
+  need(r.SearchCategoryIndex === 1 && r.page === 0 && !r.rotated, '抓这一类不该换分类：' + JSON.stringify(r));
+  r = nextCursor({ catCount: 1, SearchCategoryIndex: 0, page: 5, rows: 0 });
+  need(r.SearchCategoryIndex === 0 && r.page === 0, '只有一类时原地归零：' + JSON.stringify(r));
 });
 
 for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));

@@ -17,7 +17,7 @@ fs.writeFileSync(path.join(PRESET, 'sites.preset.json'), JSON.stringify({
       name: 'Site A', nameZh: '站点甲', engine: 'nexusphp',
       urlRef: 'site-urls.json#site-a.example',
       search: { path: '/torrents.php', params: {}, cats: { '电影': ['401'] }, types: ['电影'] },
-      publish: { upload: { path: '/takeupload.php', fields: {} }, verify: { path: '/torrents.php?search={title}' }, catMap: { movie: '999' }, catLabels: { '电影': '999' } },
+      publish: { upload: { path: '/takeupload.php', fields: {} }, verify: { path: '/torrents.php?search={title}' }, SearchCategoryMap: { movie: '999' }, SearchCategoryLabels: { '电影': '999' } },
       localEdited: false
     }
   }
@@ -61,14 +61,14 @@ function need(c, m) { if (!c) throw new Error(m); }
       const cur = store.get('site-a.example');
       const r = store.save('site-a.example', { search: Object.assign({}, cur.search, {
         cats: { movie: ['401', '402'] },
-        catLabels: { '401': '电影 - 中国大陆', '402': '电影 - 中国香港', '999': '已删除的旧 ID' }
+        SearchCategoryLabels: { '401': '电影 - 中国大陆', '402': '电影 - 中国香港', '999': '已删除的旧 ID' }
       }) }, db);
       need(r.ok, '保存失败：' + JSON.stringify(r));
       const again = store.get('site-a.example');
-      need(again.search.catLabels['401'] === '电影 - 中国大陆' && again.search.catLabels['402'] === '电影 - 中国香港', '标签没保存：' + JSON.stringify(again.search.catLabels));
-      need(again.search.catLabels['999'] === undefined, '已删除 ID 的标签还留着：' + JSON.stringify(again.search.catLabels));
+      need(again.search.SearchCategoryLabels['401'] === '电影 - 中国大陆' && again.search.SearchCategoryLabels['402'] === '电影 - 中国香港', '标签没保存：' + JSON.stringify(again.search.SearchCategoryLabels));
+      need(again.search.SearchCategoryLabels['999'] === undefined, '已删除 ID 的标签还留着：' + JSON.stringify(again.search.SearchCategoryLabels));
       const doc = JSON.parse(fs.readFileSync(store.FILE, 'utf8'));
-      need(doc.sites['site-a.example'].search.catLabels['401'] === '电影 - 中国大陆', 'sites.json 没写 catLabels');
+      need(doc.sites['site-a.example'].search.SearchCategoryLabels['401'] === '电影 - 中国大陆', 'sites.json 没写 SearchCategoryLabels');
     });
 
     await check('sites.json 是新结构且块状排版', async function () {
@@ -80,7 +80,7 @@ function need(c, m) { if (!c) throw new Error(m); }
       need(site.search && site.search.type && site.search.type.movie && site.search.type.movie[0] === '401', 'search.type 不对：' + JSON.stringify(site.search));
       need(site.publish && site.publish.type && site.publish.type.movie === '999', 'publish.type 不对：' + JSON.stringify(site.publish));
       need(site.settings && site.settings.enabled === true, 'settings 没写到站点块');
-      need(site.name === undefined && site.cats === undefined && site.catMap === undefined, '还残留旧字段');
+      need(site.name === undefined && site.cats === undefined && site.SearchCategoryMap === undefined, '还残留旧字段');
       need(text === formatSitesDoc(doc), 'sites.json 不是块状格式');
     });
 
@@ -92,11 +92,11 @@ function need(c, m) { if (!c) throw new Error(m); }
           cats: { full_disc: ['401'], remux: ['402'], sample: ['403'] },
           filters: { values: { medium: { full_disc: '1', uhd_full_disc: '1' } }, params: { medium: { full_disc: 'medium11', uhd_full_disc: 'medium12' } } }
         },
-        publish: { catMap: { encode: '404' } }
+        publish: { SearchCategoryMap: { encode: '404' } }
       });
       need(rec.search.cats.other && rec.search.cats.other.indexOf('401') >= 0 && rec.search.cats.other.indexOf('403') >= 0, '旧类型没归到 other：' + JSON.stringify(rec.search.cats));
       need(!rec.search.cats.full_disc && !rec.search.cats.remux, '旧类型 key 还在：' + JSON.stringify(rec.search.cats));
-      need(rec.publish.catMap.other === '404', '旧发布类型没归到 other：' + JSON.stringify(rec.publish.catMap));
+      need(rec.publish.SearchCategoryMap.other === '404', '旧发布类型没归到 other：' + JSON.stringify(rec.publish.SearchCategoryMap));
       const p = store.toPersisted(rec, 'legacy.example');
       need(p.search.medium.bluray && p.search.medium.bluray.length === 2, '媒介没归到 bluray：' + JSON.stringify(p.search.medium));
     });
@@ -148,7 +148,7 @@ function need(c, m) { if (!c) throw new Error(m); }
           cats: { '电影': ['401'] },
           upload: { path: '/takeupload.php', fileField: 'file', fields: { name: '{title}' } },
           verify: { path: '/torrents.php?search={title}' },
-          catMap: [{ id: '999', label: '电影', purpose: 'movie' }]
+          SearchCategoryMap: [{ id: '999', label: '电影', purpose: 'movie' }]
         }));
         fs.writeFileSync(path.join(LEG, 'site-search.local.json'), JSON.stringify({ sites: { 'legacy.example': { cats: { '电影': ['401'] }, types: ['电影'] } } }));
         fs.writeFileSync(path.join(LEG, 'site-maps.json'), JSON.stringify({ sites: { 'legacy.example': { cat: { '电影': '999' } } } }));
@@ -157,9 +157,9 @@ function need(c, m) { if (!c) throw new Error(m); }
         const lstore = makeSiteStore(LEG);
         const def = lstore.legacyDef('legacy.example');
         need(def && def.base === 'https://legacy.example' && def.types[0] === '电影', 'legacyDef 不对：' + JSON.stringify(def));
-        need(def.catList.some(function (x) { return x.id === '401'; }), 'catList 没生成');
+        need(def.SearchCategoryList.some(function (x) { return x.id === '401'; }), 'SearchCategoryList 没生成');
         const td = lstore.targetDef('legacy.example');
-        need(td && td.upload.path === '/takeupload.php' && td.catMap.movie === '999', 'targetDef 不对：' + JSON.stringify(td));
+        need(td && td.upload.path === '/takeupload.php' && td.SearchCategoryMap.movie === '999', 'targetDef 不对：' + JSON.stringify(td));
         ldb.close();
       } finally { fs.rmSync(LEG, { recursive: true, force: true }); }
     });

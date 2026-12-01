@@ -114,7 +114,7 @@ function mapDim(dim, label, presets) {
 
 function parseSearchPreset(html, presets) {
   const cats = {};
-  const catLabels = {};
+  const SearchCategoryLabels = {};
   const values = {};
   const params = {};
   const labels = {};
@@ -136,7 +136,7 @@ function parseSearchPreset(html, presets) {
     if (id == null || id === '') return;
     cats[key] = cats[key] || [];
     if (cats[key].indexOf(String(id)) < 0) cats[key].push(String(id));
-    if (catLabels[String(id)] == null) catLabels[String(id)] = String(label || '');
+    if (SearchCategoryLabels[String(id)] == null) SearchCategoryLabels[String(id)] = String(label || '');
   }
   function addOpt(dim, fieldName, label, val) {
     if (isParamLabel(label)) return;
@@ -244,14 +244,14 @@ function parseSearchPreset(html, presets) {
     if (!val || val === '0') continue;
     const label = labelNear(html, m.index, m[0].length, a) || inputLabel(html, name) || labelFromNearLink(html, m.index, m[0].length);
     if (!label || /请选择|全部|不限|choose|select|all/i.test(label)) continue;
-    const catId = (/^cat(\d+)$/i.exec(name) || [])[1] || val;
-    addCat(label, catId);
+    const SearchCategoryId = (/^cat(\d+)$/i.exec(name) || [])[1] || val;
+    addCat(label, SearchCategoryId);
     if (/^cat\d+$/i.test(name)) catMode = 'key';
     else if ((/\[\]/.test(name) || /categoryIds|category_ids/i.test(live)) && catMode !== 'key') catMode = 'bracket';
     else if (!catMode) catMode = 'single';
   }
 
-  return { cats: cats, catLabels: catLabels, catMode: catMode, values: values, params: params, labels: labels, unmatched: unmatched };
+  return { cats: cats, SearchCategoryLabels: SearchCategoryLabels, catMode: catMode, values: values, params: params, labels: labels, unmatched: unmatched };
 }
 
 module.exports = { parseSearchPreset, dimOf, isCatField, mapType, mapDim, textOf };

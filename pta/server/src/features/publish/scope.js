@@ -8,13 +8,13 @@ const LEGACY = { '原盘': 'full_disc', 'Remux': 'remux', 'Encode': 'encode', 'W
 function mediumOf(item) {
   const it = item || {};
   if (it.release && it.release.medium) return String(it.release.medium);
-  const rel = rm.parse(it.title || '', { catName: it.catName || it.category, tags: it.tags });
+  const rel = rm.parse(it.title || '', { SearchCategoryName: it.SearchCategoryName || it.category, tags: it.tags });
   return String(rel.medium || '');
 }
 function kindOf(item) {
   const it = item || {};
   if (it.release && it.release.kind) return String(it.release.kind);
-  return String(rm.parse(it.title || '', { catName: it.catName || it.category, tags: it.tags }).kind || '');
+  return String(rm.parse(it.title || '', { SearchCategoryName: it.SearchCategoryName || it.category, tags: it.tags }).kind || '');
 }
 /* 返回 ok / out / unknown；unknown 不能当成可发。 */
 function evaluate(scopeRow, item, snap) {

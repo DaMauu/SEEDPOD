@@ -1,11 +1,11 @@
 /* 目标站文本/HTML 解析与模板字段工具：纯函数，不碰网络和数据库。 */
 const presets = require('../presets/store')();
 
-function catMapOf(p, def, built) {
+function SearchCategoryMapOf(p, def, built) {
   const out = {};
-  const b = built && built.catMap;
+  const b = built && built.SearchCategoryMap;
   if (b && !Array.isArray(b) && typeof b === 'object') Object.assign(out, b);
-  const raw = (p && p.catMap) || (def && def.catMap);
+  const raw = (p && p.SearchCategoryMap) || (def && def.SearchCategoryMap);
   if (Array.isArray(raw)) {
     raw.forEach(function (x) {
       if (x && x.id != null && x.purpose) out[x.purpose] = String(x.id);
@@ -140,6 +140,6 @@ function downloadLinksFromDetails(text, base) {
 }
 
 module.exports = {
-  catMapOf, composeSubtitle, expand, hideContent, stripHide, infoFieldKey, descrFieldKey,
+  SearchCategoryMapOf, composeSubtitle, expand, hideContent, stripHide, infoFieldKey, descrFieldKey,
   attrsOf, textOf, isDeletedPageText, parseDeleteForm, downloadLinksFromDetails
 };

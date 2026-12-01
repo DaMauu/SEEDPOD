@@ -5,7 +5,7 @@ const results = [];
 function check(name, fn) { try { fn(); results.push([true, name, '']); } catch (e) { results.push([false, name, e && e.message ? e.message : String(e)]); } }
 function need(c, m) { if (!c) throw new Error(m); }
 check('详情 ID 补进词条并标 detailAt', function () {
-  const it = { title: 'Movie 2024 1080p BluRay x264-GRP', catName: '电影' };
+  const it = { title: 'Movie 2024 1080p BluRay x264-GRP', SearchCategoryName: '电影' };
   const got = mergeDetail(it, { category: '电影', tags: '中字' }, 'IMDb tt1234567');
   need(got === true && it.imdb === 'tt1234567' && it.detailAt, '没补到 ID：' + JSON.stringify(it));
   need(it.release.source === 'detail', 'release 来源不对');

@@ -37,7 +37,7 @@ module.exports = async function run(ctx) {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: [] }) });
       });
       await page.route('**/api/catalog?**', async function (route) {
-        const row = { id: 'row_1', site: 'site-a.example', title: 'Inline Row', status: archived ? 'archived' : 'new', cat: '', catName: '', marks: diy ? { diy: true } : {} };
+        const row = { id: 'row_1', site: 'site-a.example', title: 'Inline Row', status: archived ? 'archived' : 'new', cat: '', SearchCategoryName: '', marks: diy ? { diy: true } : {} };
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [row] } }) });
       });
       await page.route('**/api/catalog/row_1/marks', async function (route) {
@@ -89,7 +89,7 @@ module.exports = async function run(ctx) {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: [] }) });
       });
       await page.route('**/api/catalog?**', async function (route) {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [{ id: 'row_2', site: 'site-a.example', title: 'Busy Row', status: 'new', cat: '', catName: '', marks: {} }] } }) });
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [{ id: 'row_2', site: 'site-a.example', title: 'Busy Row', status: 'new', cat: '', SearchCategoryName: '', marks: {} }] } }) });
       });
       await page.route('**/api/catalog/row_2/marks', async function (route) {
         markCalls++;
@@ -114,7 +114,7 @@ module.exports = async function run(ctx) {
     await check('401 重登后 Sources 搜索/筛选/分页保持', async function () {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const rows = [];
-    for (let i = 0; i < 150; i++) rows.push({ id: 's_' + i, site: 'site-a.example', title: 'Source Row ' + i, status: 'new', cat: '', catName: '' });
+    for (let i = 0; i < 150; i++) rows.push({ id: 's_' + i, site: 'site-a.example', title: 'Source Row ' + i, status: 'new', cat: '', SearchCategoryName: '' });
     await page.route('**/api/site-defs', async function (route) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: {} }) });
     });
@@ -168,7 +168,7 @@ module.exports = async function run(ctx) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: [] }) });
     });
     await page.route('**/api/catalog?**', async function (route) {
-      const row = { id: 'cat_dupe_ui', site: 'site-a.example', title: 'Dupe UI Row', status: 'new', cat: '', catName: '' };
+      const row = { id: 'cat_dupe_ui', site: 'site-a.example', title: 'Dupe UI Row', status: 'new', cat: '', SearchCategoryName: '' };
       if (!cleared) Object.assign(row, { dupe: 'dupe', dupeTitle: 'Old Dupe', dupeSizeGB: 20, dupeTarget: 'site-a.example' });
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [row] } }) });
     });
@@ -195,7 +195,7 @@ module.exports = async function run(ctx) {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
       const rows = [];
       for (let i = 0; i < 150; i++) {
-        rows.push({ id: 'a_' + i, site: 'site-a.example', title: 'Archived Row ' + i, status: 'skipped', cat: '', catName: '' });
+        rows.push({ id: 'a_' + i, site: 'site-a.example', title: 'Archived Row ' + i, status: 'skipped', cat: '', SearchCategoryName: '' });
       }
       let archived = false;
       await page.route('**/api/site-defs', async function (route) {
@@ -248,7 +248,7 @@ module.exports = async function run(ctx) {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: [] }) });
       });
       await page.route('**/api/catalog?**', async function (route) {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [{ id: 'c_1', site: 'site-a.example', title: 'Bulk Fail Row', status: 'new', cat: '', catName: '' }] } }) });
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [{ id: 'c_1', site: 'site-a.example', title: 'Bulk Fail Row', status: 'new', cat: '', SearchCategoryName: '' }] } }) });
       });
       await page.route('**/api/catalog/screen', async function (route) {
         return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ ok: false, error: { code: 'INTERNAL', message: 'fixture screen fail' } }) });
@@ -282,7 +282,7 @@ module.exports = async function run(ctx) {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       const rows = [];
       for (let i = 0; i < 230; i++) {
-        rows.push({ id: 'c_' + i, site: i % 2 ? 'site-b.example' : 'site-a.example', title: 'Row ' + String(i).padStart(3, '0'), status: 'new', cat: '', catName: '' });
+        rows.push({ id: 'c_' + i, site: i % 2 ? 'site-b.example' : 'site-a.example', title: 'Row ' + String(i).padStart(3, '0'), status: 'new', cat: '', SearchCategoryName: '' });
       }
       await page.route('**/api/site-defs', async function (route) {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: {} }) });
@@ -294,7 +294,7 @@ module.exports = async function run(ctx) {
         const status = new URL(route.request().url()).searchParams.get('status') || '';
         if (status === 'skipped') {
           await new Promise(function (r) { setTimeout(r, 500); });
-          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [{ id: 'sk', site: 'site-b.example', title: 'Skipped Row', status: 'skipped', cat: '', catName: '' }] } }) });
+          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [{ id: 'sk', site: 'site-b.example', title: 'Skipped Row', status: 'skipped', cat: '', SearchCategoryName: '' }] } }) });
         }
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: rows.length, items: rows } }) });
       });
@@ -341,9 +341,9 @@ module.exports = async function run(ctx) {
         if (!status) {
           firstStarted();
           await new Promise(function (r) { setTimeout(r, 900); });
-          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [{ id: 'slow', site: 'test-1.example', title: 'Old Slow Row', status: 'new', cat: '', catName: '' }] } }) });
+          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [{ id: 'slow', site: 'test-1.example', title: 'Old Slow Row', status: 'new', cat: '', SearchCategoryName: '' }] } }) });
         }
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [{ id: 'fast', site: 'test-1.example', title: 'New Fast Row', status: 'skipped', cat: '', catName: '' }] } }) });
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [{ id: 'fast', site: 'test-1.example', title: 'New Fast Row', status: 'skipped', cat: '', SearchCategoryName: '' }] } }) });
       });
       await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
       await page.evaluate(async function () {

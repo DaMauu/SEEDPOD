@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_PRESET = path.join(__dirname, '..', '..', '..', 'pack');
 const SEARCH_DIMS = ['medium', 'resolution', 'discount', 'restriction', 'codec', 'audio'];
 const ALWAYS_DIM = ['medium', 'resolution', 'discount', 'restriction'];
-const SEARCH_KNOWN = ['path', 'params', 'catMode', 'catSlot', 'type', 'catLabels', 'medium', 'codec', 'audio',
+const SEARCH_KNOWN = ['path', 'params', 'catMode', 'catSlot', 'type', 'SearchCategoryLabels', 'medium', 'codec', 'audio',
   'resolution', 'discount', 'restriction', 'selected', 'labels', 'limits', 'downloadLink', 'refreshCron'];
 const PUBLISH_KNOWN = ['upload', 'verify', 'type', 'medium', 'codec', 'audio', 'resolution', 'discount',
   'restriction', 'team', 'tagMap', 'tagValue', 'form', 'valueMaps', 'baseValueMaps'];
@@ -46,8 +46,8 @@ function makeSiteStore(dataDir, opts) {
 
   /* ---------- 新结构 <-> 内部旧结构 ----------
      文件只写 meta / search / publish / settings(+extra)；
-     程序内部继续用 name / cats / catMap / filters，避免抓取和发布改一遍。
-     catMap 是存储字段，意思是“站点分类对照表”（SearchCategoryMap），为兼容旧 JSON 暂不改名。 */
+     程序内部继续用 name / cats / SearchCategoryMap / filters，避免抓取和发布改一遍。
+     SearchCategoryMap 是存储字段，意思是“站点分类对照表”（SearchCategoryMap），为兼容旧 JSON 暂不改名。 */
   function uploadOf(u0) {
     const u = u0 && typeof u0 === 'object' ? u0 : {};
     const out = {
@@ -78,7 +78,7 @@ function makeSiteStore(dataDir, opts) {
       catMode: String(s.catMode || 'single'),
       catSlot: String(s.catSlot || ''),
       cats: cats,
-      catLabels: cleanCatLabels(s.catLabels, cats),
+      SearchCategoryLabels: cleanCatLabels(s.SearchCategoryLabels, cats),
       filters: {}
     };
     const values = {}, params = {}, selected = {}, labels = {};
@@ -139,7 +139,7 @@ function makeSiteStore(dataDir, opts) {
     const out = {
       upload: uploadOf(p.upload),
       verify: p.verify && typeof p.verify === 'object' ? clone(p.verify) : { path: '' },
-      catMap: canonMap(p.type || p.catMap),
+      SearchCategoryMap: canonMap(p.type || p.SearchCategoryMap),
       tagMap: p.tagMap && typeof p.tagMap === 'object' ? clone(p.tagMap) : {},
       tagValue: String(p.tagValue || 'yes'),
       form: p.form || null,
@@ -150,7 +150,7 @@ function makeSiteStore(dataDir, opts) {
       if (p[dim] !== undefined && p[dim] !== null) out[dim] = clone(p[dim]);
     });
     Object.keys(p).forEach(function (k) {
-      if (PUBLISH_KNOWN.indexOf(k) < 0 && k !== 'catMap' && k !== 'catLabels') out[k] = clone(p[k]);
+      if (PUBLISH_KNOWN.indexOf(k) < 0 && k !== 'SearchCategoryMap' && k !== 'SearchCategoryLabels') out[k] = clone(p[k]);
     });
     return out;
   }
@@ -193,8 +193,8 @@ function makeSiteStore(dataDir, opts) {
       catSlot: String(s.catSlot || ''),
       type: cats
     };
-    const catLabels = cleanCatLabels(s.catLabels, cats);
-    if (Object.keys(catLabels).length) out.catLabels = catLabels;
+    const SearchCategoryLabels = cleanCatLabels(s.SearchCategoryLabels, cats);
+    if (Object.keys(SearchCategoryLabels).length) out.SearchCategoryLabels = SearchCategoryLabels;
     ALWAYS_DIM.forEach(function (dim) { out[dim] = {}; });
     SEARCH_DIMS.forEach(function (dim) {
       const src = values[dim];
@@ -239,7 +239,7 @@ function makeSiteStore(dataDir, opts) {
     const out = {
       upload: uploadOf(p.upload),
       verify: p.verify && typeof p.verify === 'object' ? clone(p.verify) : { path: '' },
-      type: canonMap(p.catMap)
+      type: canonMap(p.SearchCategoryMap)
     };
     ALWAYS_DIM.forEach(function (dim) {
       out[dim] = p[dim] && typeof p[dim] === 'object' && !Array.isArray(p[dim]) ? clone(p[dim]) : {};
@@ -253,7 +253,7 @@ function makeSiteStore(dataDir, opts) {
     out.valueMaps = p.valueMaps && typeof p.valueMaps === 'object' ? clone(p.valueMaps) : {};
     if (p.baseValueMaps && typeof p.baseValueMaps === 'object' && Object.keys(p.baseValueMaps).length) out.baseValueMaps = clone(p.baseValueMaps);
     Object.keys(p).forEach(function (k) {
-      if (PUBLISH_KNOWN.indexOf(k) < 0 && k !== 'catMap' && k !== 'catLabels') out[k] = clone(p[k]);
+      if (PUBLISH_KNOWN.indexOf(k) < 0 && k !== 'SearchCategoryMap' && k !== 'SearchCategoryLabels') out[k] = clone(p[k]);
     });
     return out;
   }
@@ -345,16 +345,16 @@ function makeSiteStore(dataDir, opts) {
   function legacyPublish(def, mp) {
     const up = def.uploadMap || def.upload || {};
     const publish = { upload: { path: String(up.path || ''), formPath: String(up.formPath || ''), fileField: String(up.fileField || ''), fields: up.fields && typeof up.fields === 'object' ? up.fields : {} },
-      verify: { path: String((def.verify && def.verify.path) || '') }, catMap: {}, catLabels: {},
+      verify: { path: String((def.verify && def.verify.path) || '') }, SearchCategoryMap: {}, SearchCategoryLabels: {},
       tagMap: def.tagMap && typeof def.tagMap === 'object' ? def.tagMap : {}, tagValue: String(def.tagValue || 'yes'),
       form: (mp && mp.form) || def.form || null,
       baseValueMaps: def.valueMaps && typeof def.valueMaps === 'object' ? def.valueMaps : {},
       valueMaps: Object.assign({}, (mp && mp.valueMaps) || {}, { team: (mp && mp.team) || {} }) };
-    const raw = def.catMap;
-    if (Array.isArray(raw)) raw.forEach(function (x) { if (x && x.id != null) { if (x.purpose) publish.catMap[String(x.purpose)] = String(x.id); if (x.label) publish.catLabels[String(x.label)] = String(x.id); } });
-    else if (raw && typeof raw === 'object') Object.keys(raw).forEach(function (k) { if (raw[k] != null) { publish.catMap[String(k)] = String(raw[k]); publish.catLabels[String(k)] = String(raw[k]); } });
+    const raw = def.SearchCategoryMap;
+    if (Array.isArray(raw)) raw.forEach(function (x) { if (x && x.id != null) { if (x.purpose) publish.SearchCategoryMap[String(x.purpose)] = String(x.id); if (x.label) publish.SearchCategoryLabels[String(x.label)] = String(x.id); } });
+    else if (raw && typeof raw === 'object') Object.keys(raw).forEach(function (k) { if (raw[k] != null) { publish.SearchCategoryMap[String(k)] = String(raw[k]); publish.SearchCategoryLabels[String(k)] = String(raw[k]); } });
     const mcat = (mp && mp.cat && typeof mp.cat === 'object') ? mp.cat : {};
-    Object.keys(mcat).forEach(function (label) { if (mcat[label] != null) { publish.catLabels[String(label)] = String(mcat[label]); if (!publish.catMap[String(label)]) publish.catMap[String(label)] = String(mcat[label]); } });
+    Object.keys(mcat).forEach(function (label) { if (mcat[label] != null) { publish.SearchCategoryLabels[String(label)] = String(mcat[label]); if (!publish.SearchCategoryMap[String(label)]) publish.SearchCategoryMap[String(label)] = String(mcat[label]); } });
     return publish;
   }
   /* 一次性迁移：只在 sites.json 不存在时调用；之后不再读旧表/旧文件 */
@@ -584,7 +584,7 @@ function makeSiteStore(dataDir, opts) {
   function canonSearch(search) {
     const s0 = clone(search || {});
     s0.cats = canonCats(s0.cats);
-    s0.catLabels = cleanCatLabels(s0.catLabels, s0.cats);
+    s0.SearchCategoryLabels = cleanCatLabels(s0.SearchCategoryLabels, s0.cats);
     s0.types = typesOfCats(s0.cats);
     s0.filters = canonFilters(s0.filters);
     delete s0.team;
@@ -622,8 +622,8 @@ function makeSiteStore(dataDir, opts) {
   }
   function canonPublish(publish) {
     const p0 = clone(publish || {});
-    p0.catMap = canonMap(p0.catMap);
-    delete p0.catLabels;
+    p0.SearchCategoryMap = canonMap(p0.SearchCategoryMap);
+    delete p0.SearchCategoryLabels;
     return compactPublish(p0);
   }
   function isPlain(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
@@ -691,7 +691,7 @@ function makeSiteStore(dataDir, opts) {
       let cur = normalizeRecord(sites.sites[h] || {
         name: h, nameZh: '', engine: '?', urlRef: 'site-urls.json#' + h,
         search: { path: '', params: {}, cats: {} },
-        publish: { upload: { path: '', formPath: '', fileField: '', fields: {} }, verify: { path: '' }, catMap: {} },
+        publish: { upload: { path: '', formPath: '', fileField: '', fields: {} }, verify: { path: '' }, SearchCategoryMap: {} },
         settings: defaults(), localEdited: false
       });
       ['name', 'nameZh', 'engine'].forEach(function (k) { if (p[k] !== undefined) cur[k] = p[k]; });
@@ -746,28 +746,28 @@ function makeSiteStore(dataDir, opts) {
   function legacyDef(host) {
     const s = get(host);
     if (!s) return null;
-    const catList = [];
+    const SearchCategoryList = [];
     Object.keys(s.search.cats || {}).forEach(function (key) {
       const label = presets.labelOf(key) || String(key);
-      (s.search.cats[key] || []).forEach(function (id) { catList.push({ id: String(id), label: label, purpose: key }); });
+      (s.search.cats[key] || []).forEach(function (id) { SearchCategoryList.push({ id: String(id), label: label, purpose: key }); });
     });
     return {
       host: s.host, engine: s.engine, base: s.url.base,
       searchPath: s.search.path, params: s.search.params || {}, catMode: s.search.catMode || 'single', catSlot: s.search.catSlot || '', filters: s.search.filters || {},
-      cats: s.search.cats || {}, catList: catList, types: s.search.types || [],
+      cats: s.search.cats || {}, SearchCategoryList: SearchCategoryList, types: s.search.types || [],
       limits: s.limits || {}, downloadLink: s.downloadLink || '', refreshCron: s.refreshCron || '',
       upload: s.publish.upload || {}, verify: s.publish.verify || {},
-      catMap: s.publish.catMap || {},
+      SearchCategoryMap: s.publish.SearchCategoryMap || {},
       enabled: s.settings.enabled !== false, hidden: s.settings.hidden === true
     };
   }
   function targetDef(host) {
     const s = get(host);
     if (!s) return null;
-    const catMap = canonMap(s.publish.catMap);
-    Object.keys(catMap).forEach(function (k) {
+    const SearchCategoryMap = canonMap(s.publish.SearchCategoryMap);
+    Object.keys(SearchCategoryMap).forEach(function (k) {
       const zh = presets.labelOf(k);
-      if (zh && catMap[zh] == null) catMap[zh] = catMap[k];
+      if (zh && SearchCategoryMap[zh] == null) SearchCategoryMap[zh] = SearchCategoryMap[k];
     });
     return {
       host: s.host, engine: s.engine, base: s.url.base,
@@ -775,7 +775,7 @@ function makeSiteStore(dataDir, opts) {
       upload: Object.assign({ path: '', formPath: '', fileField: '', fields: {} }, s.publish.upload || {}),
       tagMap: s.publish.tagMap || {}, tagValue: s.publish.tagValue || 'yes',
       verify: { path: (s.publish.verify && s.publish.verify.path) || '' },
-      catMap: catMap,
+      SearchCategoryMap: SearchCategoryMap,
       form: s.publish.form || null,
       valueMaps: (function () {
         const base = s.publish.baseValueMaps || {};

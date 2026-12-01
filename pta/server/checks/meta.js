@@ -20,7 +20,7 @@ check('电影：UHD 原盘 + DoVi + Atmos', () => {
   need(p.audio.indexOf('TrueHD') >= 0 && p.audio.indexOf('7.1') >= 0 && p.audio.indexOf('Atmos') >= 0, '音轨：' + p.audio);
   need(p.group === 'FRDS', '制作组：' + p.group);
   need(p.hdr.indexOf('DoVi') >= 0, 'HDR：' + p.hdr.join(','));
-  need(p.category === 'movie' && p.catName === '电影', '分类：' + p.category);
+  need(p.category === 'movie' && p.SearchCategoryName === '电影', '分类：' + p.category);
 });
 
 check('剧集：S02E03 + WEB-DL + DDP', () => {
@@ -32,7 +32,7 @@ check('剧集：S02E03 + WEB-DL + DDP', () => {
   need(p.codec === 'AVC', '编码：' + p.codec);
   need(p.audio.indexOf('DDP') >= 0 && p.audio.indexOf('5.1') >= 0, '音轨：' + p.audio);
   need(p.group === 'NTb', '制作组：' + p.group);
-  need(p.category === 'tv' && p.catName === '剧集', '分类：' + p.category);
+  need(p.category === 'tv' && p.SearchCategoryName === '剧集', '分类：' + p.category);
 });
 
 check('电影：Blu-ray Remux + 数字制作组', () => {
@@ -72,7 +72,7 @@ check('音乐：Concert + FLAC', () => {
   const p = parseRelease('Concert.2023.1080p.BluRay.FLAC.2.0-GRP');
   need(p.title === 'Concert', '标题：' + p.title);
   need(p.year === 2023, '年份：' + p.year);
-  need(p.category === 'music' && p.catName === '音乐', '分类：' + p.category);
+  need(p.category === 'music' && p.SearchCategoryName === '音乐', '分类：' + p.category);
   need(p.audio.indexOf('FLAC') >= 0, '音轨：' + p.audio);
 });
 
@@ -81,7 +81,7 @@ check('动漫：组名 + 集数', () => {
   need(p.title === 'One Piece', '标题：' + p.title);
   need(p.episode === 1120, '集数：' + p.episode);
   need(p.resolution === '1080p', '分辨率：' + p.resolution);
-  need(p.category === 'anime' && p.catName === '动漫', '分类：' + p.category);
+  need(p.category === 'anime' && p.SearchCategoryName === '动漫', '分类：' + p.category);
 });
 
 check('剧集：UHD Blu-ray + DTS-HD MA', () => {

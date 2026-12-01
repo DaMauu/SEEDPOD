@@ -58,14 +58,14 @@ function mergeDetection(current, detected, opts) {
   let catMode = cur.catMode || 'single';
   if (d.catMode && (force || !cur.catMode || cur.catMode === 'single')) catMode = d.catMode;
   /* 保存站点原文标签，界面上「401,404」才不会看起来像重复 ID。 */
-  const labelMap = Object.assign({}, cur.catLabels || {}, d.catLabels || {});
+  const labelMap = Object.assign({}, cur.SearchCategoryLabels || {}, d.SearchCategoryLabels || {});
   const idSet = {};
   Object.keys(cats).forEach(function (t) { (cats[t] || []).forEach(function (id) { idSet[String(id)] = true; }); });
-  const catLabels = {};
-  Object.keys(labelMap).forEach(function (id) { if (idSet[String(id)]) catLabels[String(id)] = String(labelMap[id] || ''); });
-  const next = Object.assign({}, cur, { cats: cats, catLabels: catLabels, catMode: catMode, filters: filters });
-  const changed = JSON.stringify({ cats: cur.cats || {}, catLabels: cur.catLabels || {}, catMode: cur.catMode || '', filters: cur.filters || {} })
-    !== JSON.stringify({ cats: cats, catLabels: catLabels, catMode: catMode, filters: filters });
+  const SearchCategoryLabels = {};
+  Object.keys(labelMap).forEach(function (id) { if (idSet[String(id)]) SearchCategoryLabels[String(id)] = String(labelMap[id] || ''); });
+  const next = Object.assign({}, cur, { cats: cats, SearchCategoryLabels: SearchCategoryLabels, catMode: catMode, filters: filters });
+  const changed = JSON.stringify({ cats: cur.cats || {}, SearchCategoryLabels: cur.SearchCategoryLabels || {}, catMode: cur.catMode || '', filters: cur.filters || {} })
+    !== JSON.stringify({ cats: cats, SearchCategoryLabels: SearchCategoryLabels, catMode: catMode, filters: filters });
   return { search: next, changed: changed };
 }
 
@@ -89,7 +89,7 @@ function applyOverrides(detected, overrides, opts) {
     if (!target) return;
     const ids = [];
     if (/^\d+$/.test(String(k))) ids.push(String(k));
-    else Object.keys(d.catLabels || {}).forEach(function (id) { if (String(d.catLabels[id]) === String(k)) ids.push(String(id)); });
+    else Object.keys(d.SearchCategoryLabels || {}).forEach(function (id) { if (String(d.SearchCategoryLabels[id]) === String(k)) ids.push(String(id)); });
     ids.forEach(function (id) {
       Object.keys(d.cats).forEach(function (t) {
         d.cats[t] = (d.cats[t] || []).filter(function (x) { return String(x) !== id; });
@@ -104,8 +104,8 @@ function applyOverrides(detected, overrides, opts) {
   const keep = {};
   Object.keys(d.cats).forEach(function (t) { (d.cats[t] || []).forEach(function (id) { keep[String(id)] = true; }); });
   const labels = {};
-  Object.keys(d.catLabels || {}).forEach(function (id) { if (keep[String(id)]) labels[String(id)] = String(d.catLabels[id] || ''); });
-  d.catLabels = labels;
+  Object.keys(d.SearchCategoryLabels || {}).forEach(function (id) { if (keep[String(id)]) labels[String(id)] = String(d.SearchCategoryLabels[id] || ''); });
+  d.SearchCategoryLabels = labels;
   /* 已经通过 map/skip 处理过的分类，不再挂在「未识别」里。 */
   const mapKeys = Object.keys(map);
   d.unmatched = (Array.isArray(d.unmatched) ? d.unmatched : []).filter(function (x) {
@@ -140,9 +140,9 @@ function diffCats(current, next) {
 function mergeWithOverrides(current, detected, overrides, opts) {
   const d = applyOverrides(detected, overrides, opts);
   const merged = mergeDetection(current, d, { force: !!(opts && opts.force) });
-  const cleaned = applyOverrides({ cats: merged.search.cats || {}, catLabels: Object.assign({}, merged.search.catLabels || {}, d.catLabels || {}) }, overrides, opts);
+  const cleaned = applyOverrides({ cats: merged.search.cats || {}, SearchCategoryLabels: Object.assign({}, merged.search.SearchCategoryLabels || {}, d.SearchCategoryLabels || {}) }, overrides, opts);
   merged.search.cats = cleaned.cats || {};
-  merged.search.catLabels = cleaned.catLabels || {};
+  merged.search.SearchCategoryLabels = cleaned.SearchCategoryLabels || {};
   if (JSON.stringify((current && current.cats) || {}) !== JSON.stringify(merged.search.cats)) merged.changed = true;
   return { merged: merged, detected: d };
 }

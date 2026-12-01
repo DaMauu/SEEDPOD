@@ -6,7 +6,7 @@ const ReleaseInfo = require('../media/release-meta');
 function VersionInfoOf(item) {
   const it = item || {};
   if (it.release && it.release.titleNorm) return it.release;
-  return ReleaseInfo.parse(it.title || '', { catName: it.catName || it.category, tags: it.tags, text: [it.title, it.tags, it.descr].filter(Boolean).join(' ') });
+  return ReleaseInfo.parse(it.title || '', { SearchCategoryName: it.SearchCategoryName || it.category, tags: it.tags, text: [it.title, it.tags, it.descr].filter(Boolean).join(' ') });
 }
 
 // IsSameWork: 归一标题 + 类型 + 年份 + 季/集，判断是不是同一部作品。
@@ -39,7 +39,7 @@ function CheckDuplicate(source, candidates) {
   let other = null;
   let conflict = false;
   for (const c of candidates || []) {
-    const r = c.release || ReleaseInfo.parse(c.title || '', { catName: c.catName || c.category, tags: c.tags, text: [c.title, c.tags, c.text].filter(Boolean).join(' ') });
+    const r = c.release || ReleaseInfo.parse(c.title || '', { SearchCategoryName: c.SearchCategoryName || c.category, tags: c.tags, text: [c.title, c.tags, c.text].filter(Boolean).join(' ') });
     if (!IsSameWork(s, r)) continue;
     const idsA = s.ids || {}, idsB = r.ids || {};
     if ((idsA.imdb && idsB.imdb && idsA.imdb !== idsB.imdb) || (idsA.douban && idsB.douban && idsA.douban !== idsB.douban) || (idsA.tmdb && idsB.tmdb && idsA.tmdb !== idsB.tmdb)) conflict = true;

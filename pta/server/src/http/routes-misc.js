@@ -19,7 +19,7 @@ module.exports = function (app, ctx) {
   const now = () => new Date().toISOString();
   const siteStore = require('../features/sites/store')(DATA_DIR);
   const presets = require('../features/presets/store')(DATA_DIR);
-  const readPreset = () => { const out = {}; siteStore.list().forEach(function (s) { const cats = s.search.cats || {}; const confirmed = Object.keys(cats).some(function (k) { return (cats[k] || []).length > 0; }); out[s.host] = { engine: s.engine, cats: cats, catLabels: s.search.catLabels || {}, types: s.search.types || [], source: 'site-json', confirmed: confirmed }; }); return out; };
+  const readPreset = () => { const out = {}; siteStore.list().forEach(function (s) { const cats = s.search.cats || {}; const confirmed = Object.keys(cats).some(function (k) { return (cats[k] || []).length > 0; }); out[s.host] = { engine: s.engine, cats: cats, SearchCategoryLabels: s.search.SearchCategoryLabels || {}, types: s.search.types || [], source: 'site-json', confirmed: confirmed }; }); return out; };
   const errorStats = makeErrorStats(ctx);
   const failureQueue = makeFailureQueue(ctx);
   const targetService = CreateTargetSiteService(ctx, CreateTargetSite(ctx));
@@ -243,6 +243,6 @@ module.exports = function (app, ctx) {
     const dayCount = Number(rec.dayCount) || 0;
     return ok({ host: host, count: dayCount,
       windowCount: times.length, windowMax: maxWin, windowMinutes: Math.round(winMs / 60000),
-      waitMs: waitMs, lastAt: rec.lastAt || 0, lastListAt: rec.lastListAt || 0, lastDetailAt: rec.lastDetailAt || 0, lastError: rec.lastError || '', page: rec.page || 0, catIdx: rec.catIdx || 0 });
+      waitMs: waitMs, lastAt: rec.lastAt || 0, lastListAt: rec.lastListAt || 0, lastDetailAt: rec.lastDetailAt || 0, lastError: rec.lastError || '', page: rec.page || 0, SearchCategoryIndex: rec.SearchCategoryIndex || 0 });
   });
 };

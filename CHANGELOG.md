@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.7.791 · 2026-12-01
+
+### 分类字段彻底改名
+- `catMap` / `catLabels` / `catList` / `catId` / `catName` 全部改为 `SearchCategoryMap` / `SearchCategoryLabels` / `SearchCategoryList` / `SearchCategoryId` / `SearchCategoryName`。
+- 接口、前端、站点 JSON、预设模板同步改名；旧字段不再保留。
+- 数据文件里的 `{catId}` 等上传模板占位符同步迁移。
+- UI 基线更新；全量检查通过。
+
 ## v0.7.790 · 2026-12-01
 
 ### 第二批命名与数据清理

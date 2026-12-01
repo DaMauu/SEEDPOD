@@ -70,7 +70,7 @@ function parseList(html) {
     return {
       id: mk.id,
       title: mk.title.slice(0, 300),
-      catId: '',
+      SearchCategoryId: '',
       size: size ? size[1].replace(/\s+/g, ' ') : '',
       sizeBytes: size ? sizeLib.parseSize(size[1]) : 0,
       detailsUrl: mk.href,

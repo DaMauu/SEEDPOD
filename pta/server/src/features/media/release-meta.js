@@ -118,7 +118,7 @@ function parse(title, opts) {
   const text = [title, o.text, o.tags, o.descr].filter(Boolean).join(' ');
   const yearM = /(?:^|\s)((?:19|20)\d{2})(?:\s|$)/.exec(cleanTitle(title));
   const se = seasonEpisodeOf(title);
-  let kind = kindOf(o.catName || o.kind || o.category, title);
+  let kind = kindOf(o.SearchCategoryName || o.kind || o.category, title);
   if (kind === 'movie' && /\bS\d{1,2}(?:E\d{1,3})?\b|第\s*\d+\s*[季集]|Season\s*\d+/i.test(title)) kind = 'tv';
   const medium = mediumOf(title);
   const resolution = resolutionOf(title);

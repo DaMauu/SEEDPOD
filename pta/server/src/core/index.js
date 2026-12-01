@@ -86,10 +86,10 @@ function createCore(opts) {
     if (!preset) warnings.push('还没有搜索预设，分类 id 未知');
     if (!def) warnings.push('没有站点定义，拼不出搜索 URL');
     const urls = [];
-    if (def && def.base) urls.push({ cat: '合并', catId: allIds.join('/'), url: adapters.buildSearchUrl(def, '{q}', allIds) });
+    if (def && def.base) urls.push({ cat: '合并', SearchCategoryId: allIds.join('/'), url: adapters.buildSearchUrl(def, '{q}', allIds) });
     return {
       siteHost: host, dryRun: true, runMode: c.runMode || 'test', listInterval: c.listInterval || 10, interval: c.interval || 600,
-      catGroups: groups.length, catIds: ids,
+      catGroups: groups.length, SearchCategoryIds: ids,
       estimatedQueries: allIds.length ? 1 : 0, searchUrls: urls, warnings,
       engine: (preset && preset.engine) || (def && def.engine) || '',
       steps: ['读取站点定义', '读取搜索预设', '生成搜索 URL']

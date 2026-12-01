@@ -5,7 +5,7 @@ export function useCrawlPlan(opts) {
   const sourceHost = opts.sourceHost
   const busy = opts.busy
   const toast = opts.toast
-  const plan = reactive({ on: false, host: '', urls: [], warnings: [], listInterval: 0, interval: 0, engine: '', catGroups: 0, catIds: 0, estimatedQueries: 0, today: '' })
+  const plan = reactive({ on: false, host: '', urls: [], warnings: [], listInterval: 0, interval: 0, engine: '', catGroups: 0, SearchCategoryIds: 0, estimatedQueries: 0, today: '' })
 
 async function showPlan() {
   if (!sourceHost.value) { toast('先在右上角「选来源站」里挑一个站'); return }
@@ -20,7 +20,7 @@ async function showPlan() {
     urls: Array.isArray(d.searchUrls) ? d.searchUrls : [],
     warnings: Array.isArray(d.warnings) ? d.warnings : [],
     listInterval: d.listInterval || 0, interval: d.interval || 0, engine: d.engine || '',
-    catGroups: d.catGroups || 0, catIds: d.catIds || 0, estimatedQueries: d.estimatedQueries || 0,
+    catGroups: d.catGroups || 0, SearchCategoryIds: d.SearchCategoryIds || 0, estimatedQueries: d.estimatedQueries || 0,
     today: '今日情况读取中…'
   })
   const s = await getJson('/api/crawl/status?host=' + encodeURIComponent(sourceHost.value))

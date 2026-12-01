@@ -86,7 +86,7 @@ function parseList(html) {
     return {
       id: mk.id,
       title: mk.title.slice(0, 300),
-      catId: cat ? cat[1] : '',
+      SearchCategoryId: cat ? cat[1] : '',
       imdb: releaseMeta.idsOf(win).imdb,
       tmdb: releaseMeta.idsOf(win).tmdb,
       douban: releaseMeta.idsOf(win).douban,

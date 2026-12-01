@@ -16,7 +16,7 @@ function snapshot(selected, at) {
 function valueOf(item, dim) {
   const it = item || {};
   if (it.release && it.release[dim]) return String(it.release[dim]);
-  return String(rm.parse(it.title || '', { catName: it.catName || it.category, tags: it.tags })[dim] || '');
+  return String(rm.parse(it.title || '', { SearchCategoryName: it.SearchCategoryName || it.category, tags: it.tags })[dim] || '');
 }
 /* 返回 ok / out / unknown；unknown 不能当成可发。 */
 function evaluate(snap, item) {

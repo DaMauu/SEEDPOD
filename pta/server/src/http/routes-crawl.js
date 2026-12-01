@@ -35,7 +35,7 @@ module.exports = function (app, ctx) {
 
   function catsOf(host) {
     const def = readDef(host) || {};
-    const list = def.catList || [];
+    const list = def.SearchCategoryList || [];
     const seen = {};
     return list.filter(function (x) { return x && x.id != null; })
       .map(function (x) { return { id: String(x.id), label: String(x.label || x.purpose || x.id), purpose: String(x.purpose || '') }; })
@@ -100,7 +100,7 @@ module.exports = function (app, ctx) {
         if (st[host]) {
           delete st[host].fullDoneAt;
           st[host].page = 0;
-          st[host].catIdx = 0;
+          st[host].SearchCategoryIndex = 0;
           db.prepare("INSERT INTO meta(k, v) VALUES('crawl-state', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(JSON.stringify(st));
         }
       } catch (e) { /* 清游标失败不阻塞类型保存 */ }
@@ -284,10 +284,10 @@ module.exports = function (app, ctx) {
     const cfg = cfgRow();
     const preset = presetOf(host);
     const wanted = selectedTypesOf(flowConfig.read(ctx));
-    let catList = (def && Array.isArray(def.catList)) ? def.catList : [];
-    if (wanted.length) catList = catList.filter(function (c) { return wanted.indexOf(typeOf(c.label)) >= 0 || wanted.indexOf(String(c.label)) >= 0; });
+    let SearchCategoryList = (def && Array.isArray(def.SearchCategoryList)) ? def.SearchCategoryList : [];
+    if (wanted.length) SearchCategoryList = SearchCategoryList.filter(function (c) { return wanted.indexOf(typeOf(c.label)) >= 0 || wanted.indexOf(String(c.label)) >= 0; });
     const cats = {};
-    catList.forEach(function (c) { const g = typeOf(c.label) || String(c.label); (cats[g] = cats[g] || []).push(String(c.id)); });
+    SearchCategoryList.forEach(function (c) { const g = typeOf(c.label) || String(c.label); (cats[g] = cats[g] || []).push(String(c.id)); });
     const groups = Object.keys(cats);
     const allIds = [];
     groups.forEach(function (k) { (cats[k] || []).forEach(function (id) { allIds.push(id); }); });
@@ -300,11 +300,11 @@ module.exports = function (app, ctx) {
     if (def && def.base) {
       /* 和实际抓取共用同一个拼 URL 函数：空搜索词、真实筛选参数，不再显示 {q} 或猜参数名 */
       const u = buildSiteSearchUrl(def, allIds, '', presets);
-      searchUrls.push({ cat: '合并', catId: allIds.join('/'), url: u });
+      searchUrls.push({ cat: '合并', SearchCategoryId: allIds.join('/'), url: u });
     }
     return ok(reply, {
       siteHost: host, runMode: cfg.runMode || configSchema.DEFAULTS.runMode, listInterval: cfg.listInterval || configSchema.DEFAULTS.listInterval, interval: cfg.interval || configSchema.DEFAULTS.interval,
-      catGroups: groups.length, catIds: ids, estimatedQueries: allIds.length ? 1 : 0,
+      catGroups: groups.length, SearchCategoryIds: ids, estimatedQueries: allIds.length ? 1 : 0,
       searchUrls: searchUrls, warnings: warnings, engine: preset && preset.engine || ''
     });
   });

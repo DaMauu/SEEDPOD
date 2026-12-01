@@ -30,7 +30,7 @@ function guessTemplate(name, type, label, placeholder) {
   const s = [name, label, placeholder].join(' ').toLowerCase();
   if (/小标题|副标题|subtitle|small.?desc|\bsub\b/.test(s)) return '{subtitle}';
   if (/简介|描述|介绍|desc|intro|description|body|content/.test(s)) return '{description}';
-  if (/分类|类别|类型|category|cat|\btype\b/.test(s)) return '{catId}';
+  if (/分类|类别|类型|category|cat|\btype\b/.test(s)) return '{SearchCategoryId}';
   if (/匿名|anonymous|\banon\b/.test(s)) return '{anonymous}';
   if (/来源|媒介|source|medium/.test(s)) return '{source}';
   /* 音频字段优先于视频编码：audiocodec_sel 同时含 audio 和 codec，

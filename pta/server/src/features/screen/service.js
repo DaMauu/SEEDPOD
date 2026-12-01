@@ -85,7 +85,7 @@ function FilterAndQueueCatalog(ctx, opts) {
 
   const wantTypes = selectedTypesOf(flow);
   function catInfo(it) {
-    const raw = String(it.catName || it.category || it.cat || '').trim();
+    const raw = String(it.SearchCategoryName || it.category || it.cat || '').trim();
     let label = raw;
     let type = typeOf(raw);
     if ((!type || /^\d+$/.test(raw)) && it.site) {
@@ -125,8 +125,8 @@ function FilterAndQueueCatalog(ctx, opts) {
     let reason = marksMod.complianceReason(it, Date.now());
     if (!reason && wantTypes.length && ci.type && wantTypes.indexOf(ci.type) < 0) reason = '类型不符 ' + ci.type;
     /* 数字分类又没映射：不能当成未知类型放行，否则 413 之类会绕过闸门 */
-    if (!reason && wantTypes.length && !ci.type && /^\d+$/.test(String(it.catName || it.cat || '').trim())) {
-      reason = '类型未知 ' + String(it.catName || it.cat).trim();
+    if (!reason && wantTypes.length && !ci.type && /^\d+$/.test(String(it.SearchCategoryName || it.cat || '').trim())) {
+      reason = '类型未知 ' + String(it.SearchCategoryName || it.cat).trim();
     }
     if (!reason && it.site && siteOn[String(it.site).toLowerCase()] === false) reason = '来源站已停用';
     else if (!reason && hit(rx.deny, title)) reason = '命中排除规则';
@@ -155,9 +155,9 @@ function FilterAndQueueCatalog(ctx, opts) {
     } catch (e) { defaultTarget = ''; }
     const item = { id: 'q_' + String(++seq).padStart(4, '0'), status: 'pending', createdAt: now(), title: title,
       targetSite: defaultTarget,
-      cat: String(ci.label || it.catName || parsed.catName || it.category || parsed.category || '').slice(0, 60),
-      catName: String(ci.label || it.catName || parsed.catName || '').slice(0, 60),
-      catId: String(it.cat || '').slice(0, 20),
+      cat: String(ci.label || it.SearchCategoryName || parsed.SearchCategoryName || it.category || parsed.category || '').slice(0, 60),
+      SearchCategoryName: String(ci.label || it.SearchCategoryName || parsed.SearchCategoryName || '').slice(0, 60),
+      SearchCategoryId: String(it.cat || '').slice(0, 20),
       category: String(it.category || parsed.category || '').slice(0, 40),
       res: it.res || '', size: it.size || '', site: it.site || '', infohash: it.infohash || '', catalogId: r.id,
       crawlScope: it.crawlScope || null,

@@ -746,7 +746,7 @@ async function main() {
     const pre = await (await fetchA(BASE + '/api/site-search')).json();
     need(pre.ok && pre.data['added.example'] && pre.data['added.example'].confirmed === false, '空预设不该是已确认：' + JSON.stringify(pre.data['added.example']));
     const def = { engine: 'nexusphp', base: 'https://added.example',
-      catMap: { movie: '401' },
+      SearchCategoryMap: { movie: '401' },
       uploadMap: { path: '/takeupload.php', fileField: 'file', fields: { name: '{title}' } },
       verify: { path: '/torrents.php?search={title}' } };
     const put = await fetchA(BASE + '/api/site-def/added.example', {
@@ -794,7 +794,7 @@ async function main() {
     need(ov.status === 200, '识别覆盖保存失败');
     const mapped = await fetchA(BASE + '/api/crawl/preset/added.example/apply', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ detected: { cats: { movie: ['408'] }, catLabels: { '408': 'Foo' }, catMode: 'key', values: {}, params: {}, labels: {} } })
+      body: JSON.stringify({ detected: { cats: { movie: ['408'] }, SearchCategoryLabels: { '408': 'Foo' }, catMode: 'key', values: {}, params: {}, labels: {} } })
     });
     const mappedBody = await mapped.json();
     need(mappedBody.ok && (mappedBody.data.search.cats.music || []).indexOf('408') >= 0, '覆盖 map 没生效：' + JSON.stringify(mappedBody));
@@ -807,7 +807,7 @@ async function main() {
     });
     const skipped = await fetchA(BASE + '/api/crawl/preset/added.example/apply', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ detected: { cats: { music: ['408'] }, catLabels: {}, catMode: 'key', values: {}, params: {}, labels: {} } })
+      body: JSON.stringify({ detected: { cats: { music: ['408'] }, SearchCategoryLabels: {}, catMode: 'key', values: {}, params: {}, labels: {} } })
     });
     const skippedBody = await skipped.json();
     need(skippedBody.ok && (skippedBody.data.search.cats.music || []).indexOf('408') < 0, '覆盖 skip 没生效：' + JSON.stringify(skippedBody));

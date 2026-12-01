@@ -55,7 +55,7 @@ async function main() {
         engine: 'nexusphp', base: 'http://127.0.0.1:1',
         upload: { path: '/takeupload.php', formPath: '/upload.php', fileField: 'file', fields: { name: '{title}' } },
         verify: { path: '/torrents.php?search={title}' },
-        catMap: { '电影': '401' },
+        SearchCategoryMap: { '电影': '401' },
         valueMaps: { team: { 'CMCT': '8' } }
       }
     }
@@ -306,7 +306,7 @@ async function main() {
 
     await page.evaluate(async () => {
       const def = { engine: 'nexusphp', base: 'https://added.example', cats: { movie: ['401'], tv: ['402'] },
-        catMap: [{ id: '401', label: 'Movies', purpose: 'movie' }, { id: '402', label: 'TV', purpose: 'tv' }] };
+        SearchCategoryMap: [{ id: '401', label: 'Movies', purpose: 'movie' }, { id: '402', label: 'TV', purpose: 'tv' }] };
       await fetch('/api/site-def/added.example', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(def) });
     });
     await page.evaluate(() => { location.hash = '#dashboard'; });

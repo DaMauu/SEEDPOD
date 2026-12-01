@@ -31,11 +31,11 @@ const server = http.createServer(function (req, res) {
   const b64 = function (s) { return 'b64:' + Buffer.from(s, 'utf8').toString('base64'); };
   fs.writeFileSync(path.join(DATA, 'sites.json'), JSON.stringify({ version: 1, sites: {
     'offline.example': { name: 'Offline', engine: 'nexusphp', urlRef: 'site-urls.json#offline.example',
-      search: { path: '/torrents.php', cats: { '电影': ['1'], documentary: ['2'] } }, publish: { upload: { formPath: '/upload.php' }, catMap: {} }, settings: { enabled: true } },
+      search: { path: '/torrents.php', cats: { '电影': ['1'], documentary: ['2'] } }, publish: { upload: { formPath: '/upload.php' }, SearchCategoryMap: {} }, settings: { enabled: true } },
     'probe.example': { name: 'Probe', engine: 'nexusphp', urlRef: 'site-urls.json#probe.example',
-      search: { path: '/torrents.php', cats: {} }, publish: { upload: { formPath: '/upload.php' }, catMap: {} }, settings: { enabled: true } },
+      search: { path: '/torrents.php', cats: {} }, publish: { upload: { formPath: '/upload.php' }, SearchCategoryMap: {} }, settings: { enabled: true } },
     'nocookie.example': { name: 'NoCookie', engine: 'nexusphp', urlRef: 'site-urls.json#nocookie.example',
-      search: { path: '/torrents.php', cats: {} }, publish: { upload: { formPath: '/upload.php' }, catMap: {} }, settings: { enabled: true } }
+      search: { path: '/torrents.php', cats: {} }, publish: { upload: { formPath: '/upload.php' }, SearchCategoryMap: {} }, settings: { enabled: true } }
   } }, null, 2));
   fs.writeFileSync(path.join(DATA, 'site-urls.json'), JSON.stringify({ version: 1, sites: {
     'offline.example': { base: b64(base), upload: b64('/upload.php') },
@@ -85,7 +85,7 @@ const server = http.createServer(function (req, res) {
 
     await check('403 立即标记 RATE_LIMITED', async function () {
       store.save('limited.example', { name: 'Limited', engine: 'nexusphp', url: { base: base },
-        search: { path: '/limited.php', cats: {} }, publish: { upload: { formPath: '/limited.php' }, catMap: {} }, settings: { enabled: true } });
+        search: { path: '/limited.php', cats: {} }, publish: { upload: { formPath: '/limited.php' }, SearchCategoryMap: {} }, settings: { enabled: true } });
       cookies.set('limited.example', 'sid=x');
       const r = await probeOne(db, null, 'limited.example');
       need(r.status === 'RATE_LIMITED' && r.requests === 1, '403 没停：' + JSON.stringify(r));

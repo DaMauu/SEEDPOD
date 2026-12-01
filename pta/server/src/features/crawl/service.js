@@ -122,10 +122,10 @@ function CreateSearchService(ctx) {
     if (!def.engine || def.engine === '?') return { err: { code: 'NO_ENGINE', message: '这个站还没识别出引擎' } };
     const cookie = cookieOf(host);
     if (!cookie) return { err: { code: 'NO_COOKIE', message: '这个站还没导入 cookie' } };
-    let SearchCategoryList = Array.isArray(def.catList) ? def.catList
-      : (Array.isArray(def.catMap) ? def.catMap
-        : (def.catMap && typeof def.catMap === 'object'
-          ? Object.keys(def.catMap).map(function (k) { return { id: def.catMap[k], label: k }; })
+    let SearchCategoryList = Array.isArray(def.SearchCategoryList) ? def.SearchCategoryList
+      : (Array.isArray(def.SearchCategoryMap) ? def.SearchCategoryMap
+        : (def.SearchCategoryMap && typeof def.SearchCategoryMap === 'object'
+          ? Object.keys(def.SearchCategoryMap).map(function (k) { return { id: def.SearchCategoryMap[k], label: k }; })
           : SearchCategoryListFromCats(def.cats)));
     const seenCat = {};
     SearchCategoryList = SearchCategoryList.filter(function (x) { if (!x || x.id == null) return false; const k = String(x.id); if (seenCat[k]) return false; seenCat[k] = true; return true; });
@@ -149,9 +149,9 @@ function CreateSearchService(ctx) {
     }
     const SearchCategoryLabelById = {};
     SearchCategoryList.forEach(function (x) { SearchCategoryLabelById[String(x.id)] = String(x.label || x.purpose || ''); });
-    const hasCat = opts.catIdx !== undefined && opts.catIdx !== '' && Number(opts.catIdx) >= 0;
-    const catIdx = hasCat ? Math.max(0, Number(opts.catIdx) || 0) : 0;
-    const ids = SearchCategoryList.length ? (hasCat ? [SearchCategoryList[Math.max(0, Math.min(SearchCategoryList.length - 1, catIdx))].id] : SearchCategoryList.map(function (x) { return x.id; })) : [];
+    const hasCat = opts.SearchCategoryIndex !== undefined && opts.SearchCategoryIndex !== '' && Number(opts.SearchCategoryIndex) >= 0;
+    const SearchCategoryIndex = hasCat ? Math.max(0, Number(opts.SearchCategoryIndex) || 0) : 0;
+    const ids = SearchCategoryList.length ? (hasCat ? [SearchCategoryList[Math.max(0, Math.min(SearchCategoryList.length - 1, SearchCategoryIndex))].id] : SearchCategoryList.map(function (x) { return x.id; })) : [];
     let url0 = buildSiteSearchUrl(def, ids, '', presets);
     const lim = limitsOf(host);
     const state = readState();
@@ -208,24 +208,24 @@ function CreateSearchService(ctx) {
     };
     const scopeSnap = crawlScope.snapshot(def.filters && def.filters.selected, nowISO());
     let items = rows.slice(0, limit).map(function (r) {
-      const rawCatName = String(r.catName || '');
-      const catId = String(r.catId || (/^\d+$/.test(rawCatName) ? rawCatName : ''));
-      const catLabel = SearchCategoryLabelById[catId] || (rawCatName && !/^\d+$/.test(rawCatName) ? rawCatName : '');
+      const rawCatName = String(r.SearchCategoryName || '');
+      const SearchCategoryId = String(r.SearchCategoryId || (/^\d+$/.test(rawCatName) ? rawCatName : ''));
+      const catLabel = SearchCategoryLabelById[SearchCategoryId] || (rawCatName && !/^\d+$/.test(rawCatName) ? rawCatName : '');
       /* 只选了一个类型、列表又不给分类时，按本次请求的类型标记，避免整批变成未分类 */
-      const inferredCat = !catId && !catLabel && siteTypes.length === 1 ? siteTypes[0] : '';
+      const inferredCat = !SearchCategoryId && !catLabel && siteTypes.length === 1 ? siteTypes[0] : '';
       /* 列表页没给下载链接时，用站点自己的 downloadLink 模板补 */
       const dlTpl = String(def.downloadLink || '');
       const dlRaw = r.downloadUrl || (dlTpl ? dlTpl.replace(/\{(?:ID|id|siteId|site_id)\}/g, String(r.id || '')) : '');
       const item = {
         site: host, siteId: String(r.id || ''), title: r.title || '', size: r.size || '',
-        sizeBytes: Number(r.sizeBytes) || 0, cat: catId, catName: catLabel || inferredCat,
+        sizeBytes: Number(r.sizeBytes) || 0, cat: SearchCategoryId, SearchCategoryName: catLabel || inferredCat,
         detailsUrl: absUrl(r.detailsUrl), downloadUrl: absUrl(dlRaw), infohash: r.infohash || '',
         seeders: Number(r.seeders) || 0, addedAt: r.addedAt || '',
         tags: Array.isArray(r.tags) ? r.tags.join(',') : String(r.tags || ''),
         crawlScope: scopeSnap
       };
       item.marks = marksMod.marksOf(item);
-      item.release = releaseMeta.parse(item.title, { catName: item.catName, tags: item.tags, text: [item.title, item.tags, r.imdb, r.tmdb, r.douban].filter(Boolean).join(' ') });
+      item.release = releaseMeta.parse(item.title, { SearchCategoryName: item.SearchCategoryName, tags: item.tags, text: [item.title, item.tags, r.imdb, r.tmdb, r.douban].filter(Boolean).join(' ') });
       item.imdb = item.release.ids.imdb || '';
       item.tmdb = item.release.ids.tmdb || '';
       item.douban = item.release.ids.douban || '';
@@ -242,7 +242,7 @@ function CreateSearchService(ctx) {
       const allowedIds = new Set(ids.map(String));
       const before = items.length;
       items = items.filter(function (it) {
-        const label = String(it.catName || SearchCategoryLabelById[it.cat] || '');
+        const label = String(it.SearchCategoryName || SearchCategoryLabelById[it.cat] || '');
         const t = typeOf(label);
         if (t) return allowedTypes.has(t);
         if (it.cat) return allowedIds.has(String(it.cat));
@@ -415,13 +415,13 @@ function CreateSearchService(ctx) {
           } else {
             const dh = await res2.text().catch(function () { return ''; });
             const d = adapters.parseDetail(dh);
-            const rel = releaseMeta.parse(it.title, { catName: d.category || it.catName, tags: [it.tags, d.tags].filter(Boolean).join(','), text: dh });
+            const rel = releaseMeta.parse(it.title, { SearchCategoryName: d.category || it.SearchCategoryName, tags: [it.tags, d.tags].filter(Boolean).join(','), text: dh });
             it.release = Object.assign({}, it.release || {}, rel, { ids: Object.assign({}, (it.release && it.release.ids) || {}, rel.ids) });
             it.imdb = it.release.ids.imdb || it.imdb || '';
             it.tmdb = it.release.ids.tmdb || it.tmdb || '';
             it.douban = it.release.ids.douban || it.douban || '';
             if (d.sizeBytes) { it.sizeBytes = d.sizeBytes; it.size = d.sizeText || it.size; }
-            if (d.category && !it.catName) it.catName = d.category;
+            if (d.category && !it.SearchCategoryName) it.SearchCategoryName = d.category;
             if (d.medium) it.medium = d.medium;
             if (d.subtitle) it.subtitle = d.subtitle;
             if (d.region) it.region = d.region;
@@ -479,8 +479,8 @@ function CreateSearchService(ctx) {
     /* 合并搜索：不轮分类，翻到最后一页（0 条）或第 50 页就从第 1 页重开 */
     rec.page = rows.length > 0 ? page : 0;
     rec.lastRows = rows.length;
-    rec.catIdx = 0;
-    rec.catId = ids[0] || '';
+    rec.SearchCategoryIndex = 0;
+    rec.SearchCategoryId = ids[0] || '';
     state[host] = rec;
     saveState(state);
     if (ctx.logEvent) {

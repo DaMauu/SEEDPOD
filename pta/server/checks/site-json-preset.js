@@ -48,7 +48,7 @@ function decode(v) {
       need(meta.name, 'meta.name 为空：' + h);
       need(!!s.search && typeof s.search === 'object', '缺 search：' + h);
       need(!!s.publish && typeof s.publish === 'object', '缺 publish：' + h);
-      need(s.name === undefined && s.search.cats === undefined && s.publish.catMap === undefined, '还残留旧字段：' + h);
+      need(s.name === undefined && s.search.cats === undefined && s.publish.SearchCategoryMap === undefined, '还残留旧字段：' + h);
       need(!s.settings, '预设不该带 settings：' + h);
       need(!s.cookie && !s.cookies, '预设不该带 cookie 字段：' + h);
     });

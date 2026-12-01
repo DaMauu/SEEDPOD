@@ -144,13 +144,13 @@ function defOf(host) {
   const key = Object.keys(d).find(k => k.toLowerCase() === String(host || '').toLowerCase())
   return key ? d[key] : null
 }
-function catNameOf(host, catId) {
+function SearchCategoryNameOf(host, SearchCategoryId) {
   const d = defOf(host)
-  if (!d || !d.cats || !catId) return ''
+  if (!d || !d.cats || !SearchCategoryId) return ''
   let hit = ''
   Object.keys(d.cats).forEach(g => {
     if (hit) return
-    if ((d.cats[g] || []).map(String).indexOf(String(catId)) >= 0) hit = CAT_CN[g] || g
+    if ((d.cats[g] || []).map(String).indexOf(String(SearchCategoryId)) >= 0) hit = CAT_CN[g] || g
   })
   return hit
 }
@@ -176,7 +176,7 @@ function mapRow(it) {
     status: it.status || '',
     statusTxt: ST_TXT[it.status] || it.status || '',
     marks: it.marks || {},
-    type: it.catName || catNameOf(it.site, it.cat) || '',
+    type: it.SearchCategoryName || SearchCategoryNameOf(it.site, it.cat) || '',
     detailsUrl: it.detailsUrl || '',
     href: absUrl(it.site, it.detailsUrl),
     seeders: Number(it.seeders) || 0,

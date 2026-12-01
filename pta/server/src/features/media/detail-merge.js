@@ -7,7 +7,7 @@ function hasId(d) {
 function mergeDetail(it, d, html) {
   const item = it || {};
   const det = d || {};
-  const rel = rm.parse(item.title || '', { catName: det.category || item.catName, tags: [item.tags, det.tags].filter(Boolean).join(','), text: html });
+  const rel = rm.parse(item.title || '', { SearchCategoryName: det.category || item.SearchCategoryName, tags: [item.tags, det.tags].filter(Boolean).join(','), text: html });
   const old = (item.release && item.release.ids) || {};
   const ids = {
     imdb: rel.ids.imdb || old.imdb || item.imdb || '',
@@ -17,7 +17,7 @@ function mergeDetail(it, d, html) {
   item.release = Object.assign({}, item.release || {}, rel, { ids: ids, source: 'detail' });
   item.imdb = ids.imdb; item.tmdb = ids.tmdb; item.douban = ids.douban;
   if (det.sizeBytes) { item.sizeBytes = det.sizeBytes; item.size = det.sizeText || item.size; }
-  if (det.category && !item.catName) item.catName = det.category;
+  if (det.category && !item.SearchCategoryName) item.SearchCategoryName = det.category;
   if (det.medium) item.medium = det.medium;
   if (det.subtitle) item.subtitle = det.subtitle;
   if (det.region) item.region = det.region;

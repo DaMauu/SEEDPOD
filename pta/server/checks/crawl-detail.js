@@ -36,7 +36,7 @@ const detailHtml = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'nexus
     fs.mkdirSync(path.join(DATA, 'site-defs'), { recursive: true });
     fs.writeFileSync(path.join(DATA, 'site-defs', HOST + '.json'), JSON.stringify({
       engine: 'nexusphp', base: 'https://detail.example', searchPath: '/torrents.php',
-      params: { name: '{q}', 'categories[0]': '{cats}' }, catMode: 'single', catMap: { '电影': '401', '剧集': '402' }
+      params: { name: '{q}', 'categories[0]': '{cats}' }, catMode: 'single', SearchCategoryMap: { '电影': '401', '剧集': '402' }
     }, null, 2));
     fs.writeFileSync(path.join(DATA, 'site-search.local.json'), JSON.stringify({ sites: { [HOST]: { types: ['电影', '剧集', '纪录片'], cats: { 电影: ['401'], 剧集: ['402'], 纪录片: ['404'] } } } }, null, 2));
 

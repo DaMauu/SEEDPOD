@@ -129,7 +129,7 @@ async function runUpload(C) {
     need(pv.body.data.media && pv.body.data.media.kind === 'mediainfo' && /2160p/.test(pv.body.data.media.summary || ''), '预览没显示自动识别的媒体信息：' + JSON.stringify(pv.body.data.media));
   });
 
-  await check('数字源分类不直通目标站 catId', async function () {
+  await check('数字源分类不直通目标站 SearchCategoryId', async function () {
     const add = await json(BASE + '/api/queue', {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ title: 'Numeric Cat 2024 1080p', targetSite: '127.0.0.1', status: 'approved', cat: '413', res: '1080p', size: '20 GB' })

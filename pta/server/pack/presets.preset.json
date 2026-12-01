@@ -101,7 +101,7 @@
       "title": "标题",
       "subtitle": "副标题",
       "descr": "简介",
-      "catId": "分类",
+      "SearchCategoryId": "分类",
       "team": "制作组",
       "tags": "标签",
       "imdb": "IMDB",
@@ -136,7 +136,7 @@
       "verify": {
         "path": ""
       },
-      "catMap": {}
+      "SearchCategoryMap": {}
     },
     "settings": {
       "enabled": false,

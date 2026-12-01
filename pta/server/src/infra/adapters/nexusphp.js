@@ -103,8 +103,8 @@ function parseDataRows(src) {
     const dl = (/href=["']([^"']*download\.php\?[^"']*(?<![a-z0-9])id=\d+[^"']*)["']/i.exec(inner) || [])[1];
     const det = (/href=["']([^"']*(?<![a-z0-9])details\.php\?id=\d+[^"']*)["']/i.exec(inner) || [])[1];
     /* 分类名直接在行里取（分类链接的文字），面板就不必只显示裸 id */
-    const catNameM = /<a\b[^>]*[?&]cat=\d+[^>]*>([\s\S]{0,80}?)<\/a>/i.exec(inner);
-    const catName = catNameM ? text(catNameM[1]).slice(0, 40) : '';
+    const SearchCategoryNameMatch = /<a\b[^>]*[?&]cat=\d+[^>]*>([\s\S]{0,80}?)<\/a>/i.exec(inner);
+    const SearchCategoryName = SearchCategoryNameMatch ? text(SearchCategoryNameMatch[1]).slice(0, 40) : '';
     /* 发布时间：优先 data-added / data-time（时间戳或 ISO），没写就留空，不瞎猜 */
     const addedRaw = attr('data-added') || attr('data-time') || attr('data-published') || '';
     let addedAt = '';
@@ -117,8 +117,8 @@ function parseDataRows(src) {
     out.push({
       id: id,
       title: (title || '').slice(0, 300),
-      catId: catAttr || (catLink ? catLink[1] : ''),
-      catName: catName,
+      SearchCategoryId: catAttr || (catLink ? catLink[1] : ''),
+      SearchCategoryName: SearchCategoryName,
       addedAt: addedAt,
       tags: rowTags(inner),
       size: size,
@@ -146,7 +146,7 @@ function parseList(html) {
   const order = [];
 
   function rec(id) {
-    if (!rows[id]) { rows[id] = { id: id, title: '', catId: '', size: '', sizeBytes: 0, detailsUrl: '', downloadUrl: '' }; order.push(id); }
+    if (!rows[id]) { rows[id] = { id: id, title: '', SearchCategoryId: '', size: '', sizeBytes: 0, detailsUrl: '', downloadUrl: '' }; order.push(id); }
     return rows[id];
   }
 
@@ -162,9 +162,9 @@ function parseList(html) {
     const label = text(titleAttr || '') || text(m[5]);
     if (label && (label.length > r.title.length || !r.title)) r.title = label.slice(0, 300);
     if (!r.detailsUrl) r.detailsUrl = m[2];
-    if (!r.catId) {
+    if (!r.SearchCategoryId) {
       const before = src.slice(Math.max(0, m.index - 1400), m.index);
-      r.catId = (/[?&]cat=(\d+)/i.exec(before) || /cat(\d+)=/i.exec(before) || [])[1] || '';
+      r.SearchCategoryId = (/[?&]cat=(\d+)/i.exec(before) || /cat(\d+)=/i.exec(before) || [])[1] || '';
     }
   }
 

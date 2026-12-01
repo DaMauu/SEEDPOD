@@ -99,7 +99,7 @@ function CreateSearchStep() {
                 rec.fullDoneAt = new Date().toISOString();
                 if (logEvent) logEvent('info', '抓取', x.host + ' · 全量完成，下一轮转增量');
               }
-              if (mode === 'incremental') { rec.page = 0; rec.catIdx = 0; }
+              if (mode === 'incremental') { rec.page = 0; rec.SearchCategoryIndex = 0; }
               st[x.host] = rec;
               saveState(st);
             } catch (e) { /* 状态写失败不影响本轮抓取 */ }

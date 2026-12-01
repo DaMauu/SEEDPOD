@@ -206,7 +206,7 @@ function CreateTargetSiteService(ctx, target) {
           }),
           planFields: planFields, missing: missingCritical, missingCritical: missingCritical,
           extraPlanFields: extraPlanFields, categories: cats,
-          catMapCount: (target.resolve(t.host) && target.resolve(t.host).catMap || []).length,
+          SearchCategoryMapCount: (target.resolve(t.host) && target.resolve(t.host).SearchCategoryMap || []).length,
           warnings: plan.ok ? (plan.data.warnings || []) : []
         });
         out.checked++;

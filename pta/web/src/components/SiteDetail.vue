@@ -376,7 +376,7 @@ const uploadEditIssues = computed(function () {
 function onUploadEdit(payload) { uploadEdit.value = payload }
 const publishGroups = computed(function () {
   const d = detail.def || {}
-  const cm = Object.prototype.hasOwnProperty.call(d, 'publishCatMap') ? d.publishCatMap : d.catMap
+  const cm = Object.prototype.hasOwnProperty.call(d, 'PublishSearchCategoryMap') ? d.PublishSearchCategoryMap : d.SearchCategoryMap
   const types = runtimePresets.value.types || {}
   if (Array.isArray(cm)) {
     return cm.map(function (r) {
@@ -403,7 +403,7 @@ const catGroups = computed(function () {
   const d = detail.def || {}
   const p = detail.preset || {}
   const groups = (p.cats && Object.keys(p.cats).length ? p.cats : d.cats) || {}
-  const labels = p.catLabels || {}
+  const labels = p.SearchCategoryLabels || {}
   return Object.keys(groups).map(function (name) {
     const ids = (groups[name] || []).map(String)
     return {
@@ -472,8 +472,8 @@ function fillForm(site) {
 function loadDefFallback(h) {
   const site = s.value
   const tpl = { engine: (site && site.def && site.def.engine) || 'nexusphp', base: (site && site.url) || ('https://' + h),
-    uploadMap: { path: '/takeupload.php', formPath: '/upload.php', fileField: 'file', fields: { name: '{title}', descr: '{description}', type: '{catId}', anon: '{anonymous}' } },
-    verify: { path: '/torrents.php?search={title}' }, catMap: {} }
+    uploadMap: { path: '/takeupload.php', formPath: '/upload.php', fileField: 'file', fields: { name: '{title}', descr: '{description}', type: '{SearchCategoryId}', anon: '{anonymous}' } },
+    verify: { path: '/torrents.php?search={title}' }, SearchCategoryMap: {} }
   defText.value = JSON.stringify(tpl, null, 2)
 }
 async function loadDetail(target) {
@@ -643,7 +643,7 @@ async function detectAll() {
       out.search = j.data
       presetPreview.value = {
         cats: (j.data.search && j.data.search.cats) || {},
-        labels: (j.data.detected && j.data.detected.catLabels) || {},
+        labels: (j.data.detected && j.data.detected.SearchCategoryLabels) || {},
         ambiguous: (j.data && j.data.ambiguous) || [],
         unmatched: (j.data && j.data.unmatched) || []
       }

@@ -277,8 +277,8 @@ async function build() {
     const where = [], args = [];
     if (status) { where.push('status = ?'); args.push(status); }
     if (site) { where.push('site = ?'); args.push(site); }
-    if (type === '__none__') where.push("(json_extract(data, '$.catName') IS NULL OR json_extract(data, '$.catName') = '')");
-    else if (type) { where.push("json_extract(data, '$.catName') = ?"); args.push(type); }
+    if (type === '__none__') where.push("(json_extract(data, '$.SearchCategoryName') IS NULL OR json_extract(data, '$.SearchCategoryName') = '')");
+    else if (type) { where.push("json_extract(data, '$.SearchCategoryName') = ?"); args.push(type); }
     if (mark === 'any') where.push("json_extract(data, '$.marks') IS NOT NULL AND json_extract(data, '$.marks') != '{}'");
     else if (mark && ['noRedistribute', 'exclusive', 'diy', 'limited', 'limitedDays', 'existing'].indexOf(mark) >= 0) {
       where.push("json_extract(data, '$.marks." + mark + "') IS NOT NULL");
@@ -293,7 +293,7 @@ async function build() {
     const byStatus = {};
     all('SELECT status, COUNT(*) AS n FROM catalog GROUP BY status').forEach(function (r) { byStatus[r.status] = r.n; });
     const siteFacets = all('SELECT site, COUNT(*) AS n FROM catalog GROUP BY site ORDER BY LOWER(site)');
-    const typeFacets = all("SELECT json_extract(data, '$.catName') AS k, COUNT(*) AS n FROM catalog WHERE json_extract(data, '$.catName') IS NOT NULL AND json_extract(data, '$.catName') != '' GROUP BY k ORDER BY n DESC");
+    const typeFacets = all("SELECT json_extract(data, '$.SearchCategoryName') AS k, COUNT(*) AS n FROM catalog WHERE json_extract(data, '$.SearchCategoryName') IS NOT NULL AND json_extract(data, '$.SearchCategoryName') != '' GROUP BY k ORDER BY n DESC");
     const typeCounts = {};
     typeFacets.forEach(function (r) { typeCounts[r.k] = r.n; });
     const typeSeen = {};

@@ -59,7 +59,7 @@ module.exports = async function run(ctx) {
     const host = 'types.example';
     const put0 = await fetchA(BASE + '/api/site-def/' + host, {
       method: 'PUT', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ engine: 'nexusphp', base: 'https://types.example', catMap: { '电影': '401', '音乐': '413' } })
+      body: JSON.stringify({ engine: 'nexusphp', base: 'https://types.example', SearchCategoryMap: { '电影': '401', '音乐': '413' } })
     });
     need(put0.status === 200, '站点定义保存失败 ' + put0.status);
     {
@@ -67,7 +67,7 @@ module.exports = async function run(ctx) {
       const db = new DatabaseSync(path.join(DATA, 'seedpod.db'));
       const row = db.prepare("SELECT v FROM meta WHERE k = 'crawl-state'").get();
       const st = row ? JSON.parse(row.v) : {};
-      st[host] = { page: 3, catIdx: 1, fullDoneAt: '2026-01-01T00:00:00.000Z', lastAt: 1 };
+      st[host] = { page: 3, SearchCategoryIndex: 1, fullDoneAt: '2026-01-01T00:00:00.000Z', lastAt: 1 };
       db.prepare("INSERT INTO meta(k, v) VALUES('crawl-state', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(JSON.stringify(st));
       db.close();
     }
@@ -105,7 +105,7 @@ module.exports = async function run(ctx) {
       const st2 = JSON.parse((db2.prepare("SELECT v FROM meta WHERE k = 'crawl-state'").get() || {}).v || '{}');
       db2.close();
       need(!st2[host].fullDoneAt, '类型变了 fullDoneAt 没清：' + JSON.stringify(st2[host]));
-      need(st2[host].page === 0 && st2[host].catIdx === 0, '类型变了游标没归零：' + JSON.stringify(st2[host]));
+      need(st2[host].page === 0 && st2[host].SearchCategoryIndex === 0, '类型变了游标没归零：' + JSON.stringify(st2[host]));
     }
 
     const put2 = await fetchA(BASE + '/api/crawl/types/' + host, {
@@ -133,11 +133,11 @@ module.exports = async function run(ctx) {
     const db = new DatabaseSync(path.join(DATA, 'seedpod.db'));
     const row = db.prepare("SELECT v FROM meta WHERE k = 'crawl-state'").get();
     const st = row ? JSON.parse(row.v) : {};
-    st[host] = { page: 7, catIdx: 2, lastAt: Date.now(), dayCount: 5 };
+    st[host] = { page: 7, SearchCategoryIndex: 2, lastAt: Date.now(), dayCount: 5 };
     db.prepare("INSERT INTO meta(k, v) VALUES('crawl-state', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(JSON.stringify(st));
     db.close();
     const s = await (await fetchA(BASE + '/api/crawl/status?host=' + host)).json();
-    need(s.ok && s.data.page === 7 && s.data.catIdx === 2 && s.data.count === 5, '状态字段不对：' + JSON.stringify(s));
+    need(s.ok && s.data.page === 7 && s.data.SearchCategoryIndex === 2 && s.data.count === 5, '状态字段不对：' + JSON.stringify(s));
     await fetchA(BASE + '/api/sites/' + host, { method: 'DELETE' });
   });
 
@@ -178,15 +178,15 @@ module.exports = async function run(ctx) {
   await check('站点分类映射数组/对象回读', async () => {
     const host = 'map.example';
     const arr = { engine: 'nexusphp', base: 'https://map.example', cats: { movie: ['401'], tv: ['402'] },
-      catMap: [{ id: '401', label: 'Movies', purpose: 'movie' }, { id: '402', label: 'TV', purpose: 'tv' }] };
+      SearchCategoryMap: [{ id: '401', label: 'Movies', purpose: 'movie' }, { id: '402', label: 'TV', purpose: 'tv' }] };
     const put = await fetchA(BASE + '/api/site-def/' + host, {
       method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(arr)
     });
     need(put.status === 200, '数组映射保存失败 ' + put.status);
     const got = await (await fetchA(BASE + '/api/site-def/' + host)).json();
-    need(got.ok && Array.isArray(got.data.catMap) && got.data.catMap.length === 2, '数组映射没读回');
-    need(got.data.catMap[0].purpose === 'movie' && got.data.catMap[1].id === '402', '数组映射内容不对');
-    need(got.data.publishCatMap && got.data.publishCatMap.movie === '401', '发布映射没单独回读：' + JSON.stringify(got.data.publishCatMap));
+    need(got.ok && Array.isArray(got.data.SearchCategoryMap) && got.data.SearchCategoryMap.length === 2, '数组映射没读回');
+    need(got.data.SearchCategoryMap[0].purpose === 'movie' && got.data.SearchCategoryMap[1].id === '402', '数组映射内容不对');
+    need(got.data.PublishSearchCategoryMap && got.data.PublishSearchCategoryMap.movie === '401', '发布映射没单独回读：' + JSON.stringify(got.data.PublishSearchCategoryMap));
     need(got.data.uploadDefaults && got.data.uploadDefaults.fieldCount === 10, '引擎默认上传字段数不对：' + JSON.stringify(got.data.uploadDefaults));
     const list = await (await fetchA(BASE + '/api/site-defs')).json();
     need(list.ok && list.data[host] && list.data[host].groups === 2 && list.data[host].ids === 2, 'site-defs 分类统计不对：' + JSON.stringify(list.data[host]));
@@ -208,23 +208,23 @@ module.exports = async function run(ctx) {
       else fs.writeFileSync(sf, prevStatus);
       await fetchA(BASE + '/api/credentials/' + host, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cookie: '' }) });
     }
-    const obj = { engine: 'nexusphp', base: 'https://map.example', catMap: { movie: '401', tv: '402' } };
+    const obj = { engine: 'nexusphp', base: 'https://map.example', SearchCategoryMap: { movie: '401', tv: '402' } };
     const put2 = await fetchA(BASE + '/api/site-def/' + host, {
       method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(obj)
     });
     need(put2.status === 200, '对象映射保存失败 ' + put2.status);
     const got2 = await (await fetchA(BASE + '/api/site-def/' + host)).json();
-    const cm2 = got2.data.catMap;
+    const cm2 = got2.data.SearchCategoryMap;
     const objOk = Array.isArray(cm2) ? cm2.some(function (x) { return x.id === '401'; }) : (cm2 && cm2.movie === '401' && cm2.tv === '402');
     need(got2.ok && objOk, '对象映射没读回：' + JSON.stringify(cm2));
-    need(got2.data.publishCatMap && got2.data.publishCatMap.movie === '401' && got2.data.publishCatMap.tv === '402', '对象发布映射没单独回读：' + JSON.stringify(got2.data.publishCatMap));
+    need(got2.data.PublishSearchCategoryMap && got2.data.PublishSearchCategoryMap.movie === '401' && got2.data.PublishSearchCategoryMap.tv === '402', '对象发布映射没单独回读：' + JSON.stringify(got2.data.PublishSearchCategoryMap));
     const onlyUp = await fetchA(BASE + '/api/site-def/' + host, {
       method: 'PUT', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ uploadMap: { path: '/upload.php', formPath: '/upload.php', fileField: 'file', fields: { name: '{title}' } } })
     });
     need(onlyUp.status === 200, '只保存上传映射失败 ' + onlyUp.status);
     const upRead = await (await fetchA(BASE + '/api/site-def/' + host)).json();
-    need(upRead.data.publishCatMap && upRead.data.publishCatMap.movie === '401' && upRead.data.publishCatMap.tv === '402', '保存上传映射冲掉了发布分类：' + JSON.stringify(upRead.data.publishCatMap));
+    need(upRead.data.PublishSearchCategoryMap && upRead.data.PublishSearchCategoryMap.movie === '401' && upRead.data.PublishSearchCategoryMap.tv === '402', '保存上传映射冲掉了发布分类：' + JSON.stringify(upRead.data.PublishSearchCategoryMap));
   });
 
   await check('上传表单 HTML 识别接口', async () => {

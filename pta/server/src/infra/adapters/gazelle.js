@@ -84,8 +84,8 @@ function parseList(html) {
       id: mk.id,
       groupId: last ? last[1] : '',
       title: (last ? text(last[2]) : '').slice(0, 300),
-      catId: '',                                  /* Gazelle 行上给的是分类名不是 id */
-      catName: cat ? cat[1] : '',
+      SearchCategoryId: '',                                  /* Gazelle 行上给的是分类名不是 id */
+      SearchCategoryName: cat ? cat[1] : '',
       size: size ? size[1].replace(/\s+/g, ' ') : '',
       sizeBytes: size ? sizeLib.parseSize(size[1]) : 0,
       detailsUrl: last ? 'torrents.php?id=' + last[1] + '&torrentid=' + mk.id : 'torrents.php?torrentid=' + mk.id,

@@ -16,12 +16,12 @@
       <div v-if="plan.on" class="crawl-plan-box" id="crawl-plan-box">
         <div class="crawl-plan-head">
           <b>抓取计划 · {{ plan.host }}</b>
-          <span>{{ plan.catGroups }} 组 / {{ plan.catIds }} 个 id</span>
+          <span>{{ plan.catGroups }} 组 / {{ plan.SearchCategoryIds }} 个 id</span>
           <button class="btn ghost slim" type="button" @click="plan.on = false">收起</button>
         </div>
         <div class="crawl-plan-note">引擎 {{ plan.engine || '未识别' }} · 列表 {{ plan.listInterval }} 秒 / 详情 {{ plan.interval }} 秒 · {{ plan.estimatedQueries }} 个合并搜索</div>
         <div class="crawl-plan-note" id="crawl-plan-today">{{ plan.today }}</div>
-        <div v-for="u in plan.urls" :key="u.cat + '-' + u.catId" class="crawl-plan-note crawl-plan-url">GET {{ u.url }}</div>
+        <div v-for="u in plan.urls" :key="u.cat + '-' + u.SearchCategoryId" class="crawl-plan-note crawl-plan-url">GET {{ u.url }}</div>
         <ul v-if="plan.warnings.length" class="crawl-plan-warn">
           <li v-for="(w, i) in plan.warnings" :key="i">{{ w }}</li>
         </ul>

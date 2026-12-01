@@ -61,7 +61,7 @@ function harness(pages) {
       { rows: 5, page: 2, added: 0, updated: 5 },
       { rows: 5, page: 3, added: 9, updated: 0 }
     ]);
-    h.state.box['a.example'] = { fullDoneAt: new Date().toISOString(), page: 4, catIdx: 0 };
+    h.state.box['a.example'] = { fullDoneAt: new Date().toISOString(), page: 4, SearchCategoryIndex: 0 };
     const r = await h.run();
     need(r.ok === 1 && r.pages === 2, '增量页数不对：' + JSON.stringify(r));
     need(h.calls() === 2, '增量不该继续翻：' + h.calls());

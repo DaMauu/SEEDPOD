@@ -1,4 +1,4 @@
-/* 全局预设检查：类型/搜索维度只有一份；站点 cats/catMap 只写 key。 */
+/* 全局预设检查：类型/搜索维度只有一份；站点 cats/SearchCategoryMap 只写 key。 */
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -77,7 +77,7 @@ function read(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
     fs.writeFileSync(path.join(preset, 'sites.preset.json'), JSON.stringify({ version: 1, sites: {
       'a.example': { name: 'A', engine: 'nexusphp', urlRef: 'site-urls.json#a.example',
         search: { path: '/t', cats: { '电影': ['401'], movie: ['402'], doc: ['403'] }, types: ['电影'] },
-        publish: { catMap: { '电影': '401', movie: '402', doc: '403' }, catLabels: {} } }
+        publish: { SearchCategoryMap: { '电影': '401', movie: '402', doc: '403' }, SearchCategoryLabels: {} } }
     } }, null, 2));
     fs.writeFileSync(path.join(preset, 'site-urls.preset.json'), JSON.stringify({ version: 1, sites: {
       'a.example': { base: 'b64:' + Buffer.from('https://a.example').toString('base64') }
@@ -88,9 +88,9 @@ function read(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
       need(JSON.stringify(Object.keys(s.search.cats)) === JSON.stringify(['movie', 'documentary']), 'cats key 没归一：' + JSON.stringify(s.search.cats));
       need(JSON.stringify(s.search.cats.movie) === JSON.stringify(['401', '402']), '同类型 ID 没合并');
       need(JSON.stringify(s.search.types) === JSON.stringify(['电影', '纪录片']), 'types 没派生：' + JSON.stringify(s.search.types));
-      need(s.publish.catMap.movie === '402', '发布映射没保留 key 值：' + JSON.stringify(s.publish.catMap));
-      need(!Object.prototype.hasOwnProperty.call(s.publish.catMap, '电影'), '发布映射还留中文 key');
-      need(store.targetDef('a.example').catMap['电影'] === '402', 'targetDef 没补中文别名');
+      need(s.publish.SearchCategoryMap.movie === '402', '发布映射没保留 key 值：' + JSON.stringify(s.publish.SearchCategoryMap));
+      need(!Object.prototype.hasOwnProperty.call(s.publish.SearchCategoryMap, '电影'), '发布映射还留中文 key');
+      need(store.targetDef('a.example').SearchCategoryMap['电影'] === '402', 'targetDef 没补中文别名');
       store.save('a.example', { search: Object.assign({}, s.search, { cats: { '剧集': ['501'] } }) });
       const raw = JSON.parse(fs.readFileSync(store.FILE, 'utf8'));
       const rec = raw.sites['a.example'];
@@ -104,7 +104,7 @@ function read(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-filters-'));
     try {
       fs.writeFileSync(path.join(dir, 'sites.json'), JSON.stringify({ version: 1, sites: {
-        'f.example': { name: 'F', engine: 'nexusphp', urlRef: 'site-urls.json#f.example', publish: { catMap: { '电影': '401', tv: '2' }, catLabels: { '电影': '401' } },
+        'f.example': { name: 'F', engine: 'nexusphp', urlRef: 'site-urls.json#f.example', publish: { SearchCategoryMap: { '电影': '401', tv: '2' }, SearchCategoryLabels: { '电影': '401' } },
           search: { path: '/t', cats: { '电影': ['401'] },
             filters: { map: { spstate: { '普通（下载量全计量 没标记的所谓黑种）': '1', 'Free（下载量不统计）': '2', '2X 50%（上传量2倍统计 下载50%统计）': '6' } },
               selectedLabels: { spstate: ['普通', '免费'] }, selectedValues: { spstate: ['1', '2'] } } } }
@@ -112,8 +112,8 @@ function read(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
       fs.writeFileSync(path.join(dir, 'site-urls.json'), JSON.stringify({ version: 1, sites: { 'f.example': { base: 'b64:' + Buffer.from('https://f.example').toString('base64') } } }));
       const st = makeSiteStore(dir);
       const r = st.get('f.example');
-      need(!r.publish.catLabels, 'catLabels 没删');
-      need(r.publish.catMap.movie === '401' && r.publish.catMap.tv === '2', '发布 key 没归一');
+      need(!r.publish.SearchCategoryLabels, 'SearchCategoryLabels 没删');
+      need(r.publish.SearchCategoryMap.movie === '401' && r.publish.SearchCategoryMap.tv === '2', '发布 key 没归一');
       const f = r.search.filters;
       need(!f.map && !f.selectedLabels && !f.selectedValues, '旧过滤字段没删：' + JSON.stringify(f));
       need(f.values.discount.normal === '1' && f.values.discount.free === '2' && f.values.discount['2x_half'] === '6', '优惠值没归一：' + JSON.stringify(f.values));
@@ -122,7 +122,7 @@ function read(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
       const raw = JSON.parse(fs.readFileSync(st.FILE, 'utf8')).sites['f.example'];
       need(raw.search.discount.normal === 'spstate = 1' && raw.search.discount.free === 'spstate = 2', '优惠没写进 search.discount：' + JSON.stringify(raw.search.discount));
       need(raw.search.type.movie[0] === '401' && raw.publish.type.movie === '401', '分类没写进 type');
-      need(!raw.publish.catLabels && !raw.search.cats, '保存后又写回旧字段');
+      need(!raw.publish.SearchCategoryLabels && !raw.search.cats, '保存后又写回旧字段');
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
 
@@ -168,7 +168,7 @@ function read(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-sitefields-'));
     try {
       fs.writeFileSync(path.join(dir, 'sites.json'), JSON.stringify({ version: 1, sites: {
-        'x.example': { name: 'X', engine: 'nexusphp', urlRef: 'site-urls.json#x.example', search: { path: '/t', cats: {} }, publish: { catMap: {} } }
+        'x.example': { name: 'X', engine: 'nexusphp', urlRef: 'site-urls.json#x.example', search: { path: '/t', cats: {} }, publish: { SearchCategoryMap: {} } }
       } }));
       fs.writeFileSync(path.join(dir, 'site-urls.json'), JSON.stringify({ version: 1, sites: { 'x.example': { base: 'b64:' + Buffer.from('https://x.example').toString('base64') } } }));
       const st = makeSiteStore(dir);
@@ -201,8 +201,8 @@ function read(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
       Object.keys((rec.search || {}).cats || {}).forEach(function (k) {
         if (!presets.keyOf(k) || presets.keyOf(k) !== k) bad.push(h + ':cats.' + k);
       });
-      Object.keys((rec.publish || {}).catMap || {}).forEach(function (k) {
-        if (!presets.keyOf(k) || presets.keyOf(k) !== k) bad.push(h + ':catMap.' + k);
+      Object.keys((rec.publish || {}).SearchCategoryMap || {}).forEach(function (k) {
+        if (!presets.keyOf(k) || presets.keyOf(k) !== k) bad.push(h + ':SearchCategoryMap.' + k);
       });
     });
     need(!bad.length, '还有旧 key：' + bad.slice(0, 8).join(' / '));

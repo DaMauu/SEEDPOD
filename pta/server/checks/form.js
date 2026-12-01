@@ -36,7 +36,7 @@ check('默认值模板猜对', function () {
   need(by.name === '{title}', '标题模板不对：' + by.name);
   need(by.small_desc === '{subtitle}', '副标题模板不对：' + by.small_desc);
   need(by.descr === '{description}', '简介模板不对：' + by.descr);
-  need(by.type === '{catId}', '分类模板不对：' + by.type);
+  need(by.type === '{SearchCategoryId}', '分类模板不对：' + by.type);
   need(by.anon === '{anonymous}', '匿名模板不对：' + by.anon);
   need(by.torrent === '', '文件字段不该有值模板：' + by.torrent);
 });
@@ -46,7 +46,7 @@ check('外部 ID 和存在标记不乱套模板', function () {
   need(form.guessTemplate('igdb', 'text', 'IGDB ID (游戏类别需要)', '') === '', 'igdb 不该当分类');
   need(form.guessTemplate('tmdb_movie_id', 'hidden', 'TMDB ID', '') === '', 'tmdb 不该有模板');
   need(form.guessTemplate('title_exists_on_imdb', 'checkbox', 'IMDb exists', '') === '', '存在标记不该复用 ID 模板');
-  need(form.guessTemplate('category_id', 'select', '类别', '') === '{catId}', 'category_id 仍应识别');
+  need(form.guessTemplate('category_id', 'select', '类别', '') === '{SearchCategoryId}', 'category_id 仍应识别');
   need(form.guessTemplate('audiocodec_sel[4]', 'select', '音频编码', '') === '{audio}', 'audiocodec 应映射到音频');
   need(form.guessTemplate('audio_sel', 'select', '音轨', '') === '{audio}', 'audio_sel 应映射到音频');
   need(form.guessTemplate('codec_sel[4]', 'select', '视频编码', '') === '{codec}', 'codec_sel 应映射到视频编码');

@@ -8,7 +8,7 @@ const { makeSubmit } = require('./target-submit');
 const { CreateTargetSitePages } = require('./target-pages');
 const { makeRequestQueue } = require('../../infra/request-queue');
 const urlGuard = require('../../infra/url-guard');
-const { catMapOf, composeSubtitle, expand, hideContent, stripHide, infoFieldKey, descrFieldKey,
+const { SearchCategoryMapOf, composeSubtitle, expand, hideContent, stripHide, infoFieldKey, descrFieldKey,
   attrsOf, textOf, isDeletedPageText, parseDeleteForm, downloadLinksFromDetails } = require('./target-html');
 
 const ENGINES = {
@@ -18,7 +18,7 @@ const ENGINES = {
     fileField: 'file',
     verifyPath: '/torrents.php?search={title}',
     fields: {
-      name: '{title}', small_descr: '{subtitle}', descr: '{description}', type: '{catId}',
+      name: '{title}', small_descr: '{subtitle}', descr: '{description}', type: '{SearchCategoryId}',
       source_sel: '{source}', codec_sel: '{codec}', standard_sel: '{resolution}',
       audiocodec_sel: '{audio}', team_sel: '{team}', uplver: '{anonymousYes}'
     }
@@ -29,7 +29,7 @@ const ENGINES = {
     fileField: 'torrent',
     verifyPath: '/torrents?search={title}',
     fields: {
-      name: '{title}', description: '{description}', category_id: '{catId}',
+      name: '{title}', description: '{description}', category_id: '{SearchCategoryId}',
       type_id: '{typeId}', resolution_id: '{resolutionId}', anonymous: '{anonymous}'
     }
   },
@@ -40,7 +40,7 @@ const ENGINES = {
     verifyPath: '/torrents.php?searchstr={title}',
     fields: {
       title: '{title}', group_description: '{description}', release_desc: '{description}',
-      category: '{catId}', media: '{source}', format: '{codec}', bitrate: '{bitrate}',
+      category: '{SearchCategoryId}', media: '{source}', format: '{codec}', bitrate: '{bitrate}',
       release_type: '{releaseType}'
     }
   }
@@ -82,7 +82,7 @@ function CreateTargetSite(ctx) {
     };
     const verify = Object.assign({ path: e.verifyPath }, rec.verify || {});
     return { host: host, engine: engine, base: base, upload: upload, verify: verify,
-      catMap: rec.catMap || {}, tagMap: rec.tagMap || {}, tagValue: String(rec.tagValue || 'yes'),
+      SearchCategoryMap: rec.SearchCategoryMap || {}, tagMap: rec.tagMap || {}, tagValue: String(rec.tagValue || 'yes'),
       form: rec.form || null, valueMaps: rec.valueMaps || {} };
   }
   function resolve(host) {
@@ -112,7 +112,7 @@ function CreateTargetSite(ctx) {
       const t = resolveFrom(rec.host, {
         engine: rec.engine, base: rec.url && rec.url.base,
         upload: pub.upload, verify: pub.verify,
-        catMap: Object.assign({}, pub.catMap || {}),
+        SearchCategoryMap: Object.assign({}, pub.SearchCategoryMap || {}),
         tagMap: pub.tagMap, tagValue: pub.tagValue,
         form: pub.form, valueMaps: pub.valueMaps
       });

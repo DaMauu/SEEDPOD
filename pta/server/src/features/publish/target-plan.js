@@ -33,8 +33,8 @@ function CreatePublishPlan(deps) {
       title: String(item.title || '').replace(/\s+/g, ' ').trim(),
       subtitle: composeSubtitle(item),
       description: String(item.descrBb || item.intro || [item.title, res ? res + ' 原盘' : '', item.site ? '来源 ' + item.site : ''].filter(Boolean).join('，') + '。'),
-      catId: String(item.catId || ''),
-      category: String(item.cat || item.catId || ''),
+      SearchCategoryId: String(item.SearchCategoryId || ''),
+      category: String(item.cat || item.SearchCategoryId || ''),
       source: String(item.source || ''),
       codec: String(item.codec || ''),
       resolution: res,
@@ -60,36 +60,36 @@ function CreatePublishPlan(deps) {
     const t = resolve(host);
     if (!t) return { ok: false, code: 'NO_TARGET_DEF', message: '这个站还没有引擎或私有站点包，提交不了', http: 400 };
     const v = vars(item);
-    if (!v.catId) {
+    if (!v.SearchCategoryId) {
       /* 分类映射：全局 key（movie）→ 中文名（电影）→ 本站 401；也允许直接写站点分类 */
-      let raw = String(item.cat || item.catName || item.category || '').trim();
+      let raw = String(item.cat || item.SearchCategoryName || item.category || '').trim();
       if (!raw && item.catalogId) {
         try {
           const crow = one('SELECT data FROM catalog WHERE id = ?', item.catalogId);
           const cd = crow ? (ctx.jparse ? ctx.jparse(crow.data) : JSON.parse(crow.data)) : null;
-          raw = String((cd && (cd.catName || cd.category || cd.cat)) || '').trim();
+          raw = String((cd && (cd.SearchCategoryName || cd.category || cd.cat)) || '').trim();
         } catch (e) { raw = ''; }
       }
       if (!raw) {
-        try { const p = meta.parseRelease(item.title); raw = String(p.catName || p.category || '').trim(); } catch (e) { raw = ''; }
+        try { const p = meta.parseRelease(item.title); raw = String(p.SearchCategoryName || p.category || '').trim(); } catch (e) { raw = ''; }
       }
       const normKey = function (x) { return String(x || '').toLowerCase().replace(/[\s._-]+/g, ''); };
       const generic = presets.keyOf(raw);
       const keys = [raw];
       if (generic) keys.push(generic, presets.labelOf(generic));
-      const catKeys = Object.keys(t.catMap || {});
+      const catKeys = Object.keys(t.SearchCategoryMap || {});
       let mapped = null;
       for (const k of keys) {
         if (!k) continue;
-        if (t.catMap[k] != null) { mapped = t.catMap[k]; break; }
+        if (t.SearchCategoryMap[k] != null) { mapped = t.SearchCategoryMap[k]; break; }
         const hit = catKeys.filter(function (x) { return normKey(x) === normKey(k); })[0];
-        if (hit && t.catMap[hit] != null) { mapped = t.catMap[hit]; break; }
+        if (hit && t.SearchCategoryMap[hit] != null) { mapped = t.SearchCategoryMap[hit]; break; }
         const nk = normKey(k);
         const fuzzy = catKeys.filter(function (x) { const nx = normKey(x); return nx.length >= 2 && (nx.indexOf(nk) >= 0 || nk.indexOf(nx) >= 0); })[0];
-        if (fuzzy && t.catMap[fuzzy] != null) { mapped = t.catMap[fuzzy]; break; }
+        if (fuzzy && t.SearchCategoryMap[fuzzy] != null) { mapped = t.SearchCategoryMap[fuzzy]; break; }
       }
-      /* 数字源分类不能直通目标站：必须经过目标站 catMap/类型映射，否则会把源站 413 当目标站 413 */
-      if (mapped != null) v.catId = String(mapped);
+      /* 数字源分类不能直通目标站：必须经过目标站 SearchCategoryMap/类型映射，否则会把源站 413 当目标站 413 */
+      if (mapped != null) v.SearchCategoryId = String(mapped);
     }
     const fields = {};
     Object.keys(t.upload.fields || {}).forEach(function (k) {
@@ -151,7 +151,7 @@ function CreatePublishPlan(deps) {
       else if (teamMap[teamRaw] != null) fields.team_sel = String(teamMap[teamRaw]);
       else { delete fields.team_sel; warnings.push('制作组「' + teamRaw + '」没映射到目标站，发布前需要手选'); }
     }
-    if (!v.catId) warnings.push('目标站分类没映射，请到「站点映射」补上');
+    if (!v.SearchCategoryId) warnings.push('目标站分类没映射，请到「站点映射」补上');
     /* 必填下拉没映射时：先按源地区/媒介对选项，再退站点默认值，避免“你必须选择地区” */
     const REQUIRED = ['type', 'source_sel', 'team_sel', 'standard_sel', 'codec_sel', 'audiocodec_sel', 'medium_sel'];
     const defaults = (t.form && t.form.defaults) || {};
@@ -195,7 +195,7 @@ function CreatePublishPlan(deps) {
         if (hit && hit.label) { labels[k] = String(hit.label); return; }
       }
       if (k === 'type' || k === 'cat' || k === 'category') {
-        const key = reverse(t.catMap, fields[k]);
+        const key = reverse(t.SearchCategoryMap, fields[k]);
         labels[k] = key ? (presets.labelOf(key) || key) : '';
       } else if (k === 'team_sel') labels[k] = reverse((t.valueMaps && t.valueMaps.team) || {}, fields[k]);
     });

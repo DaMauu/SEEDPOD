@@ -1,4 +1,4 @@
-/* 站点映射总表接口：读/写站点 publish.catMap，按上传表单自动识别大分类。 */
+/* 站点映射总表接口：读/写站点 publish.SearchCategoryMap，按上传表单自动识别大分类。 */
 const { toSimplified } = require('../features/presets/zh');
 const { detectTagMap } = require('../features/publish/tag-map');
 
@@ -23,7 +23,7 @@ const CAT = [
   ['其他', /其他|其它|other|misc|unknown|待定|uncategorised|all\s*categories|choose|select|^[-—]+$/i]
 ];
 
-/* 题材/类型标签：动作、惊悚、恐怖、喜剧、剧情…… 不是内容分类，不能自动写 publish.catMap */
+/* 题材/类型标签：动作、惊悚、恐怖、喜剧、剧情…… 不是内容分类，不能自动写 publish.SearchCategoryMap */
 const GENRE = /动作|惊悚|恐怖|喜剧|剧情|科幻|战争|犯罪|悬疑|爱情|同性|西部|邪典|文艺|粉红|奇幻|冒险|灾难|武侠|古装|家庭|儿童|歌舞|传记|历史|音乐剧|短片|情色|戈尔|gore|action|thriller|horror|comedy|drama|sci-?fi|war|crime|mystery|romance|gay|western|cult|literary|fantasy|adventure|family|kids|musical|short|erotic/i;
 const CONTENT = /电影|movie|film|剧集|电视剧|tv\s*series|drama|动漫|动画|anime|animation|纪录|documentary|音乐|music|电子书|ebook|有声书|有声读物|有声小说|音频书|audiobook|体育|sport|游戏|game|软件|software|图片|image|成人|adult|其他|other/i;
 function looksGenre(options) {
@@ -133,7 +133,7 @@ module.exports = function (app, ctx) {
     const summary = {};
     siteStore.list().forEach(function (s) {
       const cat = {};
-      Object.keys(s.publish.catMap || {}).forEach(function (k) { cat[presets.labelOf(k) || k] = String(s.publish.catMap[k]); });
+      Object.keys(s.publish.SearchCategoryMap || {}).forEach(function (k) { cat[presets.labelOf(k) || k] = String(s.publish.SearchCategoryMap[k]); });
       const team = (s.publish.valueMaps && s.publish.valueMaps.team) || {};
       if (Object.keys(cat).length || Object.keys(team).length || s.publish.form) {
         sites[s.host] = { cat: cat, team: team, form: s.publish.form || null };
@@ -157,13 +157,13 @@ module.exports = function (app, ctx) {
           form: saved.form || null
         });
         /* 总表里手填的中文分类名先归一成 key，才能覆盖已有映射 */
-        const catMap = Object.assign({}, publish.catMap || {});
+        const SearchCategoryMap = Object.assign({}, publish.SearchCategoryMap || {});
         Object.keys(saved.cat || {}).forEach(function (k) {
           const key = presets.keyOf(k) || k;
           if (!presets.types()[key]) return;
-          catMap[key] = saved.cat[k];
+          SearchCategoryMap[key] = saved.cat[k];
         });
-        publish.catMap = catMap;
+        publish.SearchCategoryMap = SearchCategoryMap;
         if (body.labels && typeof body.labels === 'object' && !Array.isArray(body.labels)) {
           const allowed = {};
           CAT.forEach(function (p) { allowed[p[0]] = true; });

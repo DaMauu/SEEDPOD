@@ -21,7 +21,7 @@ function seasonEpisode(p) {
 function parseRelease(raw) {
   const s = clean(raw);
   const out = { title: '', year: null, season: null, episode: null, resolution: '', source: '',
-    codec: '', audio: '', group: '', hdr: [], tags: [], category: 'movie', catName: CAT_CN.movie };
+    codec: '', audio: '', group: '', hdr: [], tags: [], category: 'movie', SearchCategoryName: CAT_CN.movie };
   if (!s) return out;
 
   /* 年份：取最后一个 19xx/20xx，避免把片名里的 2049 当成发行年 */
@@ -115,7 +115,7 @@ function parseRelease(raw) {
   else if (/concert|演唱会|音乐会|音乐|music|live at|\bMV\b/i.test(s)) out.category = 'music';
   else if (/documentary|纪录片|纪录|docu/i.test(s)) out.category = 'doc';
   else if (/\bsport\b|体育|NBA|F1|UFC/i.test(s)) out.category = 'sport';
-  out.catName = CAT_CN[out.category] || CAT_CN.other;
+  out.SearchCategoryName = CAT_CN[out.category] || CAT_CN.other;
 
   /* 标题：去掉扩展名、括号、动漫集数，再在年份/季集/分辨率/来源/编码/音轨处截断 */
   let t = s.replace(/\[[^\]]*\]/g, ' ').replace(/\([^)]*\)/g, ' ');

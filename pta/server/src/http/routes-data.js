@@ -29,7 +29,7 @@ module.exports = function (app, ctx) {
     const ed = ENGINES[String(s.engine || '').toLowerCase()] || {};
     const defaultFields = Object.keys(ed.fields || {}).length;
     const uploadFields = Object.keys((s.publish.upload && s.publish.upload.fields) || {}).length;
-    const pcount = Object.keys(s.publish.catMap || {}).length;
+    const pcount = Object.keys(s.publish.SearchCategoryMap || {}).length;
     const checked = st && st.at ? Date.parse(st.at) : 0;
     let cookie = { state: 'missing', label: '未导入 cookie', at: '' };
     if (c) {
@@ -56,12 +56,12 @@ module.exports = function (app, ctx) {
         list.push({ id: String(id), label: presets.labelOf(key) || String(key), purpose: String(key) });
       });
     });
-    /* cats 给界面看中文；catMap 保留 key，编辑时直接写 movie -> 401 */
-    const catMap = list.length ? list : Object.assign({}, rec.publish.catMap || {});
+    /* cats 给界面看中文；SearchCategoryMap 保留 key，编辑时直接写 movie -> 401 */
+    const SearchCategoryMap = list.length ? list : Object.assign({}, rec.publish.SearchCategoryMap || {});
     const ed = ENGINES[String(rec.engine || '').toLowerCase()] || {};
     return { engine: rec.engine, base: rec.url.base, searchPath: rec.search.path, params: rec.search.params || {},
-      catMode: rec.search.catMode || 'single', catSlot: rec.search.catSlot || '', cats: cats, catMap: catMap,
-      publishCatMap: Object.assign({}, rec.publish.catMap || {}),
+      catMode: rec.search.catMode || 'single', catSlot: rec.search.catSlot || '', cats: cats, SearchCategoryMap: SearchCategoryMap,
+      PublishSearchCategoryMap: Object.assign({}, rec.publish.SearchCategoryMap || {}),
       filters: rec.search.filters || {}, detect: rec.search.detect || {},
       upload: rec.publish.upload || {}, uploadMap: rec.publish.upload || {}, verify: rec.publish.verify || {},
       uploadDefaults: { fieldCount: Object.keys(ed.fields || {}).length, path: ed.uploadPath || '', formPath: ed.formPath || '', fileField: ed.fileField || '' },
@@ -270,12 +270,12 @@ module.exports = function (app, ctx) {
     const cur = siteStore.get(host) || { search: {}, publish: {} };
     const up = b.uploadMap || b.upload || {};
     let cats = b.cats;
-    if (!cats && b.catMap) {
+    if (!cats && b.SearchCategoryMap) {
       cats = {};
-      if (Array.isArray(b.catMap)) {
-        b.catMap.forEach(function (x) { if (x && x.id != null) { const k = String(x.label || x.purpose || 'other'); (cats[k] = cats[k] || []).push(String(x.id)); } });
-      } else if (typeof b.catMap === 'object') {
-        Object.keys(b.catMap).forEach(function (k) { if (b.catMap[k] != null) cats[k] = [String(b.catMap[k])]; });
+      if (Array.isArray(b.SearchCategoryMap)) {
+        b.SearchCategoryMap.forEach(function (x) { if (x && x.id != null) { const k = String(x.label || x.purpose || 'other'); (cats[k] = cats[k] || []).push(String(x.id)); } });
+      } else if (typeof b.SearchCategoryMap === 'object') {
+        Object.keys(b.SearchCategoryMap).forEach(function (k) { if (b.SearchCategoryMap[k] != null) cats[k] = [String(b.SearchCategoryMap[k])]; });
       }
     }
     if (b.detect !== undefined && b.detect !== null && (typeof b.detect !== 'object' || Array.isArray(b.detect))) {
@@ -297,20 +297,20 @@ module.exports = function (app, ctx) {
       baseValueMaps: b.valueMaps || (cur.publish && cur.publish.baseValueMaps) || {},
       form: b.form || (cur.publish && cur.publish.form) || null
     });
-    if (Array.isArray(b.catMap)) {
-      publish.catMap = {};
-      b.catMap.forEach(function (x) {
+    if (Array.isArray(b.SearchCategoryMap)) {
+      publish.SearchCategoryMap = {};
+      b.SearchCategoryMap.forEach(function (x) {
         if (!x || x.id == null) return;
         const key = presets.keyOf(x.purpose) || presets.keyOf(x.label) || String(x.purpose || x.label || 'other');
-        publish.catMap[key] = String(x.id);
+        publish.SearchCategoryMap[key] = String(x.id);
       });
-    } else if (b.catMap && typeof b.catMap === 'object') {
+    } else if (b.SearchCategoryMap && typeof b.SearchCategoryMap === 'object') {
       const obj = {};
-      Object.keys(b.catMap).forEach(function (k) {
-        if (b.catMap[k] == null) return;
-        obj[presets.keyOf(k) || k] = String(b.catMap[k]);
+      Object.keys(b.SearchCategoryMap).forEach(function (k) {
+        if (b.SearchCategoryMap[k] == null) return;
+        obj[presets.keyOf(k) || k] = String(b.SearchCategoryMap[k]);
       });
-      publish.catMap = obj;
+      publish.SearchCategoryMap = obj;
     }
     siteStore.save(host, { engine: b.engine || (cur.engine || '?'), search: search, publish: publish, url: b.base ? { base: b.base } : undefined }, db);
     return ok(reply, { host: host, def: b });

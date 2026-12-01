@@ -533,7 +533,7 @@ function seedDb() {
     await check('SiteDetail 搜索分类显示子分类原文标签', async function () {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       await page.route('**/api/sites/test-1.example/search', async function (route) {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { host: 'test-1.example', preset: { engine: 'nexusphp', cats: { movie: ['401', '404'] }, catLabels: { '401': '电影 - 中国大陆', '404': '电影 - 中国香港' }, types: ['电影'], source: 'site-json', confirmed: true } } }) });
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { host: 'test-1.example', preset: { engine: 'nexusphp', cats: { movie: ['401', '404'] }, SearchCategoryLabels: { '401': '电影 - 中国大陆', '404': '电影 - 中国香港' }, types: ['电影'], source: 'site-json', confirmed: true } } }) });
       });
       await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
       await page.evaluate(async function () {
@@ -557,7 +557,7 @@ function seedDb() {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       let applyBody = null, mapBody = null, defBody = null, overrideBody = null;
       await page.route('**/api/crawl/preset/**/detect?preview=1', async function (route) {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { search: { cats: { movie: ['401'] } }, detected: { cats: { movie: ['401'] }, catLabels: { 401: 'Movies', 9: 'Mystery', 411: 'Puzzle' } }, ambiguous: ['411'], unmatched: [{ dim: 'type', label: 'Mystery', value: '9' }], diff: {} } }) });
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { search: { cats: { movie: ['401'] } }, detected: { cats: { movie: ['401'] }, SearchCategoryLabels: { 401: 'Movies', 9: 'Mystery', 411: 'Puzzle' } }, ambiguous: ['411'], unmatched: [{ dim: 'type', label: 'Mystery', value: '9' }], diff: {} } }) });
       });
       await page.route('**/api/crawl/preset/**/override', async function (route) {
         overrideBody = JSON.parse(route.request().postData() || '{}');
@@ -569,7 +569,7 @@ function seedDb() {
       });
       await page.route('**/api/maps/**', async function (route) {
         if (route.request().url().indexOf('/detect') >= 0) {
-          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { fieldKind: 'category', cat: { movie: '1' }, catOptions: [{ value: '1', label: 'Movies' }, { value: '9', label: 'Mystery' }], unmatched: ['Mystery'], form: { selects: { category_id: [{ value: '1', label: 'Movies' }] }, defaults: {} }, upload: { path: '/upload.php', formPath: '/upload.php', fileField: 'file', fields: { category_id: '{catId}', team_sel: '{team}' } } } }) });
+          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { fieldKind: 'category', cat: { movie: '1' }, catOptions: [{ value: '1', label: 'Movies' }, { value: '9', label: 'Mystery' }], unmatched: ['Mystery'], form: { selects: { category_id: [{ value: '1', label: 'Movies' }] }, defaults: {} }, upload: { path: '/upload.php', formPath: '/upload.php', fileField: 'file', fields: { category_id: '{SearchCategoryId}', team_sel: '{team}' } } } }) });
         }
         if (route.request().method() !== 'PUT') return route.continue();
         mapBody = JSON.parse(route.request().postData() || '{}');
@@ -605,7 +605,7 @@ function seedDb() {
       await page.locator('#site-detail .upload-edit-bar button').filter({ hasText: '编辑字段' }).click();
       const firstField = page.locator('#site-detail .upload-edit-row').first();
       await firstField.locator('input').nth(0).fill('category_id2');
-      await firstField.locator('input').nth(1).fill('{catId}');
+      await firstField.locator('input').nth(1).fill('{SearchCategoryId}');
       await page.locator('#site-detail .watch-detail button').filter({ hasText: '保存识别结果' }).click();
       await page.waitForTimeout(900);
       need(overrideBody && overrideBody.detect && overrideBody.detect.map && overrideBody.detect.map.Mystery === 'movie', '搜索手动映射没写覆盖：' + JSON.stringify(overrideBody));
@@ -613,7 +613,7 @@ function seedDb() {
       need(mapBody && mapBody.cat && mapBody.cat.movie === '1' && mapBody.cat['电影'] === '9', '发布识别/别名没保存：' + JSON.stringify(mapBody));
       need(mapBody.labels && mapBody.labels.Mystery === '电影', '每站别名没保存：' + JSON.stringify(mapBody.labels));
       need(defBody && defBody.uploadMap && defBody.uploadMap.path === '/upload.php', '上传识别没保存：' + JSON.stringify(defBody));
-      need(defBody.uploadMap.fields && defBody.uploadMap.fields.category_id2 === '{catId}' && defBody.uploadMap.fields.team_sel === '{team}', '上传字段编辑没保存：' + JSON.stringify(defBody.uploadMap));
+      need(defBody.uploadMap.fields && defBody.uploadMap.fields.category_id2 === '{SearchCategoryId}' && defBody.uploadMap.fields.team_sel === '{team}', '上传字段编辑没保存：' + JSON.stringify(defBody.uploadMap));
       await page.close();
     });
 

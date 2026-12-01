@@ -5,8 +5,8 @@ const cs = require(path.join(__dirname, '..', 'src', 'features', 'media', 'crawl
 const results = [];
 function check(name, fn) { try { fn(); results.push([true, name, '']); } catch (e) { results.push([false, name, e && e.message ? e.message : String(e)]); } }
 function need(c, m) { if (!c) throw new Error(m); }
-const remux = { title: 'Movie 2024 2160p UHD BluRay Remux HEVC TrueHD-GRP', catName: '电影' };
-const web = { title: 'Movie 2024 1080p WEB-DL H.264 AAC-GRP', catName: '电影' };
+const remux = { title: 'Movie 2024 2160p UHD BluRay Remux HEVC TrueHD-GRP', SearchCategoryName: '电影' };
+const web = { title: 'Movie 2024 1080p WEB-DL H.264 AAC-GRP', SearchCategoryName: '电影' };
 const snap = cs.snapshot({ medium: ['remux'], resolution: ['2160p'], codec: ['h265'], audio: ['truehd'] }, '2026-11-30T00:00:00Z');
 check('全部默认放行', function () {
   need(scope.evaluate({}, remux, null).ok === true, '默认没放行');
@@ -22,7 +22,7 @@ check('没有快照/没有筛选/字段缺失都算无法确认', function () {
   const row = { v: '按当前抓取设定' };
   need(scope.evaluate(row, remux, null).unknown === true, '没快照没标无法确认');
   need(scope.evaluate(row, remux, cs.snapshot({}, 'x')).unknown === true, '空筛选没标无法确认');
-  const noAudio = { title: 'Movie 2024 2160p UHD BluRay Remux HEVC-GRP', catName: '电影' };
+  const noAudio = { title: 'Movie 2024 2160p UHD BluRay Remux HEVC-GRP', SearchCategoryName: '电影' };
   need(scope.evaluate(row, noAudio, snap).unknown === true, '缺音频没标无法确认');
 });
 check('快照冻结后不受站点当前设置影响', function () {

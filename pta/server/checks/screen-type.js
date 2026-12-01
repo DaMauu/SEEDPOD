@@ -17,8 +17,8 @@ const now = new Date().toISOString();
 const results = [];
 function check(name, fn) { return Promise.resolve().then(fn).then(() => results.push([true, name, ''])).catch(e => results.push([false, name, e && e.message ? e.message : String(e)])); }
 function need(c, m) { if (!c) throw new Error(m); }
-function cat(id, title, site, catName) {
-  const d = { id: id, site: site, siteId: id, title: title, cat: catName, catName: catName, status: 'new', downloadUrl: 'https://' + site + '/download.php?id=1' };
+function cat(id, title, site, SearchCategoryName) {
+  const d = { id: id, site: site, siteId: id, title: title, cat: SearchCategoryName, SearchCategoryName: SearchCategoryName, status: 'new', downloadUrl: 'https://' + site + '/download.php?id=1' };
   db.prepare('INSERT INTO catalog(id, site, site_id, infohash, title, status, data, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .run(id, site, id, '', title, 'new', JSON.stringify(d), now, now);
 }
@@ -33,13 +33,13 @@ function q(id, title) {
     db.prepare("INSERT INTO meta(k, v) VALUES('flow', ?)").run(JSON.stringify({ sets: { fetch: [[{ t: '类型', sel: ['电影'] }]] } }));
     cat('cat_000001', 'Music Video 2024 1080p', 'source.example', '413');
     cat('cat_000002', 'Movie 2024 1080p', 'source.example', '401');
-    await check('类型不符的 413 不进入队列，电影分类进入且 catName 可读', async function () {
+    await check('类型不符的 413 不进入队列，电影分类进入且 SearchCategoryName 可读', async function () {
       const r = FilterAndQueueCatalog(ctx, { limit: 10 });
       need(r.checked === 2, 'checked 不对：' + JSON.stringify(r));
       need(r.skipped === 1 && r.selected === 1, 'selected/skipped 不对：' + JSON.stringify(r));
       need((r.byReason['类型不符 音乐'] || 0) === 1, '没有类型不符原因：' + JSON.stringify(r.byReason));
       const qs = all('SELECT data FROM queue').map(function (x) { return jparse(x.data); });
-      need(qs.length === 1 && qs[0].catName === '电影', '队列分类不对：' + JSON.stringify(qs));
+      need(qs.length === 1 && qs[0].SearchCategoryName === '电影', '队列分类不对：' + JSON.stringify(qs));
     });
     await check('已移除站点不再送审', async function () {
       siteStore.save('source.example', { name: 'Source', engine: 'nexusphp', search: { path: '/torrents.php', cats: { '电影': ['401'] }, types: ['电影'] }, settings: { enabled: true, hidden: true } }, db);
@@ -59,7 +59,7 @@ function q(id, title) {
       const base = Date.now();
       for (let i = 0; i < 505; i++) {
         const id = 'cat_' + String(100 + i).padStart(6, '0');
-        const d = { id: id, site: 'source.example', siteId: id, title: 'Music Filler ' + i + ' 2024', cat: '413', catName: '413', status: 'new' };
+        const d = { id: id, site: 'source.example', siteId: id, title: 'Music Filler ' + i + ' 2024', cat: '413', SearchCategoryName: '413', status: 'new' };
         db.prepare('INSERT INTO catalog(id, site, site_id, infohash, title, status, data, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .run(id, 'source.example', id, '', d.title, 'new', JSON.stringify(d), new Date(base + i).toISOString(), new Date(base + i).toISOString());
       }
@@ -80,7 +80,7 @@ function q(id, title) {
       need(ids.indexOf('q_0004') >= 0, '没有生成 q_0004：' + JSON.stringify(ids));
     });
     await check('数字分类没映射时不放行', async function () {
-      const d = { id: 'cat_800001', site: 'source.example', siteId: 'x1', title: 'Unknown Cat 2024 1080p', cat: '999', catName: '999', status: 'new' };
+      const d = { id: 'cat_800001', site: 'source.example', siteId: 'x1', title: 'Unknown Cat 2024 1080p', cat: '999', SearchCategoryName: '999', status: 'new' };
       db.prepare('INSERT INTO catalog(id, site, site_id, infohash, title, status, data, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)')
         .run(d.id, d.site, d.siteId, '', d.title, 'new', JSON.stringify(d), new Date().toISOString(), new Date().toISOString());
       const r = FilterAndQueueCatalog(ctx, { limit: 5 });
@@ -88,8 +88,8 @@ function q(id, title) {
     });
 
     await check('跨站同片只留一条，后到的记 dupeOf', async function () {
-      const a = { id: 'cat_700001', site: 'a.example', siteId: '1', title: 'Same Movie 2024 1080p', cat: '401', catName: '电影', status: 'new', infohash: 'abc123' };
-      const b = { id: 'cat_700002', site: 'b.example', siteId: '2', title: 'Same Movie 2024 1080p', cat: '401', catName: '电影', status: 'new', infohash: 'abc123' };
+      const a = { id: 'cat_700001', site: 'a.example', siteId: '1', title: 'Same Movie 2024 1080p', cat: '401', SearchCategoryName: '电影', status: 'new', infohash: 'abc123' };
+      const b = { id: 'cat_700002', site: 'b.example', siteId: '2', title: 'Same Movie 2024 1080p', cat: '401', SearchCategoryName: '电影', status: 'new', infohash: 'abc123' };
       [a, b].forEach(function (d) {
         db.prepare('INSERT INTO catalog(id, site, site_id, infohash, title, status, data, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .run(d.id, d.site, d.siteId, d.infohash, d.title, 'new', JSON.stringify(d), new Date().toISOString(), new Date().toISOString());
