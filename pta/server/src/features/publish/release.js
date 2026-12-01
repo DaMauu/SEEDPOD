@@ -5,14 +5,14 @@ const mediainfo = require('../media/mediainfo');
 const imagehost = require('../media/imagehost');
 const flowConfig = require('../settings/flow-config');
 const { makeQb } = require('../downloaders/qb');
-const { makeTarget } = require('./target');
+const { CreateTargetSite } = require('./target');
 const stage = require('../queue/stage');
 const { tx } = require('../../infra/db');
 
 function makeRelease(ctx) {
   const { db, one, all, jparse, DATA_DIR } = ctx;
   const qb = makeQb(DATA_DIR);
-  const target = makeTarget(ctx);
+  const target = CreateTargetSite(ctx);
   const now = () => new Date().toISOString();
   const STAGES = ['draft', 'prepared', 'previewed', 'submitted', 'injected', 'failed'];
 

@@ -35,7 +35,8 @@ function markVerifyFailed(itemData, host, last) {
   return setVerify(itemData, host, Object.assign({}, last || {}, { found: false }));
 }
 
-function makeUpload(deps) {
+// CreateUploadTarget: 把种子上传到目标站，处理表单、截图和校验。
+function CreateUploadTarget(deps) {
   const ctx = deps.ctx;
   const target = deps.target;
   const DATA_DIR = deps.DATA_DIR;
@@ -390,4 +391,4 @@ async function uploadInner(host, body) {
   return { upload: upload };
 }
 
-module.exports = { makeUpload, pickAnnounce, setVerify, markVerifyFailed };
+module.exports = { CreateUploadTarget, pickAnnounce, setVerify, markVerifyFailed };

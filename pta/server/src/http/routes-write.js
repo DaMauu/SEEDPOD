@@ -2,14 +2,14 @@
    在 build() 内被 require 注入（见 app-fastify.js 末尾 require('./routes-write')(app, ctx)）。 */
 const fs = require('fs');
 const path = require('path');
-const { makeTarget } = require('../features/publish/target');
-const { makeTargetService } = require('../features/publish/target-service');
+const { CreateTargetSite } = require('../features/publish/target');
+const { CreateTargetSiteService } = require('../features/publish/target-service');
 const { hostsOf } = require('../features/screen/dedupe-item');
 
 module.exports = function (app, ctx) {
   const { db, one, all, ok, bad, jparse, DATA_DIR } = ctx;
   const now = () => new Date().toISOString();
-  const targetService = makeTargetService(ctx, makeTarget(ctx));
+  const targetService = CreateTargetSiteService(ctx, CreateTargetSite(ctx));
   const configSchema = require('../features/settings/config-schema');
 const catalogBulk = require('../features/catalog/bulk');
 const catalogItem = require('../features/catalog/item');

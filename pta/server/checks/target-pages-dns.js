@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const dns = require('dns');
-const { makeTargetPages } = require('../src/features/publish/target-pages');
+const { CreateTargetSitePages } = require('../src/features/publish/target-pages');
 
 const results = [];
 function check(name, fn) {
@@ -24,7 +24,7 @@ const defs = {
   'fallback.example': { engine: 'unit3d', base: 'https://fallback.example', upload: { path: '/torrents/create', formPath: '/torrents/create' } },
   'local.example': { base: 'http://127.0.0.1:9999', upload: { formPath: '/upload.php' } }
 };
-const pages = makeTargetPages({
+const pages = CreateTargetSitePages({
   resolve: function (h) { return defs[h] || null; },
   cookieOf: function () { return { cookie: 'session=fixture' }; },
   throttle: async function () { return { ok: true }; },

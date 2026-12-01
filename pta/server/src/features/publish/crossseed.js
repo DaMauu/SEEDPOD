@@ -4,7 +4,8 @@ const fs = require('fs');
 const { makeQb } = require('../downloaders/qb');
 const flowConfig = require('../settings/flow-config');
 
-function makeCrossseed(ctx) {
+// CreateCrossSeed: 创建辅种服务，负责 tracker 替换和辅种校验。
+function CreateCrossSeed(ctx) {
   const { one, all, jparse } = ctx;
   const qb = ctx.qb || makeQb(ctx.DATA_DIR);
   const now = () => new Date().toISOString();
@@ -95,4 +96,4 @@ function makeCrossseed(ctx) {
   return { run };
 }
 
-module.exports = { makeCrossseed };
+module.exports = { CreateCrossSeed };

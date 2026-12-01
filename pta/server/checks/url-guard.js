@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const dns = require('dns');
 const { openDB } = require('../src/infra/db');
-const { makePublisher } = require('../src/features/publish/service');
+const { CreatePublisher } = require('../src/features/publish/service');
 const { makeSubmit } = require('../src/features/publish/target-submit');
 const guard = require('../src/infra/url-guard');
 
@@ -106,7 +106,7 @@ function restoreFakes() {
         DATA_DIR: DATA,
         allowReal: function () { return true; }
       };
-      const publisher = makePublisher(ctx);
+      const publisher = CreatePublisher(ctx);
       const r = await publisher.fetchTorrent('https://src.example/get?id=1', 'cid=secret', 'src.example');
       need(r.err && /内网/.test(r.err), '重定向没复检：' + JSON.stringify(r));
       need(calls.length === 1, '复检失败后还发了请求：' + calls.length + ' → ' + calls.join(' , '));
@@ -120,7 +120,7 @@ function restoreFakes() {
         }
         return new Response(Buffer.from([0x64, 9, 9]), { status: 200, headers: { 'content-length': '3' } });
       };
-      const r = await makePublisher({
+      const r = await CreatePublisher({
         db: db,
         one: function (s, ...a) { return db.prepare(s).get(...a); },
         all: function (s, ...a) { return db.prepare(s).all(...a); },

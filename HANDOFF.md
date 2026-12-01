@@ -1,19 +1,20 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-01 04:40（当前 v0.7.789；新窗口先读「当前交接」）
+最后更新：2026-12-01 12:50（当前 v0.7.790；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.789`，已推送并部署；探活返回 0.7.789。
-- 线上：`0.7.789`，`/api/dev` 返回 catalog 79,308、sites 306、credentials 205。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.789）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 版本：`0.7.790`，已推送并部署；探活返回 0.7.790。
+- 线上：`0.7.790`，catalog / queue / published 已清空，sites 306、credentials 205。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.790）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
 - 自检：205 个有 cookie 的站，107 可用；41 登录跳转、24 路径 404、14 Cloudflare、9 网络失败、6 未识别、5 其他 5xx。
-- 后台：回填任务已按用户要求全部停止，断点保留；用户准备清空词条后重新抓取。
+- 数据：catalog / queue / published 已清空；站点 306、凭据 205、下载器和设置保留，等待重新抓取。
+- 后台：回填任务已全部停止。
 - 代码：第一批命名与文本归一已完成（0.7.789）；下一批继续筛选/发布命名与一键任务。
 - Telegram：动态进度卡已改为百分比；进度文件 `~/.config/opencode/live-progress.json`，用 `scripts/set-progress.js` 更新，过期自动回退“工作中”。
 
@@ -93,6 +94,7 @@
 72. 发布范围改抓取时快照：无快照/无版本筛选/缺字段不自动发；筛选 chip 自动保存；补音频解析。
 73. 发布范围改为点选即时保存；保存发布前落库抓取筛选；切站/离页冲刷 pending。
 74. 第一批命名与文本归一：查重模块/阶段函数改名，新增 NormalizeText，接入预设与适配器；回填停止。
+75. 第二批命名：发布/上传/目标站工厂改名；抓取分类变量改名；清空旧词条/队列/已发布数据。
 
 ### 体检结论（只记事实）
 

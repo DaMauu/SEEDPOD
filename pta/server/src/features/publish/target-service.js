@@ -1,7 +1,7 @@
 /* 目标站提交服务：HTTP 路由和 CLI core 共用。
    默认干跑；真提交门禁、截图门槛、阶段、幂等都在这里。 */
 const { dupeDecision, dedupeSwitchOn } = require('./target-rules');
-const { makeUpload } = require('./target-upload');
+const { CreateUploadTarget } = require('./target-upload');
 const { makeServiceCommon } = require('./target-service-common');
 const uploadLock = require('../../infra/upload-lock');
 
@@ -9,7 +9,8 @@ const uploadLock = require('../../infra/upload-lock');
 
 /* 旧下拉值兼容：新开关没有 on 时，按旧 v 迁移一次 */
 
-function makeTargetService(ctx, target) {
+// CreateTargetSiteService: 创建目标站操作服务，负责查重、准备、上传和回查。
+function CreateTargetSiteService(ctx, target) {
   const { db, one, jparse, DATA_DIR } = ctx;
   const now = () => new Date().toISOString();
 
@@ -107,7 +108,7 @@ function makeTargetService(ctx, target) {
   }
 
   const { fillSourceTitle, fetchPublished, checkDupe } = makeServiceCommon({ target: target, ctx: ctx, DATA_DIR: DATA_DIR, now: now, saveQueue: saveQueue, preparedItem: preparedItem });
-  const { upload } = makeUpload({ ctx: ctx, target: target, DATA_DIR: DATA_DIR, now: now, loadQueue: loadQueue, saveQueue: saveQueue, checkHost: checkHost, checkDupe: checkDupe, flowMap: flowMap, preparedItem: preparedItem, targetResults: targetResults, torrentFor: torrentFor, targetHosts: targetHosts, setTargetResult: setTargetResult, preparedPlan: preparedPlan, allDone: allDone });
+  const { upload } = CreateUploadTarget({ ctx: ctx, target: target, DATA_DIR: DATA_DIR, now: now, loadQueue: loadQueue, saveQueue: saveQueue, checkHost: checkHost, checkDupe: checkDupe, flowMap: flowMap, preparedItem: preparedItem, targetResults: targetResults, torrentFor: torrentFor, targetHosts: targetHosts, setTargetResult: setTargetResult, preparedPlan: preparedPlan, allDone: allDone });
 
   /* 源资源标题：优先用已缓存源种，没有再取一次；成功才覆盖 title */
 
@@ -218,4 +219,4 @@ function makeTargetService(ctx, target) {
   return { upload: upload, uploadMany: uploadMany, checkDupe: checkDupe, fillSourceTitle: fillSourceTitle, fetchPublished: fetchPublished, probe: probe, loadQueue: loadQueue, saveQueue: saveQueue, checkHost: checkHost, flowMap: flowMap };
 }
 
-module.exports = { makeTargetService, _dupeDecision: dupeDecision, _dedupeSwitchOn: dedupeSwitchOn };
+module.exports = { CreateTargetSiteService, _dupeDecision: dupeDecision, _dedupeSwitchOn: dedupeSwitchOn };

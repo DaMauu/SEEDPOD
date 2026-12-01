@@ -4,13 +4,13 @@ const fs = require('fs');
 const path = require('path');
 const { openDB } = require('../infra/db');
 const { CreateSearchService } = require('../features/crawl/service');
-const { makeTarget } = require('../features/publish/target');
-const { makePublisher } = require('../features/publish/service');
+const { CreateTargetSite } = require('../features/publish/target');
+const { CreatePublisher } = require('../features/publish/service');
 const { makeRelease } = require('../features/publish/release');
 const { makeScheduler } = require('../features/scheduler/service');
 const { makeQb } = require('../features/downloaders/qb');
 const watchClient = require('../infra/clients/watch');
-const { makeTargetService } = require('../features/publish/target-service');
+const { CreateTargetSiteService } = require('../features/publish/target-service');
 const imagehost = require('../features/media/imagehost');
 const flowConfig = require('../features/settings/flow-config');
 const screen = require('../features/screen/service');
@@ -50,11 +50,11 @@ function createCore(opts) {
     }
   };
   ctx.crawl = CreateSearchService(ctx);
-  ctx.target = makeTarget(ctx);
-  ctx.publisher = makePublisher(ctx);
+  ctx.target = CreateTargetSite(ctx);
+  ctx.publisher = CreatePublisher(ctx);
   ctx.release = makeRelease(ctx);
   ctx.scheduler = makeScheduler(ctx, { crawl: ctx.crawl, screen: screen, publish: ctx.publisher, release: ctx.release });
-  ctx.targetService = makeTargetService(ctx, ctx.target);
+  ctx.targetService = CreateTargetSiteService(ctx, ctx.target);
 
   function counts() {
     const n = t => { const r = one('SELECT COUNT(*) AS n FROM ' + t); return r ? r.n : 0; };

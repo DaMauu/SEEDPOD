@@ -124,7 +124,7 @@ function matchCats(options) { return matchCatsDetailed(options).cat; }
 
 module.exports = function (app, ctx) {
   const { DATA_DIR, ok, bad } = ctx;
-  const target = require('../features/publish/target').makeTarget(ctx);
+  const target = require('../features/publish/target').CreateTargetSite(ctx);
   const siteStore = require('../features/sites/store')(DATA_DIR);
   const presets = require('../features/presets/store')(DATA_DIR);
 

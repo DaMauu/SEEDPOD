@@ -37,7 +37,8 @@ function parseTotalPages(html) {
 }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, Math.max(0, ms)); }); }
 
-function catListFromCats(cats) {
+// SearchCategoryListFromCats: 把站点分类对象展开成搜索用分类列表。
+function SearchCategoryListFromCats(cats) {
   if (!cats || typeof cats !== 'object') return [];
   const out = [];
   Object.keys(cats).forEach(function (p) {
@@ -121,13 +122,13 @@ function CreateSearchService(ctx) {
     if (!def.engine || def.engine === '?') return { err: { code: 'NO_ENGINE', message: '这个站还没识别出引擎' } };
     const cookie = cookieOf(host);
     if (!cookie) return { err: { code: 'NO_COOKIE', message: '这个站还没导入 cookie' } };
-    let catMap = Array.isArray(def.catList) ? def.catList
+    let SearchCategoryList = Array.isArray(def.catList) ? def.catList
       : (Array.isArray(def.catMap) ? def.catMap
         : (def.catMap && typeof def.catMap === 'object'
           ? Object.keys(def.catMap).map(function (k) { return { id: def.catMap[k], label: k }; })
-          : catListFromCats(def.cats)));
+          : SearchCategoryListFromCats(def.cats)));
     const seenCat = {};
-    catMap = catMap.filter(function (x) { if (!x || x.id == null) return false; const k = String(x.id); if (seenCat[k]) return false; seenCat[k] = true; return true; });
+    SearchCategoryList = SearchCategoryList.filter(function (x) { if (!x || x.id == null) return false; const k = String(x.id); if (seenCat[k]) return false; seenCat[k] = true; return true; });
     /* 流程页勾选的分类：只抓选中的 id；没选过就全抓 */
     let siteTypes = Array.isArray(def.types) ? def.types.map(String).filter(Boolean) : [];
     /* 流程页勾选的类型优先；站点里绑了全部分类，也不能绕过预选 */
@@ -139,18 +140,18 @@ function CreateSearchService(ctx) {
       return { err: { code: 'NO_CATEGORY_TYPES', message: '流程页选的类型和这个站没有交集；先选类型并保存' } };
     }
     {
-      const filtered = catMap.filter(function (x) { return siteTypes.indexOf(typeOf(x.label)) >= 0 || siteTypes.indexOf(String(x.label)) >= 0; });
+      const filtered = SearchCategoryList.filter(function (x) { return siteTypes.indexOf(typeOf(x.label)) >= 0 || siteTypes.indexOf(String(x.label)) >= 0; });
       if (!filtered.length) {
         return { err: { code: 'NO_CATEGORY_MATCH', message: '流程页选的类型在站点分类里没匹配到：' + siteTypes.join('/') } };
       }
-      catMap = filtered;
-      if (ctx.logEvent) ctx.logEvent('info', '抓取', host + ' · 类型 ' + siteTypes.join('/') + ' · ' + catMap.length + ' 个分类');
+      SearchCategoryList = filtered;
+      if (ctx.logEvent) ctx.logEvent('info', '抓取', host + ' · 类型 ' + siteTypes.join('/') + ' · ' + SearchCategoryList.length + ' 个分类');
     }
-    const catLabelById = {};
-    catMap.forEach(function (x) { catLabelById[String(x.id)] = String(x.label || x.purpose || ''); });
+    const SearchCategoryLabelById = {};
+    SearchCategoryList.forEach(function (x) { SearchCategoryLabelById[String(x.id)] = String(x.label || x.purpose || ''); });
     const hasCat = opts.catIdx !== undefined && opts.catIdx !== '' && Number(opts.catIdx) >= 0;
     const catIdx = hasCat ? Math.max(0, Number(opts.catIdx) || 0) : 0;
-    const ids = catMap.length ? (hasCat ? [catMap[Math.max(0, Math.min(catMap.length - 1, catIdx))].id] : catMap.map(function (x) { return x.id; })) : [];
+    const ids = SearchCategoryList.length ? (hasCat ? [SearchCategoryList[Math.max(0, Math.min(SearchCategoryList.length - 1, catIdx))].id] : SearchCategoryList.map(function (x) { return x.id; })) : [];
     let url0 = buildSiteSearchUrl(def, ids, '', presets);
     const lim = limitsOf(host);
     const state = readState();
@@ -209,7 +210,7 @@ function CreateSearchService(ctx) {
     let items = rows.slice(0, limit).map(function (r) {
       const rawCatName = String(r.catName || '');
       const catId = String(r.catId || (/^\d+$/.test(rawCatName) ? rawCatName : ''));
-      const catLabel = catLabelById[catId] || (rawCatName && !/^\d+$/.test(rawCatName) ? rawCatName : '');
+      const catLabel = SearchCategoryLabelById[catId] || (rawCatName && !/^\d+$/.test(rawCatName) ? rawCatName : '');
       /* 只选了一个类型、列表又不给分类时，按本次请求的类型标记，避免整批变成未分类 */
       const inferredCat = !catId && !catLabel && siteTypes.length === 1 ? siteTypes[0] : '';
       /* 列表页没给下载链接时，用站点自己的 downloadLink 模板补 */
@@ -241,7 +242,7 @@ function CreateSearchService(ctx) {
       const allowedIds = new Set(ids.map(String));
       const before = items.length;
       items = items.filter(function (it) {
-        const label = String(it.catName || catLabelById[it.cat] || '');
+        const label = String(it.catName || SearchCategoryLabelById[it.cat] || '');
         const t = typeOf(label);
         if (t) return allowedTypes.has(t);
         if (it.cat) return allowedIds.has(String(it.cat));
@@ -489,7 +490,7 @@ function CreateSearchService(ctx) {
       ctx.logEvent('info', '抓取', bits.join(' · '));
     }
     return { host: host, url: url, page: page, status: status, ms: Date.now() - t0, rows: rows.length, stored: items.length, total: totalItems, totalPages: totalPages, limit: limit,
-      categoryId: ids[0] || '', categories: catMap.length, added: out.added, updated: out.updated, skipped: out.skipped,
+      categoryId: ids[0] || '', categories: SearchCategoryList.length, added: out.added, updated: out.updated, skipped: out.skipped,
       pageKey: rows.length ? (String(rows[0].id || '') + '|' + String(rows[rows.length - 1].id || '') + '|' + rows.length) : '', nextPage: rec.page + 1, daily: { day: rec.day, count: rec.dayCount }, rotated: false, window: { minutes: Math.round(lim.windowMs / 60000), count: rec.count, max: lim.maxPerWindow }, nextAllowedMs: lim.listGapMs, detail: detail };
   }
 

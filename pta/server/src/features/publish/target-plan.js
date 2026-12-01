@@ -5,7 +5,8 @@ const targetDefaults = require('./target-defaults');
 const mediainfo = require('../media/mediainfo');
 const { composeSubtitle, expand, hideContent, stripHide, infoFieldKey, descrFieldKey } = require('./target-html');
 
-function makePlan(deps) {
+// CreatePublishPlan: 生成发布计划，决定目标站、分类、标题和字段。
+function CreatePublishPlan(deps) {
   const resolve = deps.resolve;
   const ctx = deps.ctx;
   const one = deps.one;
@@ -233,4 +234,4 @@ function makePlan(deps) {
   return { plan: plan };
 }
 
-module.exports = { makePlan };
+module.exports = { CreatePublishPlan };

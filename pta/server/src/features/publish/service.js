@@ -11,7 +11,8 @@ const { IsTargetReady } = require('./release-gates');
 const publishLock = require('../../infra/upload-lock');
 const urlGuard = require('../../infra/url-guard');
 
-function makePublisher(ctx) {
+// CreatePublisher: 创建发布服务，串联查重、目标站上传和下载器注入。
+function CreatePublisher(ctx) {
   const { db, one, all, DATA_DIR, jparse } = ctx;
   const cookieStore = require('../sites/credentials')(DATA_DIR);
   const qb = makeQb(DATA_DIR);
@@ -323,4 +324,4 @@ function makePublisher(ctx) {
   return { publishItem, injectPlan, ensureSource, fetchTorrent };
 }
 
-module.exports = { makePublisher };
+module.exports = { CreatePublisher };

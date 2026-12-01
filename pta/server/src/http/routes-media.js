@@ -4,11 +4,11 @@ const fs = require('fs');
 const path = require('path');
 const media = require('../features/media/service');
 const qb = require('../features/downloaders/qb');
-const { makeTarget } = require('../features/publish/target');
+const { CreateTargetSite } = require('../features/publish/target');
 
 module.exports = function (app, ctx) {
   const { DATA_DIR, one, all, jparse, ok, bad } = ctx;
-  const target = makeTarget(ctx);
+  const target = CreateTargetSite(ctx);
   const ROOT = path.resolve(require('../infra/env').read('MEDIA_ROOT','PTA_MEDIA_ROOT') || path.join(DATA_DIR, 'media'));
   try { fs.mkdirSync(ROOT, { recursive: true, mode: 0o700 }); } catch (e) { console.warn('[seedpod] ignored:', e && e.message ? e.message : e) }
 

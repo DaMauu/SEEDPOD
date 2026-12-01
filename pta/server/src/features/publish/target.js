@@ -3,9 +3,9 @@
    没有映射就停下，不猜。真提交必须显式打开 realPublish。 */
 const { makeQb } = require('../downloaders/qb');
 const { makeDiscovery } = require('./target-discovery');
-const { makePlan } = require('./target-plan');
+const { CreatePublishPlan } = require('./target-plan');
 const { makeSubmit } = require('./target-submit');
-const { makeTargetPages } = require('./target-pages');
+const { CreateTargetSitePages } = require('./target-pages');
 const { makeRequestQueue } = require('../../infra/request-queue');
 const urlGuard = require('../../infra/url-guard');
 const { catMapOf, composeSubtitle, expand, hideContent, stripHide, infoFieldKey, descrFieldKey,
@@ -51,7 +51,8 @@ function readJson(file) {
 }
 function safeHost(host) { return /^[a-z0-9][a-z0-9.-]*$/i.test(String(host || '')); }
 
-function makeTarget(ctx) {
+// CreateTargetSite: 创建目标站对象，负责分类映射、表单字段和站点登录状态。
+function CreateTargetSite(ctx) {
   const { DATA_DIR, one, db } = ctx;
   const cookieStore = require('../sites/credentials')(DATA_DIR);
   const siteStore = require('../sites/store')(DATA_DIR);
@@ -90,8 +91,8 @@ function makeTarget(ctx) {
   }
 
   const { discoverAnnounce, announceCandidates } = makeDiscovery({ resolve: resolve, cookieOf: cookieOf, dataDir: DATA_DIR });
-  const { plan } = makePlan({ resolve: resolve, ctx: ctx, one: one });
-  const { torrentMeta, deleteTorrent, fetchDetailsInfo, fetchDetailsTorrent, detectUploadForm } = makeTargetPages({ resolve: resolve, cookieOf: cookieOf, throttle: throttle, ctx: ctx, qb: qb });
+  const { plan } = CreatePublishPlan({ resolve: resolve, ctx: ctx, one: one });
+  const { torrentMeta, deleteTorrent, fetchDetailsInfo, fetchDetailsTorrent, detectUploadForm } = CreateTargetSitePages({ resolve: resolve, cookieOf: cookieOf, throttle: throttle, ctx: ctx, qb: qb });
   const { submit, verify, fetchSourceTorrent } = makeSubmit({ throttle: throttle, resolve: resolve, plan: plan, cookieOf: cookieOf, one: one, ctx: ctx, torrentMeta: torrentMeta, textOf: textOf, downloadLinksFromDetails: downloadLinksFromDetails, isDeletedPageText: isDeletedPageText });
 
   /* 目标站请求队列：所有站共用一个队列，一次只发一个请求，默认间隔 8 秒（±20% 抖动）。
@@ -152,4 +153,4 @@ function makeTarget(ctx) {
     deleteTorrent: deleteTorrent, fetchDetailsInfo: fetchDetailsInfo, discoverAnnounce: discoverAnnounce, announceCandidates: announceCandidates, fetchDetailsTorrent: fetchDetailsTorrent, fetchSourceTorrent: fetchSourceTorrent, torrentMeta: torrentMeta, cookieOf: cookieOf };
 }
 
-module.exports = { makeTarget, ENGINES };
+module.exports = { CreateTargetSite, ENGINES };

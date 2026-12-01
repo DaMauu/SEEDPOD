@@ -9,8 +9,8 @@ const collage = require('../features/media/collage');
 const jsonFile = require('../infra/json-file');
 const { makeErrorStats } = require('../features/logs/error-stats');
 const { makeFailureQueue } = require('../features/logs/failure-queue');
-const { makeTarget } = require('../features/publish/target');
-const { makeTargetService } = require('../features/publish/target-service');
+const { CreateTargetSite } = require('../features/publish/target');
+const { CreateTargetSiteService } = require('../features/publish/target-service');
 const { dedupeItem, hostsOf } = require('../features/screen/dedupe-item');
 const { tx } = require('../infra/db');
 
@@ -22,7 +22,7 @@ module.exports = function (app, ctx) {
   const readPreset = () => { const out = {}; siteStore.list().forEach(function (s) { const cats = s.search.cats || {}; const confirmed = Object.keys(cats).some(function (k) { return (cats[k] || []).length > 0; }); out[s.host] = { engine: s.engine, cats: cats, catLabels: s.search.catLabels || {}, types: s.search.types || [], source: 'site-json', confirmed: confirmed }; }); return out; };
   const errorStats = makeErrorStats(ctx);
   const failureQueue = makeFailureQueue(ctx);
-  const targetService = makeTargetService(ctx, makeTarget(ctx));
+  const targetService = CreateTargetSiteService(ctx, CreateTargetSite(ctx));
 
   app.get('/api/errors', async (req) => ok(errorStats.snapshot(req.query.limit)));
 

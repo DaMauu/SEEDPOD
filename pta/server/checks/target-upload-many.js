@@ -3,7 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { openDB } = require('../src/infra/db');
-const { makeTargetService } = require('../src/features/publish/target-service');
+const { CreateTargetSiteService } = require('../src/features/publish/target-service');
 const uploadLock = require('../src/infra/upload-lock');
 const { makeTorrent } = require('./target-mock');
 
@@ -49,7 +49,7 @@ function makeService(opts) {
     detectUploadForm: async function () { return { ok: false, code: 'NO_FORM' }; },
     fetchSourceTorrent: async function () { return { err: 'fixture no source' }; }
   };
-  return makeTargetService({ db: db, one: one, all: all, jparse: jparse, DATA_DIR: DATA, allowReal: function () { return true; }, logEvent: function () {} }, target);
+  return CreateTargetSiteService({ db: db, one: one, all: all, jparse: jparse, DATA_DIR: DATA, allowReal: function () { return true; }, logEvent: function () {} }, target);
 }
 const body = (id, hosts) => ({ queueId: id, targets: hosts, torrentBase64: torrent.toString('base64'), dryRun: false, preCheckDupe: false, verify: false });
 

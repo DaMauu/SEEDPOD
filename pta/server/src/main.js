@@ -484,7 +484,7 @@ async function build() {
   require('./http/routes-extra')(app, ctx);
 
   require('./features/scheduler/pipeline').loadSteps();
-  const publisher = require('./features/publish/service').makePublisher(ctx);
+  const publisher = require('./features/publish/service').CreatePublisher(ctx);
   ctx.publisher = publisher;
   ctx.scheduler = require('./features/scheduler/service').makeScheduler(ctx, {
     crawl: ctx.crawl,

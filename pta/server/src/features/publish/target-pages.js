@@ -17,7 +17,7 @@ function formActionPath(action, base, formPath) {
   }
 }
 
-function makeTargetPages(deps) {
+function CreateTargetSitePages(deps) {
   const resolve = deps.resolve;
   const cookieOf = deps.cookieOf;
   const throttle = deps.throttle;
@@ -279,4 +279,4 @@ function makeTargetPages(deps) {
   return { torrentMeta, deleteTorrent, fetchDetailsInfo, fetchDetailsTorrent, detectUploadForm };
 }
 
-module.exports = { makeTargetPages };
+module.exports = { CreateTargetSitePages };

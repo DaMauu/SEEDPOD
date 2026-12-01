@@ -1,10 +1,10 @@
 /* 调度器：按固定间隔跑抓取 → 送审 → 终审 → 发布；默认关，真抓/真发仍受各自开关约束。 */
 const flowConfig = require('../settings/flow-config');
 const errors = require('../../shared/errors');
-const { makeCrossseed } = require('../publish/crossseed');
+const { CreateCrossSeed } = require('../publish/crossseed');
 const pipeline = require('./pipeline');
-const { makeTarget } = require('../publish/target');
-const { makeTargetService } = require('../publish/target-service');
+const { CreateTargetSite } = require('../publish/target');
+const { CreateTargetSiteService } = require('../publish/target-service');
 const { makeMetaFill } = require('../media/meta-fill');
 const { CreatePublishStep } = require('./publish');
 const { makeRetryPhases } = require('./retry');
@@ -15,9 +15,9 @@ const { makeDedupePhase } = require('./dedupe');
 const { makeReviewPhase } = require('./review');
 function makeScheduler(ctx, deps) {
   const { one, all, jparse } = ctx;
-  const crossseed = makeCrossseed(ctx);
-  const target = makeTarget(ctx);
-  const targetService = makeTargetService(ctx, target);
+  const crossseed = CreateCrossSeed(ctx);
+  const target = CreateTargetSite(ctx);
+  const targetService = CreateTargetSiteService(ctx, target);
   const metaFill = makeMetaFill(ctx);
   let timer = null;
   let running = false;

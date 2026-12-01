@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.7.790 · 2026-12-01
+
+### 第二批命名与数据清理
+- 发布/上传/目标站工厂改名：`CreateTargetSite`、`CreateTargetSiteService`、`CreatePublisher`、`CreatePublishPlan`、`CreateUploadTarget`、`CreateCrossSeed`，并补用途注释。
+- 抓取内部变量改为 `SearchCategoryList` / `SearchCategoryLabelById`，函数改为 `SearchCategoryListFromCats`；存储字段 `catMap` 保留兼容，注释写清含义。
+- 清空 catalog / queue / published 旧数据；站点 306、凭据 205、下载器和设置保留。
+- 全量检查通过。
+
 ## v0.7.789 · 2026-12-01
 
 ### 第一批命名与文本归一

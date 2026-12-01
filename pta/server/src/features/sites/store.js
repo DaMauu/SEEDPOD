@@ -46,7 +46,8 @@ function makeSiteStore(dataDir, opts) {
 
   /* ---------- 新结构 <-> 内部旧结构 ----------
      文件只写 meta / search / publish / settings(+extra)；
-     程序内部继续用 name / cats / catMap / filters，避免抓取和发布改一遍。 */
+     程序内部继续用 name / cats / catMap / filters，避免抓取和发布改一遍。
+     catMap 是存储字段，意思是“站点分类对照表”（SearchCategoryMap），为兼容旧 JSON 暂不改名。 */
   function uploadOf(u0) {
     const u = u0 && typeof u0 === 'object' ? u0 : {};
     const out = {

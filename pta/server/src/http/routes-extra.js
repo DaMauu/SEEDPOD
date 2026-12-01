@@ -2,8 +2,8 @@
 const fs = require('fs');
 const path = require('path');
 const form = require('../infra/form');
-const { makeTarget } = require('../features/publish/target');
-const { makeTargetService } = require('../features/publish/target-service');
+const { CreateTargetSite } = require('../features/publish/target');
+const { CreateTargetSiteService } = require('../features/publish/target-service');
 const { hostsOf } = require('../features/screen/dedupe-item');
 const queueBulk = require('../features/queue/bulk');
 const queueBulkPublish = require('../features/queue/bulk-publish');
@@ -11,7 +11,7 @@ const queueBulkPublish = require('../features/queue/bulk-publish');
 module.exports = function (app, ctx) {
   const { db, one, all, ok, bad, jparse, DATA_DIR } = ctx;
   const now = () => new Date().toISOString();
-  const targetService = makeTargetService(ctx, makeTarget(ctx));
+  const targetService = CreateTargetSiteService(ctx, CreateTargetSite(ctx));
 
   /* 上传表单识别：只解析用户贴进来的本地 HTML，不联网。 */
   app.post('/api/form/parse', async (req, reply) => {

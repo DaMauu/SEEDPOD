@@ -3,7 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { openDB } = require('../src/infra/db');
-const { makePublisher } = require('../src/features/publish/service');
+const { CreatePublisher } = require('../src/features/publish/service');
 const lock = require('../src/infra/upload-lock');
 
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-publock-'));
@@ -18,7 +18,7 @@ const ctx = {
   DATA_DIR: DATA,
   allowReal: function () { return true; }
 };
-const publisher = makePublisher(ctx);
+const publisher = CreatePublisher(ctx);
 const results = [];
 function check(name, fn) {
   return Promise.resolve().then(fn).then(function () { results.push([true, name, '']); })

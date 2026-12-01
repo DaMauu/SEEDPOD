@@ -6,18 +6,18 @@ const flowConfig = require('../features/settings/flow-config');
 const torrentClean = require('../features/publish/torrent-clean');
 const mediainfo = require('../features/media/mediainfo');
 const { failuresOf, isDead } = require('../features/logs/failure-queue');
-const { makeTarget } = require('../features/publish/target');
+const { CreateTargetSite } = require('../features/publish/target');
 const stage = require('../features/queue/stage');
-const { makeTargetService } = require('../features/publish/target-service');
+const { CreateTargetSiteService } = require('../features/publish/target-service');
 const { setVerify } = require('../features/publish/target-upload');
-const { makeCrossseed } = require('../features/publish/crossseed');
+const { CreateCrossSeed } = require('../features/publish/crossseed');
 const uploadLock = require('../infra/upload-lock');
 
 module.exports = function (app, ctx) {
   const { db, one, ok, bad, jparse } = ctx;
-  const target = makeTarget(ctx);
-  const targetService = makeTargetService(ctx, target);
-  const crossseed = makeCrossseed(ctx);
+  const target = CreateTargetSite(ctx);
+  const targetService = CreateTargetSiteService(ctx, target);
+  const crossseed = CreateCrossSeed(ctx);
   const now = () => new Date().toISOString();
 
   function loadQueue(id) {

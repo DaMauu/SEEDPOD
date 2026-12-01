@@ -3,7 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { openDB } = require('../src/infra/db');
-const { makeCrossseed } = require('../src/features/publish/crossseed');
+const { CreateCrossSeed } = require('../src/features/publish/crossseed');
 
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-crossseed-'));
 const FILE = path.join(DATA, 'target.torrent');
@@ -36,7 +36,7 @@ const ctx = {
   DATA_DIR: DATA,
   qb: qb
 };
-const crossseed = makeCrossseed(ctx);
+const crossseed = CreateCrossSeed(ctx);
 const results = [];
 function check(name, fn) {
   return Promise.resolve().then(fn).then(function () { results.push([true, name, '']); })

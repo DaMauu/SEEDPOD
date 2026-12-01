@@ -1,7 +1,7 @@
 /* target-pages 会话失效：200 登录页、302 跳登录、删除后回查被跳登录。
    全部走本地 mock，不发真实站点请求。 */
 const http = require('http');
-const { makeTargetPages } = require('../src/features/publish/target-pages');
+const { CreateTargetSitePages } = require('../src/features/publish/target-pages');
 
 const results = [];
 function check(name, fn) {
@@ -27,7 +27,7 @@ const server = http.createServer(function (req, res) {
 (async function () {
   await new Promise(function (r) { server.listen(0, '127.0.0.1', r); });
   const base = 'http://127.0.0.1:' + server.address().port;
-  const target = makeTargetPages({
+  const target = CreateTargetSitePages({
     resolve: function () { return { base: base, upload: { formPath: '/upload.php', path: '/takeupload.php' } }; },
     cookieOf: function () { return { cookie: 'sid=expired' }; },
     throttle: async function () { return { ok: true }; },
