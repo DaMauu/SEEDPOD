@@ -17,6 +17,7 @@
 - 自检：205 个有 cookie 的站，107 可用；41 登录跳转、24 路径 404、14 Cloudflare、9 网络失败、6 未识别、5 其他 5xx。
 - 数据：catalog / queue / published 已清空；站点 306、凭据 205、下载器和设置保留，等待重新抓取。
 - 真实发布：只允许猫测试站；当前目标站是猫测试站，`testOnly=true`，`realPublish=false`。猫测试站可直接真发，测完删除目标站种子和本地测试记录。
+- 真发演练（2026-12-02）：已走到 qB 注入，qB 校验到种子；目标站上传未发生，因为 `/api/publish/:id` 只做下载器注入，目标上传要求源种下载完成。已删除 qB 测试种、缓存和本地测试记录；`realPublish` 已恢复 false。
 - 后台：回填任务已全部停止。
 - 代码：已回滚到 0.7.793；移除一键发布、自动方案和模式切换，保留目标版本与自定义流程。
 - Telegram：动态进度卡已改为百分比；进度文件 `~/.config/opencode/live-progress.json`，用 `scripts/set-progress.js` 更新，过期自动回退“工作中”。
