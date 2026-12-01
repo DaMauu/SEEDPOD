@@ -34,6 +34,20 @@
 - 安全关键审查：`opencode-go/gemini-4-argon#high`
 - 前端视觉/交互：`opencode-go/gemini-4-argon#high`
 
+## 可用性实测
+
+2026-12-02 用最小请求逐个实际调用，全部 `exit=0` 并返回 `OK`：
+
+- `opencode-go/gemini-4-argon#high`
+- `opencode-go/deepseek-v4-pro#max`
+- `opencode-go/deepseek-v4-pro#high`
+- `opencode-go/qwen4-max#xhigh`
+- `opencode-go/kimi-k3.1-pro#max`
+- `opencode-go/deepseek-v4.1-flash#high`
+- `opencode-go/hy4-flash#high`
+
+这证明当前订阅下这些模型/档位可用，不代表额度无限；后续调用仍受套餐额度限制。
+
 ## 调整方法
 
 1. 同一个任务在两个 worktree 里让两个模型各写一版。
