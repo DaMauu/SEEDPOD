@@ -1,16 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-01 18:50（当前 v0.7.793（已回滚）；新窗口先读「当前交接」）
+最后更新：2026-12-02 19:30（当前 v0.7.798；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.793`，已推送并部署；探活返回 0.7.793。
-- 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`。
-- 线上：`0.7.793`，catalog / queue / published 已清空，sites 306、credentials 205。
+- 版本：`0.7.798`，提交待推；检查通过后推送部署。
+- 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`；任务结构：`pta/docs/AUTO-PUBLISH-TASKS.md`。
+- 线上：当前为 0.7.793；部署 0.7.798 后补探活结果。
 - 主循环演练（2026-12-02）：来源站抓 1 页 100 条 → 目标版本全部时入库 5 条 → 初筛 2 条 → 目标测试站查重 2 条（1 次请求，均保留）→ 终审 2 条 ready → 预览字段正常 → 注入演练“会通过 qB 加种”，未真发布。BDInfo 临时关闭后已恢复；测试词条已清空。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.793）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.798）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -19,7 +19,7 @@
 - 真实发布：只允许猫测试站；当前目标站是猫测试站，`testOnly=true`，`realPublish=false`。猫测试站可直接真发，测完删除目标站种子和本地测试记录。
 - 真发演练（2026-12-02）：已走到 qB 注入，qB 校验到种子；目标站上传未发生，因为 `/api/publish/:id` 只做下载器注入，目标上传要求源种下载完成。已删除 qB 测试种、缓存和本地测试记录；`realPublish` 已恢复 false。
 - 后台：回填任务已全部停止。
-- 代码：已回滚到 0.7.793；移除一键发布、自动方案和模式切换，保留目标版本与自定义流程。
+- 代码：0.7.798 已落 `tasks` / `task_events` 表、状态机和事件记录；一键发布/自动方案已移除。
 - Telegram：动态进度卡已改为百分比；进度文件 `~/.config/opencode/live-progress.json`，用 `scripts/set-progress.js` 更新，过期自动回退“工作中”。
 
 ### 最近做完

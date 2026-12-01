@@ -145,6 +145,7 @@ run cli cli.js
 run resume resume.js
 run sidecar sidecar.js
 run stage stage.js
+run tasks-store tasks-store.js
 run notify notify.js
 run_web web build.js
 

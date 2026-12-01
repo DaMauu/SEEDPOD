@@ -30,6 +30,18 @@ function openDB(file) {
     CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, level TEXT, src TEXT, msg TEXT);
     CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user TEXT, expires_at INTEGER);
     CREATE TABLE IF NOT EXISTS upload_locks (key TEXT PRIMARY KEY, owner TEXT, expires_at INTEGER);
+    CREATE TABLE IF NOT EXISTS tasks (
+      id TEXT PRIMARY KEY, type TEXT NOT NULL, parent_id TEXT, queue_id TEXT, catalog_id TEXT,
+      site TEXT, target_host TEXT, state TEXT NOT NULL, data TEXT NOT NULL, created_at TEXT, updated_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_tasks_type_state ON tasks(type, state);
+    CREATE INDEX IF NOT EXISTS idx_tasks_parent ON tasks(parent_id);
+    CREATE INDEX IF NOT EXISTS idx_tasks_queue ON tasks(queue_id);
+    CREATE TABLE IF NOT EXISTS task_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, task_id TEXT NOT NULL, at TEXT,
+      from_state TEXT, to_state TEXT, code TEXT, message TEXT, data TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_task_events_task ON task_events(task_id, id);
     CREATE INDEX IF NOT EXISTS idx_sessions_exp ON sessions(expires_at);
     CREATE INDEX IF NOT EXISTS idx_logs_ts ON logs(ts);
   `);
