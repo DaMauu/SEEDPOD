@@ -11,7 +11,10 @@ const LABEL_TO_KEY = {
   'WEBRip': 'webrip',
   'HDTV': 'hdtv',
   'DVD': 'dvd',
-  'Blu-ray': 'bluray'
+  'Blu-ray': 'bluray',
+  '无损音乐': 'lossless_music',
+  'Win游戏': 'windows_game',
+  'TXT书籍': 'txt_book'
 };
 
 function LabelOf(row) {
@@ -42,11 +45,31 @@ function FromSets(sets) {
 function MediumOf(item) {
   const it = item || {};
   if (it.release && it.release.medium) return String(it.release.medium);
-  return String(ReleaseInfo.parse(it.title || '', { catName: it.catName || it.category, tags: it.tags }).medium || '');
+  return String(ReleaseInfo.parse(it.title || '', { SearchCategoryName: it.SearchCategoryName || it.category, tags: it.tags }).medium || '');
+}
+function TextOf(item) {
+  const it = item || {};
+  return [it.title, it.tags, it.SearchCategoryName, it.category, it.descr, it.intro].filter(Boolean).join(' ');
 }
 function Match(item, target) {
   const t = target || { label: '全部', key: '' };
   if (!t.key) return { ok: true, reason: 'ALL', message: '' };
+  const text = TextOf(item);
+  if (t.key === 'lossless_music') {
+    return /\b(flac|alac|wav|dsd|ape|wv|aiff)\b/i.test(text)
+      ? { ok: true, reason: 'IN_TARGET', message: '' }
+      : { ok: false, reason: 'OUT_OF_TARGET', message: '不是无损音乐' };
+  }
+  if (t.key === 'windows_game') {
+    return /\b(windows|win32|win64|steam|gog|pc)\b/i.test(text)
+      ? { ok: true, reason: 'IN_TARGET', message: '' }
+      : { ok: false, reason: 'OUT_OF_TARGET', message: '不是 Win 平台游戏' };
+  }
+  if (t.key === 'txt_book') {
+    return /(^|[\s.\[\]_-])txt([\s.\[\]_-]|$)/i.test(text)
+      ? { ok: true, reason: 'IN_TARGET', message: '' }
+      : { ok: false, reason: 'OUT_OF_TARGET', message: '不是 TXT 书籍' };
+  }
   const medium = MediumOf(item);
   if (!medium) return { ok: false, unknown: true, reason: 'NO_MEDIUM', message: '词条缺媒介' };
   if (medium === t.key) return { ok: true, reason: 'IN_TARGET', message: '' };

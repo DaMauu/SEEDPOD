@@ -14,27 +14,27 @@ module.exports = [
     id: 'music-lossless',
     label: '无损音乐',
     hint: '只收无损音频，目标站同版本已有就跳过',
-    targetVersion: '全部',
+    targetVersion: '无损音乐',
     types: ['音乐'],
     max: 20,
-    enabled: false
+    enabled: true
   },
   {
     id: 'game-windows',
     label: 'Win 游戏',
     hint: '只收 Windows 平台游戏',
-    targetVersion: '全部',
+    targetVersion: 'Win游戏',
     types: ['游戏'],
     max: 20,
-    enabled: false
+    enabled: true
   },
   {
     id: 'book-txt',
     label: 'TXT 书籍',
     hint: '只收 txt 电子书',
-    targetVersion: '全部',
+    targetVersion: 'TXT书籍',
     types: ['电子书'],
     max: 20,
-    enabled: false
+    enabled: true
   }
 ];

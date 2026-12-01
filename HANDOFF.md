@@ -1,14 +1,14 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-01 16:30（当前 v0.7.794；新窗口先读「当前交接」）
+最后更新：2026-12-01 17:30（当前 v0.7.795；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.794`，已推送并部署；探活返回 0.7.794。
-- 线上：`0.7.794`，catalog / queue / published 已清空，sites 306、credentials 205。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.794）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 版本：`0.7.795`，已推送并部署；探活返回 0.7.795。
+- 线上：`0.7.795`，catalog / queue / published 已清空，sites 306、credentials 205。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.795）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -99,6 +99,7 @@
 77. 文本归一覆盖上传表单、目标站分类、搜索预设、站点映射和初筛同片判断。
 78. 目标版本成为唯一入口：抓取/初筛/发布共用；删除发布范围与抓取快照。
 79. 一键发布入口：原盘电影演练/自动发布；无损音乐/Win游戏/TXT书标开发中；默认一键，自定义流程按需切换。
+80. 三个一键方案启用：无损格式、Win 平台、TXT 格式筛选；目标版本选项同步补齐。
 
 ### 体检结论（只记事实）
 
