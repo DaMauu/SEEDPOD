@@ -14,6 +14,7 @@
 | 需求官 | `requirements-officer` | 四要素、缺口、验收，不写代码 |
 | 前端统筹 | `frontend-lead` | 页面/组件/交互方案，只读 |
 | 后端统筹 | `backend-lead` | 接口/数据/调度/发布方案，只读 |
+| 架构反方 | `architecture-critic` | 只挑方案错误、假设和风险，必须给证据 |
 | 质量审查 | `quality-reviewer` | diff、回归、边界、测试缺口，只审不改 |
 | 安全审查 | `security-auditor` | 登录、密钥、cookie、SSRF、注入、上传，只读 |
 
@@ -33,7 +34,9 @@
 
 - 一个子智能体只做一个任务，任务卡写清输入、输出、可改文件、验收命令、停止条件。
 - 读代码用 `explore` 或对应 lead；写代码用 implementer。
-- 并行改代码必须一人一个 worktree，同一文件只能一个人改。
+- 写代码串行：当前一次只开一个 implementer；主控先建 worktree，子智能体在指定 worktree 干活，同一文件只能一个人改。
+- 所有 agent 禁止读 `data/**`、`setting.env`、`cookies*.json`、`.secret`、日志；实现层 shell 只允许构建、检查和 git 只读。
+- 敏感数据隔离靠 worktree/独立用户，不能只靠 read 黑名单；shell 白名单是第二道门。
 - 执行层不自己批准自己；审查由另一角色做。
 - 合并、发版、回滚只放主控。
 - 每个角色开始先读 `AGENTS.md`、`HANDOFF.md`、`pta/docs/PRODUCT-NORTH-STAR.md`。

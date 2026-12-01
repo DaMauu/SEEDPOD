@@ -3,6 +3,36 @@ description: 安全审查：登录、会话、密钥、cookie、SSRF、路径/�
 mode: subagent
 model: opencode-go/kimi-k3.1-pro#max
 permissions:
+  - action: read
+    resource: "data/**"
+    effect: deny
+  - action: read
+    resource: "**/data/**"
+    effect: deny
+  - action: read
+    resource: "**/.secret"
+    effect: deny
+  - action: read
+    resource: "**/setting.env"
+    effect: deny
+  - action: read
+    resource: "**/cookies*.json"
+    effect: deny
+  - action: read
+    resource: "**/*.log"
+    effect: deny
+  - action: glob
+    resource: "data/**"
+    effect: deny
+  - action: glob
+    resource: "**/data/**"
+    effect: deny
+  - action: grep
+    resource: "data/**"
+    effect: deny
+  - action: grep
+    resource: "**/data/**"
+    effect: deny
   - action: edit
     resource: "*"
     effect: deny

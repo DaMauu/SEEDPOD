@@ -17,6 +17,7 @@
 | 需求官 | `requirements-officer` | `opencode-go/gemini-4-argon#high` | 四要素、缺口、验收 |
 | 前端统筹 | `frontend-lead` | `opencode-go/gemini-4-argon#high` | 页面/组件/交互方案 |
 | 后端统筹 | `backend-lead` | `opencode-go/deepseek-v4-pro#max` | 接口/数据/调度方案 |
+| 架构反方 | `architecture-critic` | `opencode-go/qwen4-max#xhigh` | 只挑方案错误、假设和风险 |
 | 前端实现 | `frontend-implementer` | `opencode-go/gemini-4-argon#high` | 只改指定前端文件 |
 | 后端实现 | `backend-implementer` | `opencode-go/deepseek-v4-pro#max` | 只改指定后端文件 |
 | 测试作者 | `test-author` | `opencode-go/deepseek-v4-pro#high` | 只补检查和夹具 |
@@ -47,6 +48,8 @@
 - `opencode-go/hy4-flash#high`
 
 这证明当前订阅下这些模型/档位可用，不代表额度无限；后续调用仍受套餐额度限制。
+
+`architecture-critic` 已用实际只读任务跑过一次，能按主线文档输出职责和检查项，未改文件、未跑命令。
 
 ## 调整方法
 

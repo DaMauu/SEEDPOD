@@ -3,6 +3,36 @@ description: 质量审查：审 diff、回归、逻辑和测试缺口，只审�
 mode: subagent
 model: opencode-go/qwen4-max#xhigh
 permissions:
+  - action: read
+    resource: "data/**"
+    effect: deny
+  - action: read
+    resource: "**/data/**"
+    effect: deny
+  - action: read
+    resource: "**/.secret"
+    effect: deny
+  - action: read
+    resource: "**/setting.env"
+    effect: deny
+  - action: read
+    resource: "**/cookies*.json"
+    effect: deny
+  - action: read
+    resource: "**/*.log"
+    effect: deny
+  - action: glob
+    resource: "data/**"
+    effect: deny
+  - action: glob
+    resource: "**/data/**"
+    effect: deny
+  - action: grep
+    resource: "data/**"
+    effect: deny
+  - action: grep
+    resource: "**/data/**"
+    effect: deny
   - action: edit
     resource: "*"
     effect: deny
@@ -10,10 +40,10 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
-    resource: "git diff*"
+    resource: "git status*"
     effect: allow
   - action: shell
-    resource: "git status*"
+    resource: "git diff*"
     effect: allow
   - action: shell
     resource: "git log*"
@@ -23,6 +53,9 @@ permissions:
     effect: allow
   - action: shell
     resource: "bash pta/server/checks/*"
+    effect: allow
+  - action: shell
+    resource: "node --check pta/*"
     effect: allow
 ---
 

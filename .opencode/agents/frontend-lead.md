@@ -3,6 +3,36 @@ description: 前端统筹：规划页面、组件、交互和验收，只读不�
 mode: subagent
 model: opencode-go/gemini-4-argon#high
 permissions:
+  - action: read
+    resource: "data/**"
+    effect: deny
+  - action: read
+    resource: "**/data/**"
+    effect: deny
+  - action: read
+    resource: "**/.secret"
+    effect: deny
+  - action: read
+    resource: "**/setting.env"
+    effect: deny
+  - action: read
+    resource: "**/cookies*.json"
+    effect: deny
+  - action: read
+    resource: "**/*.log"
+    effect: deny
+  - action: glob
+    resource: "data/**"
+    effect: deny
+  - action: glob
+    resource: "**/data/**"
+    effect: deny
+  - action: grep
+    resource: "data/**"
+    effect: deny
+  - action: grep
+    resource: "**/data/**"
+    effect: deny
   - action: edit
     resource: "*"
     effect: deny
@@ -10,10 +40,10 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
-    resource: "git diff*"
+    resource: "git status*"
     effect: allow
   - action: shell
-    resource: "git status*"
+    resource: "git diff*"
     effect: allow
   - action: shell
     resource: "git log*"

@@ -3,6 +3,36 @@ description: 后端统筹：规划接口、数据、调度和发布链路，只�
 mode: subagent
 model: opencode-go/deepseek-v4-pro#max
 permissions:
+  - action: read
+    resource: "data/**"
+    effect: deny
+  - action: read
+    resource: "**/data/**"
+    effect: deny
+  - action: read
+    resource: "**/.secret"
+    effect: deny
+  - action: read
+    resource: "**/setting.env"
+    effect: deny
+  - action: read
+    resource: "**/cookies*.json"
+    effect: deny
+  - action: read
+    resource: "**/*.log"
+    effect: deny
+  - action: glob
+    resource: "data/**"
+    effect: deny
+  - action: glob
+    resource: "**/data/**"
+    effect: deny
+  - action: grep
+    resource: "data/**"
+    effect: deny
+  - action: grep
+    resource: "**/data/**"
+    effect: deny
   - action: edit
     resource: "*"
     effect: deny
@@ -10,10 +40,10 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
-    resource: "git diff*"
+    resource: "git status*"
     effect: allow
   - action: shell
-    resource: "git status*"
+    resource: "git diff*"
     effect: allow
   - action: shell
     resource: "git log*"

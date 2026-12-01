@@ -3,6 +3,36 @@ description: 需求官：把模糊需求整理成四要素，找缺口，不写�
 mode: subagent
 model: opencode-go/gemini-4-argon#high
 permissions:
+  - action: read
+    resource: "data/**"
+    effect: deny
+  - action: read
+    resource: "**/data/**"
+    effect: deny
+  - action: read
+    resource: "**/.secret"
+    effect: deny
+  - action: read
+    resource: "**/setting.env"
+    effect: deny
+  - action: read
+    resource: "**/cookies*.json"
+    effect: deny
+  - action: read
+    resource: "**/*.log"
+    effect: deny
+  - action: glob
+    resource: "data/**"
+    effect: deny
+  - action: glob
+    resource: "**/data/**"
+    effect: deny
+  - action: grep
+    resource: "data/**"
+    effect: deny
+  - action: grep
+    resource: "**/data/**"
+    effect: deny
   - action: edit
     resource: "*"
     effect: deny

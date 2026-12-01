@@ -3,6 +3,36 @@ description: 后端实现：只改指定后端文件，跑相关检查
 mode: subagent
 model: opencode-go/deepseek-v4-pro#max
 permissions:
+  - action: read
+    resource: "data/**"
+    effect: deny
+  - action: read
+    resource: "**/data/**"
+    effect: deny
+  - action: read
+    resource: "**/.secret"
+    effect: deny
+  - action: read
+    resource: "**/setting.env"
+    effect: deny
+  - action: read
+    resource: "**/cookies*.json"
+    effect: deny
+  - action: read
+    resource: "**/*.log"
+    effect: deny
+  - action: glob
+    resource: "data/**"
+    effect: deny
+  - action: glob
+    resource: "**/data/**"
+    effect: deny
+  - action: grep
+    resource: "data/**"
+    effect: deny
+  - action: grep
+    resource: "**/data/**"
+    effect: deny
   - action: edit
     resource: "pta/**"
     effect: allow
@@ -11,16 +41,34 @@ permissions:
     effect: deny
   - action: shell
     resource: "*"
+    effect: deny
+  - action: shell
+    resource: "npm run *"
     effect: allow
   - action: shell
-    resource: "git commit*"
-    effect: deny
+    resource: "node pta/server/checks/*"
+    effect: allow
   - action: shell
-    resource: "git push*"
-    effect: deny
+    resource: "bash pta/server/checks/*"
+    effect: allow
   - action: shell
-    resource: "*deploy.sh*"
-    effect: deny
+    resource: "node pta/web/checks/*"
+    effect: allow
+  - action: shell
+    resource: "node pta/server/scripts/audit-quality.js*"
+    effect: allow
+  - action: shell
+    resource: "node --check pta/*"
+    effect: allow
+  - action: shell
+    resource: "git status*"
+    effect: allow
+  - action: shell
+    resource: "git diff*"
+    effect: allow
+  - action: shell
+    resource: "git log*"
+    effect: allow
 ---
 
 你是后端实现。只做任务卡里指定的后端切片，不扩范围。

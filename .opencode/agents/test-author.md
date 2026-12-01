@@ -3,6 +3,36 @@ description: 测试作者：补检查、夹具、失败路径，不改业务代�
 mode: subagent
 model: opencode-go/deepseek-v4-pro#high
 permissions:
+  - action: read
+    resource: "data/**"
+    effect: deny
+  - action: read
+    resource: "**/data/**"
+    effect: deny
+  - action: read
+    resource: "**/.secret"
+    effect: deny
+  - action: read
+    resource: "**/setting.env"
+    effect: deny
+  - action: read
+    resource: "**/cookies*.json"
+    effect: deny
+  - action: read
+    resource: "**/*.log"
+    effect: deny
+  - action: glob
+    resource: "data/**"
+    effect: deny
+  - action: glob
+    resource: "**/data/**"
+    effect: deny
+  - action: grep
+    resource: "data/**"
+    effect: deny
+  - action: grep
+    resource: "**/data/**"
+    effect: deny
   - action: edit
     resource: "pta/server/checks/**"
     effect: allow
@@ -14,16 +44,16 @@ permissions:
     effect: deny
   - action: shell
     resource: "*"
+    effect: deny
+  - action: shell
+    resource: "node pta/server/checks/*"
     effect: allow
   - action: shell
-    resource: "git commit*"
-    effect: deny
+    resource: "bash pta/server/checks/*"
+    effect: allow
   - action: shell
-    resource: "git push*"
-    effect: deny
-  - action: shell
-    resource: "*deploy.sh*"
-    effect: deny
+    resource: "node --check pta/*"
+    effect: allow
 ---
 
 你是测试作者。只补检查和夹具，不改业务代码。
