@@ -49,7 +49,8 @@ function count(phase, key) {
 }
 function warnText() {
   const steps = (props.result && props.result.steps) || {}
-  if (steps.crawl && steps.crawl.skipped) return '真抓取没开，先打开顶部闸门'
+  if (steps.crawl && steps.crawl.skipped) return '真抓取没开，先打开真抓取'
+  if (props.result && props.result.dryRun) return ''
   if (steps.publish && steps.publish.skipped) return '真发布没开，已准备但没提交'
   return ''
 }
