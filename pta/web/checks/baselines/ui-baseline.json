@@ -1,7 +1,8 @@
 {
-  "at": "2026-12-01T11:30:58.686Z",
+  "at": "2026-12-01T12:57:08.867Z",
   "files": {
     "App.vue": "a18ba73648de01f0",
+    "components/AutoPanel.vue": "9a67c9476c6b35b3",
     "components/CrawlCard.vue": "9b855b3cf6814038",
     "components/FlowGates.vue": "3f44c71518d518ff",
     "components/PublishCard.vue": "7b2983f1eee4192c",
@@ -31,8 +32,8 @@
     "styles/11-dock.css": "4a14965d2370b4b0",
     "styles/index.css": "8f90d9215d33427a",
     "views/Changelog.vue": "7d21f25b5f7cce75",
-    "views/Crawl.css": "a0c237b288e38b0c",
-    "views/Crawl.vue": "4e8814a251420098",
+    "views/Crawl.css": "c8738ee27eeb93de",
+    "views/Crawl.vue": "c65f775cb9dd2a5a",
     "views/Dashboard.vue": "966a4166484432b0",
     "views/Logs.vue": "4a91e31b758711bd",
     "views/Nodes.vue": "92eff546c133a052",

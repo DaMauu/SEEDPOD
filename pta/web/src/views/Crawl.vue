@@ -1,11 +1,18 @@
 <template>
   <div class="drawers">
     <div id="crawl-panel">
+      <div class="flow-mode-tabs">
+        <button class="seg" :class="{ on: mode === 'auto' }" type="button" @click="mode = 'auto'">一键发布</button>
+        <button class="seg" :class="{ on: mode === 'custom' }" type="button" @click="mode = 'custom'">自定义流程</button>
+      </div>
       <FlowGates :gates="gates" :sched="sched" @toggle="toggleGate" @toggle-auto="toggleAuto" @run-round="runRound" />
       <SchedulerBar :sched="sched" :sched-text="schedText" :limits="limits" @every="setEveryValue" @save="saveLimits" />
+      <AutoPanel v-if="mode === 'auto'" :presets="autoPresets" :busy="autoBusy" :result="autoResult" @run="runAutoPreset" />
+      <template v-if="mode === 'custom'">
       <CrawlCard :source-host="sourceHost" @update:source-host="onSourceHost" :site-options="siteOptions" :busy="busy" :fetch-sum="fetchSum" :plan="plan" :fetch-rows="fetchRows" :detail="detail" @show-plan="showPlan" @save-fetch="saveFetch" @toggle-fetch-chip="toggleFetchChip" @toggle-detail="toggleDetail" />
       <ScreenDedupeCard :busy="busy" :rx-rows="rxRows" :auto-dupe="autoDupe" :dedupe-switches="dedupeSwitches" :dedupe-inputs="dedupeInputs" :rule-component="RuleOrSpecial" :rule-control="RuleControl" @save="saveScreen" @toggle-auto-dupe="autoDupe = !autoDupe" />
       <PublishCard :groups="pubGroups" :busy="busy" :rule-component="RuleOrSpecial" @maps="mapOpen = true" @save="savePub" @change="onPubRuleChange" />
+      </template>
     </div>
 
     <SiteMapModal v-model:open="mapOpen" />
@@ -28,8 +35,9 @@ import TargetPickerModal from '../components/TargetPickerModal.vue'
 import CrawlCard from '../components/CrawlCard.vue'
 import ScreenDedupeCard from '../components/ScreenDedupeCard.vue'
 import PublishCard from '../components/PublishCard.vue'
+import AutoPanel from '../components/AutoPanel.vue'
 import SiteMapModal from '../components/SiteMapModal.vue'
-import { getJson, patchUser, putFlow } from '../utils/api'
+import { apiJson, errorText, getJson, patchUser, putFlow } from '../utils/api'
 import { useCrawlPlan } from '../composables/useCrawlPlan'
 import { useCrawlScheduler } from '../composables/useCrawlScheduler'
 import { useCrawlFlow } from '../composables/useCrawlFlow'
@@ -75,6 +83,10 @@ const tplPreview = computed(() => {
 const sourceHost = ref('')
 const targetHost = ref('')
 const busy = reactive({ fetch: false, dedupe: false, pub: false, plan: false })
+const mode = ref('auto')
+const autoPresets = ref([])
+const autoBusy = ref(false)
+const autoResult = ref(null)
 let typeSaveTimer = null
 let filterSaveTimer = null
 let pubSaveTimer = null
@@ -100,7 +112,30 @@ function onPubRuleChange(r) {
 }
 useCrawlBoot({ sites: sites, gates: gates, loadSites: loadSites, loadGates: loadGates, loadFlow: loadFlow })
 function refreshChips() { applyPresetChips(rules, runtimePresets.value) }
+async function loadAutoPresets() {
+  const j = await getJson('/api/auto/presets')
+  if (j && j.ok) autoPresets.value = Array.isArray(j.data) ? j.data : []
+}
+function runAutoPreset(payload) {
+  if (!payload || !payload.preset) return
+  if (!payload.dryRun) {
+    confirmBox('开始自动发布？', '会先抓取、初筛、查重、终审，再按真发布闸门提交。建议先演练。', function () { doRunAuto(payload) })
+    return
+  }
+  doRunAuto(payload)
+}
+async function doRunAuto(payload) {
+  if (autoBusy.value) return
+  autoBusy.value = true
+  const r = await apiJson('/api/auto/run', { method: 'POST', body: { id: payload.preset.id, dryRun: payload.dryRun } })
+  autoBusy.value = false
+  if (!r.ok) { toast(errorText(r.body, '一键任务没跑起来')); return }
+  autoResult.value = r.body.data
+  toast(payload.dryRun ? '演练完成，结果在卡片里' : '自动发布这一轮完成')
+}
+
 onMounted(function () {
+  loadAutoPresets()
   refreshChips()
   loadRuntimePresets().then(refreshChips)
   window.addEventListener('pta-presets', refreshChips)
