@@ -1,6 +1,7 @@
 /* 抓取阶段：站点轮转、间隔控制、失败计数；每个站从当前页翻到底或到窗口/失败为止。 */
 const siteHidden = require('../sites/hidden');
-function makeCrawlPhase() {
+// CreateSearchStep: 创建抓取阶段，按站点间隔和窗口限制跑来源站搜索。
+function CreateSearchStep() {
   const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   return async function runCrawlPhase(o) {
     const { db, one, all, jparse, crawl, allowReal, bumpSiteFail, resetSiteFail, want, sleepFn, logEvent } = o;
@@ -113,4 +114,4 @@ function makeCrawlPhase() {
   };
 }
 
-module.exports = { makeCrawlPhase };
+module.exports = { CreateSearchStep };

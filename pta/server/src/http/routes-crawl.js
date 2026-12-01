@@ -1,6 +1,6 @@
 /* 查重与抓取计划（Fastify v2）。查重会真搜一次目标站，限条数；计划只读本地配置不发请求。 */
 const adapters = require('../infra/adapters/index');
-const dupeCompare = require('../features/screen/dupe-compare');
+const { CheckDuplicate } = require('../features/screen/duplicate-check');
 const { typeOf, selectedTypesOf } = require('../features/crawl/category');
 const flowConfig = require('../features/settings/flow-config');
 const { buildSiteSearchUrl } = require('../features/sites/search-url');
@@ -350,7 +350,7 @@ module.exports = function (app, ctx) {
         try { cookieStore.mergeSetCookie(host, setCookieHeaders(res.headers), db); } catch (e) { /* 续期失败不挡查重 */ }
         const html = await res.text().catch(function () { return ''; });
         const list = res.status === 200 ? adapters.parseList(html, def.engine || '') : [];
-        const verdict = dupeCompare.compare(it, list);
+        const verdict = CheckDuplicate(it, list);
         rec.status = verdict.status === 'none' ? 'clean' : verdict.status;
         rec.rows = list.length;
         rec.ms = Date.now() - t0;

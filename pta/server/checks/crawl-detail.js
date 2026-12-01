@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { openDB } = require('../src/infra/db');
-const { makeCrawl } = require('../src/features/crawl/service');
+const { CreateSearchService } = require('../src/features/crawl/service');
 const secretbox = require('../src/infra/secretbox');
 const dns = require('dns');
 const makeSiteStore = require('../src/features/sites/store');
@@ -63,7 +63,7 @@ const detailHtml = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'nexus
     const one = function (sql, ...args) { return db2.prepare(sql).get(...args); };
     const all = function (sql, ...args) { return db2.prepare(sql).all(...args); };
     const jparse = function (s) { try { return JSON.parse(s); } catch (e) { return null; } };
-    core = makeCrawl({ db: db2, DATA_DIR: DATA, one: one, all: all, jparse: jparse, allowReal: function () { return true; }, logEvent: function () {} });
+    core = CreateSearchService({ db: db2, DATA_DIR: DATA, one: one, all: all, jparse: jparse, allowReal: function () { return true; }, logEvent: function () {} });
     global.__detailDb = db2;
     function resetGaps() {
       const row = one("SELECT v FROM meta WHERE k = 'crawl-state'");

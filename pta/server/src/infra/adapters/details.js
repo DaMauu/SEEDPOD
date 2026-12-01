@@ -3,6 +3,7 @@
    站点版式差异大，所以先按「rowhead → 下一个 td」的表格结构找，
    找不到再退回全文正则；认不出就留空，绝不猜。 */
 const sizeLib = require('./size');
+const { NormalizeText } = require('../../shared/text-normalize');
 const rowTags = require('./row-tags');
 
 function decode(s) {
@@ -100,7 +101,7 @@ function tableRows(html) {
 function pick(map, names) {
   for (const n of names) {
     if (map[n]) return map[n];
-    const key = Object.keys(map).filter(function (k) { return k.toLowerCase().indexOf(n.toLowerCase()) >= 0; })[0];
+    const key = Object.keys(map).filter(function (k) { return NormalizeText(k).indexOf(NormalizeText(n)) >= 0; })[0];
     if (key) return map[key];
   }
   return '';

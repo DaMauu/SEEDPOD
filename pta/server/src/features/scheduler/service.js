@@ -6,10 +6,10 @@ const pipeline = require('./pipeline');
 const { makeTarget } = require('../publish/target');
 const { makeTargetService } = require('../publish/target-service');
 const { makeMetaFill } = require('../media/meta-fill');
-const { makePublishPhase } = require('./publish');
+const { CreatePublishStep } = require('./publish');
 const { makeRetryPhases } = require('./retry');
 const { makeSchedulerState } = require('./state');
-const { makeCrawlPhase } = require('./crawl');
+const { CreateSearchStep } = require('./crawl');
 const { makeScreenPhase } = require('./screen');
 const { makeDedupePhase } = require('./dedupe');
 const { makeReviewPhase } = require('./review');
@@ -24,11 +24,11 @@ function makeScheduler(ctx, deps) {
   const schedulerState = makeSchedulerState({ one: one, jparse: jparse, db: ctx.db, DATA_DIR: ctx.DATA_DIR, isRunning: function () { return running; } });
   const { read, save, status, set, readFails, saveFails, bumpSiteFail, resetSiteFail } = schedulerState;
 
-  const runCrawlPhase = makeCrawlPhase();
+  const runCrawlPhase = CreateSearchStep();
   const runScreenPhase = makeScreenPhase();
   const runDedupePhase = makeDedupePhase();
   const runReviewPhase = makeReviewPhase({ one: one, all: all, jparse: jparse, target: target, targetService: targetService, metaFill: metaFill, release: deps.release, DATA_DIR: ctx.DATA_DIR });
-  const runPublishPhase = makePublishPhase({});
+  const runPublishPhase = CreatePublishStep({});
   const { runCrossseedPhase, runRetryPhase } = makeRetryPhases();
   async function runNow(opts) {
     if (running) return { ok: false, error: '上一轮还没跑完' };

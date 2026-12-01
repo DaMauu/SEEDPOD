@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const Fastify = require('fastify');
 const fastifyStatic = require('@fastify/static');
 const { openDB } = require('./infra/db');
-const { makeCrawl } = require('./features/crawl/service');
+const { CreateSearchService } = require('./features/crawl/service');
 const siteHidden = require('./features/sites/hidden');
 
 const PORT = Number((require('./infra/env').read('PANEL_PORT','PTA_PORT')) || 8090);
@@ -465,7 +465,7 @@ async function build() {
       return cfg[key] === true;
     } };
   require('./features/settings/config-schema').ensureAll(ctx);
-  ctx.crawl = makeCrawl(ctx);
+  ctx.crawl = CreateSearchService(ctx);
   ctx.notify = require('./features/notifications/service').makeNotify(ctx);
   require('./http/routes-write')(app, ctx);
   require('./http/routes-data')(app, ctx);

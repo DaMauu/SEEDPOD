@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const flowConfig = require('../settings/flow-config');
 const { dedupeSwitchOn } = require('./target-rules');
-const dupeCompare = require('../screen/dupe-compare');
+const { CheckDuplicate } = require('../screen/duplicate-check');
 
 function makeServiceCommon(deps) {
   const target = deps.target;
@@ -93,7 +93,7 @@ function makeServiceCommon(deps) {
     foundTitle = foundTitle.slice(0, 4000);
     const restricted = /禁转|限转/.test(foundTitle);
     const ruleRestrict = dedupeSwitchOn(flowCfg, '禁转/限转处理', true);
-    const cmp = dupeCompare.compare(itemData, [{ title: foundTitle, catName: itemData.catName, tags: itemData.tags, text: foundTitle }]);
+    const cmp = CheckDuplicate(itemData, [{ title: foundTitle, catName: itemData.catName, tags: itemData.tags, text: foundTitle }]);
     if (cmp.status === 'unknown') return { ok: false, code: 'DUPE_UNKNOWN', message: '目标站版本无法确认' };
     const skip = cmp.status === 'dupe' || (restricted && ruleRestrict);
     return { ok: true, found: true, skip: skip, kind: cmp.status, title: foundTitle.slice(0, 200), verify: pre.data, restricted: restricted, compare: cmp };

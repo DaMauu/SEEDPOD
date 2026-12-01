@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const jsonFile = require('../../infra/json-file');
 const { toSimplified } = require('./zh');
+const { NormalizeText, NormalizeToken, NormalizeDisplayText } = require('../../shared/text-normalize');
 
 const ROOT = path.resolve(__dirname, '..');
 const DEFAULT_FILE = path.join(__dirname, '..', '..', '..', 'pack', 'presets.preset.json');
@@ -73,13 +74,10 @@ const DIM_ALIAS = {
 };
 
 function norm(x) {
-  return String(x == null ? '' : x).trim();
+  return NormalizeDisplayText(x);
 }
 function token(x) {
-  return String(x == null ? '' : x).toLowerCase().replace(/[\s_.-]+/g, '');
-}
-function lower(x) {
-  return norm(x).toLowerCase().replace(/[\s_-]+/g, '');
+  return NormalizeToken(x);
 }
 
 function makePresets(dataDir) {
@@ -136,7 +134,7 @@ function makePresets(dataDir) {
     if (!raw) return '';
     const all = types();
     if (all[raw]) return raw;
-    const low = raw.toLowerCase();
+    const low = NormalizeText(raw);
     if (all[low]) return low;
     if (ALIAS[raw]) return ALIAS[raw];
     if (ALIAS[low]) return ALIAS[low];
@@ -171,7 +169,7 @@ function makePresets(dataDir) {
     }
     const opts = searchOptions(dim);
     if (opts[raw]) return raw;
-    const low = raw.toLowerCase();
+    const low = NormalizeText(raw);
     if (opts[low]) return low;
     const hitKey = Object.keys(opts).filter(function (k) { return opts[k] === raw; })[0];
     if (hitKey) return hitKey;
@@ -181,7 +179,7 @@ function makePresets(dataDir) {
     if (aliases[low]) return aliases[low];
     if (aliases[t]) return aliases[t];
     /* 站点会写成“Free（下载量不统计）”“2X 50%（...）”，按包含关系取最长命中 */
-    const hits = Object.keys(aliases).filter(function (a) { return a.length >= 2 && raw.toLowerCase().indexOf(a) >= 0; });
+    const hits = Object.keys(aliases).filter(function (a) { return a.length >= 2 && low.indexOf(a) >= 0; });
     hits.sort(function (a, b) { return b.length - a.length; });
     if (hits.length) return aliases[hits[0]];
     /* 站点常把多个别名拼成一个标签，例如 H264/AVC/x264、H265/HEVC/x265 */

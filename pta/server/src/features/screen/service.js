@@ -2,12 +2,13 @@
 const match = require('./match');
 const marksMod = require('./marks');
 const meta = require('../media/meta');
+const { NormalizeText } = require('../../shared/text-normalize');
 const { tx } = require('../../infra/db');
 const { typeOf, selectedTypesOf } = require('../crawl/category');
 const makePresets = require('../presets/store');
 const log = require('../../infra/log');
 
-function flowRules(sets, rx) {
+function ReadFilterRules(sets, rx) {
   /* 只读 ② 初筛卡（fetch[1]），不跨区域借发布/查重卡的规则 */
   const groups = sets && Array.isArray(sets.fetch) ? sets.fetch : [];
   const group = Array.isArray(groups[1]) ? groups[1] : [];
@@ -30,7 +31,7 @@ function flowRules(sets, rx) {
 
 function hit(src, text) {
   if (!src) return false;
-  try { return new RegExp(src, 'i').test(text); } catch (e) { return text.toLowerCase().indexOf(String(src).toLowerCase()) >= 0; }
+  try { return new RegExp(src, 'i').test(text); } catch (e) { return NormalizeText(text).indexOf(NormalizeText(src)) >= 0; }
 }
 
 /* 来源标签 "国语 粤语 中字" → 数组；副标题首段当中文名 */
@@ -48,7 +49,8 @@ function cnOf(subtitle) {
   return (first || s).slice(0, 60);
 }
 
-function screenCatalog(ctx, opts) {
+// FilterAndQueueCatalog: 按当前规则筛选词条，查重后写入待审队列。
+function FilterAndQueueCatalog(ctx, opts) {
   const { db, one, all, jparse, DATA_DIR } = ctx;
   const siteStore = require('../sites/store')(ctx.DATA_DIR);
   const presets = makePresets(ctx.DATA_DIR);
@@ -59,7 +61,7 @@ function screenCatalog(ctx, opts) {
   const flowRow = one("SELECT v FROM meta WHERE k = 'flow'");
   const flow = JSON.parse(flowRow ? flowRow.v : 'null') || {};
   const rx = flow.rx || {};
-  const rules = flowRules(flow.sets || {}, rx);
+  const rules = ReadFilterRules(flow.sets || {}, rx);
 
   const norm = (s2) => String(s2 || '').toLowerCase().replace(/[\s\-_.]+/g, '');
   /* 来源站已停用的词条不再送审，避免发布时去抓停用站的种子 */
@@ -183,4 +185,4 @@ function screenCatalog(ctx, opts) {
   return { checked: checked, selected: selected, skipped: skipped, byReason: byReason, rules: rules, selectedIds: selectedIds };
 }
 
-module.exports = { flowRules, hit, screenCatalog };
+module.exports = { ReadFilterRules, hit, FilterAndQueueCatalog };

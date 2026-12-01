@@ -49,6 +49,7 @@ run crawl-detail crawl-detail.js
 run crawl-loop crawl-loop.js
 run crawl-paging crawl-paging.js
 run release-meta release-meta.js
+run text-normalize text-normalize.js
 run detail-merge detail-merge.js
 run category-policy category-policy.js
 run screen-type screen-type.js
@@ -58,7 +59,7 @@ run release-sync release-sync.js
 run publish-id-capture publish-id-capture.js
 run marks marks.js
 run dupe-classify dupe-classify.js
-run dupe-compare dupe-compare.js
+run duplicate-check duplicate-check.js
 run publish-scope publish-scope.js
 run dupe-policy dupe-policy.js
 run collage collage.js

@@ -1,7 +1,8 @@
 /* 发布阶段：并发发布 approved 队列，上传目标站后再注入下载器。 */
-const { targetReady } = require('../publish/release-gates');
+const { IsTargetReady } = require('../publish/release-gates');
 const flowConfig = require('../settings/flow-config');
-function makePublishPhase(deps) {
+// CreatePublishStep: 创建发布阶段，处理已完成查重和终审的队列条目。
+function CreatePublishStep(deps) {
   return async function runPublishPhase(o) {
     const { one, all, jparse, targetService, crossseed, bumpSiteFail, resetSiteFail, publishLimit } = o;
     const flow = flowConfig.read(o.ctx || { one: one });
@@ -42,7 +43,7 @@ function makePublishPhase(deps) {
               }
               if (!it.targetSite || !it.downloadUrl) continue;
               /* 目标站计划没就绪时不碰下载器和目标站，直接记失败等人工补 */
-              const gate = targetReady(it);
+              const gate = IsTargetReady(it);
               if (!gate.ok) {
                 failed++;
                 if (errors.length < 3) errors.push({ id: row.id, code: 'TARGET_NOT_READY', message: gate.message });
@@ -142,4 +143,4 @@ function makePublishPhase(deps) {
   };
 }
 
-module.exports = { makePublishPhase };
+module.exports = { CreatePublishStep };

@@ -7,7 +7,7 @@ const watch = require('../../infra/clients/watch');
 const stage = require('../queue/stage');
 const flowConfig = require('../settings/flow-config');
 const { tx } = require('../../infra/db');
-const { targetReady } = require('./release-gates');
+const { IsTargetReady } = require('./release-gates');
 const publishLock = require('../../infra/upload-lock');
 const urlGuard = require('../../infra/url-guard');
 
@@ -151,7 +151,7 @@ function makePublisher(ctx) {
     }
     /* 终审通过但目标站计划没就绪（缺分类/映射/表单）也要在注入前拦下 */
     if (!dryRun) {
-      const gate = targetReady(it);
+      const gate = IsTargetReady(it);
       if (!gate.ok) return { ok: false, code: 'TARGET_NOT_READY', message: gate.message, http: 409 };
     }
     const dl = downloaderOf(b, it);

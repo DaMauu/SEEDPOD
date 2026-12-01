@@ -3,7 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { openDB } = require('../src/infra/db');
-const { makePublishPhase } = require('../src/features/scheduler/publish');
+const { CreatePublishStep } = require('../src/features/scheduler/publish');
 
 const results = [];
 function check(name, fn) {
@@ -25,7 +25,7 @@ db.prepare('INSERT INTO queue(id, status, title, data, created_at, updated_at) V
   try {
     await check('一个目标失败后继续尝试下一个', async function () {
       const called = [];
-      const phase = makePublishPhase({});
+      const phase = CreatePublishStep({});
       const out = await phase({
         one: one, all: all, jparse: jparse,
         deps: {

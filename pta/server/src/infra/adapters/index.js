@@ -5,12 +5,13 @@ const generic = require('./generic');
 const unit3d = require('./unit3d');
 const gazelle = require('./gazelle');
 const details = require('./details');
+const { NormalizeText } = require('../../shared/text-normalize');
 
 const ADAPTERS = [unit3d, gazelle, nexusphp, generic];      /* 先认特征更强的，NexusPHP 的检测最宽松放到最后 */
 const BY_NAME = { nexusphp: nexusphp, unit3d: unit3d, gazelle: gazelle, custom: generic, generic: generic };
 
 function byName(name) {
-  const key = String(name || '').toLowerCase();
+  const key = NormalizeText(name);
   return BY_NAME[key] || null;
 }
 

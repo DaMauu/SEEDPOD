@@ -46,7 +46,8 @@ function catListFromCats(cats) {
   return out;
 }
 
-function makeCrawl(ctx) {
+// CreateSearchService: 创建来源站搜索服务，负责列表/详情请求、解析和入库。
+function CreateSearchService(ctx) {
   const { db, DATA_DIR, one, all, jparse } = ctx;
   const cookieStore = require('../sites/credentials')(DATA_DIR);
   const presets = makePresets(DATA_DIR);
@@ -495,4 +496,4 @@ function makeCrawl(ctx) {
   return { crawlOnce: crawlOnce };
 }
 
-module.exports = { makeCrawl, parseTotal, parseTotalPages };
+module.exports = { CreateSearchService, parseTotal, parseTotalPages };

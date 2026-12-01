@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { openDB } = require('../infra/db');
-const { makeCrawl } = require('../features/crawl/service');
+const { CreateSearchService } = require('../features/crawl/service');
 const { makeTarget } = require('../features/publish/target');
 const { makePublisher } = require('../features/publish/service');
 const { makeRelease } = require('../features/publish/release');
@@ -49,7 +49,7 @@ function createCore(opts) {
       return cfg[key] === true;
     }
   };
-  ctx.crawl = makeCrawl(ctx);
+  ctx.crawl = CreateSearchService(ctx);
   ctx.target = makeTarget(ctx);
   ctx.publisher = makePublisher(ctx);
   ctx.release = makeRelease(ctx);
@@ -332,7 +332,7 @@ function createCore(opts) {
     status: status,
     queue: queue,
     crawl: crawl,
-    screen: input => screen.screenCatalog(ctx, input || {}),
+    screen: input => screen.FilterAndQueueCatalog(ctx, input || {}),
     prepare: (id, body) => unwrap(ctx.release.prepare(id, body || {})),
     preview: id => unwrap(ctx.release.preview(id)),
     advance: (id, body) => unwrap(ctx.release.advance(id, body || {})),

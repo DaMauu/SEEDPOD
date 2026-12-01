@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.7.789 · 2026-12-01
+
+### 第一批命名与文本归一
+- 查重模块改名 `duplicate-check`，函数改为 `CheckDuplicate` / `IsSameWork` / `IsSameVersion`，并补用途注释。
+- 抓取/初筛/发布阶段改名：`CreateSearchService`、`FilterAndQueueCatalog`、`CreateSearchStep`、`CreatePublishStep`、`IsTargetReady`。
+- 新增 `NormalizeText` / `NormalizeToken`：大小写、全半角、空格统一；接入预设匹配、适配器引擎/字段识别和初筛兜底。
+- 新增 `text-normalize` 检查；全量检查通过。回填任务按用户要求停止。
+
 ## v0.7.788 · 2026-12-01
 
 ### 发布范围改为即时保存

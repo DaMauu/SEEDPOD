@@ -128,7 +128,7 @@ module.exports = function (app, ctx) {
   /* 按条件送审：本地初筛后，立刻对选中的条目查一次目标站，命中已有就跳过 */
   app.post('/api/catalog/screen', async (req) => {
     const b = req.body || {};
-    const out = screen.screenCatalog(ctx, b);
+    const out = screen.FilterAndQueueCatalog(ctx, b);
     const cfgRow = one("SELECT v FROM meta WHERE k = 'config'");
     const cfg = JSON.parse(cfgRow ? cfgRow.v : 'null') || {};
     const targetHost = String(b.targetHost || cfg.targetHost || '').trim().toLowerCase();

@@ -1,5 +1,5 @@
 /* 抓取阶段：第一次全量翻到底，之后增量遇到 0 新增就停；用假 crawl 验证。 */
-const { makeCrawlPhase } = require('../src/features/scheduler/crawl');
+const { CreateSearchStep } = require('../src/features/scheduler/crawl');
 
 const results = [];
 function check(name, fn) {
@@ -32,7 +32,7 @@ function harness(pages) {
     state: state, seen: seen,
     calls: function () { return calls; },
     run: function (extra) {
-      return makeCrawlPhase()(Object.assign({
+      return CreateSearchStep()(Object.assign({
         db: db, one: one, all: all, jparse: JSON.parse, crawl: crawl, allowReal: function () { return true; },
         bumpSiteFail: function () {}, resetSiteFail: function () {}, want: function () { return true; },
         sleepFn: function () { return Promise.resolve(); }

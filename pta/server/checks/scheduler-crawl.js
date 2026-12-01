@@ -3,7 +3,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { openDB } = require('../src/infra/db');
-const { makeCrawlPhase } = require('../src/features/scheduler/crawl');
+const { CreateSearchStep } = require('../src/features/scheduler/crawl');
 
 const results = [];
 function check(name, fn) {
@@ -24,7 +24,7 @@ for (let i = 1; i <= 12; i++) {
   db.prepare('INSERT INTO sites(host, data, updated_at) VALUES(?, ?, ?)').run(host, JSON.stringify({ enabled: true, priority: 0 }), now);
 }
 db.prepare("INSERT INTO meta(k, v) VALUES('config', ?)").run(JSON.stringify({ realCrawl: true, listInterval: 10 }));
-const phase = makeCrawlPhase();
+const phase = CreateSearchStep();
 
 (async function () {
   try {
