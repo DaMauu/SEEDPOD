@@ -1,14 +1,14 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-01 13:30（当前 v0.7.791；新窗口先读「当前交接」）
+最后更新：2026-12-01 14:00（当前 v0.7.792；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.791`，已推送并部署；探活返回 0.7.791。
-- 线上：`0.7.791`，catalog / queue / published 已清空，sites 306、credentials 205。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.791）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 版本：`0.7.792`，已推送并部署；探活返回 0.7.792。
+- 线上：`0.7.792`，catalog / queue / published 已清空，sites 306、credentials 205。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.792）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -96,6 +96,7 @@
 74. 第一批命名与文本归一：查重模块/阶段函数改名，新增 NormalizeText，接入预设与适配器；回填停止。
 75. 第二批命名：发布/上传/目标站工厂改名；抓取分类变量改名；清空旧词条/队列/已发布数据。
 76. 分类字段彻底改名 SearchCategory...；接口/前端/站点 JSON/预设/占位符同步迁移，旧字段不保留。
+77. 文本归一覆盖上传表单、目标站分类、搜索预设、站点映射和初筛同片判断。
 
 ### 体检结论（只记事实）
 

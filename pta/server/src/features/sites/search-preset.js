@@ -3,15 +3,16 @@
 const form = require('../../infra/form');
 const { typeOf } = require('../crawl/category');
 const { toSimplified } = require('../presets/zh');
+const { NormalizeText, NormalizeToken } = require('../../shared/text-normalize');
 
 function textOf(html) {
   return String(html || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
 }
 function token(x) {
-  return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  return NormalizeToken(x).replace(/[^a-z0-9]+/g, '');
 }
 function dimOf(name) {
-  const n = toSimplified(String(name || '')).toLowerCase();
+  const n = NormalizeText(toSimplified(String(name || '')));
   if (/medium|source|media|媒介|片源/.test(n)) return 'medium';
   if (/standard|resolution|分辨/.test(n)) return 'resolution';
   if (/spstate|discount|free|优惠/.test(n)) return 'discount';
@@ -23,11 +24,11 @@ function dimOf(name) {
 /* 音乐站的 release type、标签/搜索类型、容量/文件类型不是内容分类。
    这些字段名里带 type，但选项是 Album/EP/KB/MB/GB/TB 之类，不能写进 cats。 */
 function isReleaseTypeField(text) {
-  const n = toSimplified(String(text || '')).toLowerCase().replace(/[\s_.-]+/g, '');
+  const n = NormalizeToken(toSimplified(String(text || '')));
   return /releasetype|tags?type|searchtype|sizetype|filetype|bitrate|filesize|torrentsize/.test(n);
 }
 function isCatField(name) {
-  const n = toSimplified(String(name || '')).toLowerCase();
+  const n = NormalizeText(toSimplified(String(name || '')));
   if (isReleaseTypeField(n)) return false;
   if (/medium|source|standard|resolution|codec|audio|team|spstate|discount|restriction|search|keyword|page|sort/.test(n)) return false;
   return /cat|category|type|分类|类型/.test(n);
@@ -37,8 +38,8 @@ function isPlaceholderOption(label, fieldName) {
   const text = String(label || '').trim();
   if (!text) return true;
   if (/^(?:请选择|全部|不限|选择|格式|媒介|片源|分辨率|类型|种类|容量|单位|choose|select|all|any|none|leech status)$/i.test(text)) return true;
-  const t = text.toLowerCase().replace(/[\s_.-]+/g, '');
-  const n = String(fieldName || '').toLowerCase().replace(/[\s_.-]+/g, '');
+  const t = NormalizeToken(text);
+  const n = NormalizeToken(fieldName);
   return !!n && t === n;
 }
 function inputLabel(html, name) {
@@ -52,7 +53,7 @@ function inputLabel(html, name) {
 function attrMap(raw) {
   const out = {};
   String(raw || '').replace(/([a-zA-Z0-9_:.\-]+)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/g, function (_, k, _q, a, b, c) {
-    out[String(k).toLowerCase()] = a !== undefined ? a : (b !== undefined ? b : (c || ''));
+    out[NormalizeText(k)] = a !== undefined ? a : (b !== undefined ? b : (c || ''));
     return '';
   });
   return out;

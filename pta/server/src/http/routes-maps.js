@@ -1,6 +1,7 @@
 /* 站点映射总表接口：读/写站点 publish.SearchCategoryMap，按上传表单自动识别大分类。 */
 const { toSimplified } = require('../features/presets/zh');
 const { detectTagMap } = require('../features/publish/tag-map');
+const { NormalizeText } = require('../shared/text-normalize');
 
 const CAT = [
   ['电影', /电影|movie|film|影片|影\s*片|cinema/i],
@@ -48,14 +49,14 @@ function cleanMap(obj, max) {
 function pickField(fields, names, labelRe) {
   const list = Array.isArray(fields) ? fields : [];
   return list.filter(function (f) {
-    if (names.indexOf(String(f.name || '').toLowerCase()) >= 0) return true;
+    if (names.indexOf(NormalizeText(f.name)) >= 0) return true;
     return labelRe && labelRe.test(toSimplified(String(f.label || '')));
   })[0] || null;
 }
 /* 上传分类控件：select / radio / checkbox 组都算；排除题材、标签字段。 */
 function isCatField(f) {
   if (!f || !f.name) return false;
-  const name = String(f.name || '').toLowerCase();
+  const name = NormalizeText(f.name);
   if (/^(?:type|category|category_id|type_id|cat)(?:\[\d*\])?(?:\[\])?$/.test(name)) return true;
   if (/^(?:categories|category_ids|type_ids)\[\d*\](?:\[\])?$/.test(name)) return true;
   const label = toSimplified(String(f.label || ''));
@@ -67,8 +68,8 @@ function pickCatFields(fields) {
   });
   /* 有主分类时，只取主分类：Unit3D 的 type_id 是规格/媒介，NexusPHP 的 subcategory 是题材/子类。
      这些字段仍保留在表单里，供人工映射，不混进内容分类。 */
-  const hasPrimary = list.some(function (f) { return /^(?:category|category_id|cat\d+|categories\[\d*\]|category_ids\[\d*\]|type)$/.test(String(f.name || '').toLowerCase()); });
-  const primary = hasPrimary ? list.filter(function (f) { return !/^(?:type_id|type_ids\[\d*\]|subcategory)$/.test(String(f.name || '').toLowerCase()); }) : list;
+  const hasPrimary = list.some(function (f) { return /^(?:category|category_id|cat\d+|categories\[\d*\]|category_ids\[\d*\]|type)$/.test(NormalizeText(f.name)); });
+  const primary = hasPrimary ? list.filter(function (f) { return !/^(?:type_id|type_ids\[\d*\]|subcategory)$/.test(NormalizeText(f.name)); }) : list;
   /* 题材/类型字段不是内容分类，优先选非题材的候选。 */
   const content = primary.filter(function (f) { return !looksGenre(f.options); });
   return content.length ? content : primary;

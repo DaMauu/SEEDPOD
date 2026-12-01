@@ -12,6 +12,7 @@ function CreatePublishPlan(deps) {
   const one = deps.one;
   const cookieStore = require('../sites/credentials')(ctx.DATA_DIR);
   const presets = require('../presets/store')(ctx.DATA_DIR);
+  const { NormalizeToken } = require('../../shared/text-normalize');
   const TAG_BLOCK = /^(禁转|限转|禁止转载|禁止转发|官方|应求)$/;
 
   function tagList(item) {
@@ -73,7 +74,7 @@ function CreatePublishPlan(deps) {
       if (!raw) {
         try { const p = meta.parseRelease(item.title); raw = String(p.SearchCategoryName || p.category || '').trim(); } catch (e) { raw = ''; }
       }
-      const normKey = function (x) { return String(x || '').toLowerCase().replace(/[\s._-]+/g, ''); };
+      const normKey = function (x) { return NormalizeToken(x); };
       const generic = presets.keyOf(raw);
       const keys = [raw];
       if (generic) keys.push(generic, presets.labelOf(generic));

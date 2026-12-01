@@ -2,7 +2,7 @@
 const match = require('./match');
 const marksMod = require('./marks');
 const meta = require('../media/meta');
-const { NormalizeText } = require('../../shared/text-normalize');
+const { NormalizeText, NormalizeToken } = require('../../shared/text-normalize');
 const { tx } = require('../../infra/db');
 const { typeOf, selectedTypesOf } = require('../crawl/category');
 const makePresets = require('../presets/store');
@@ -63,7 +63,7 @@ function FilterAndQueueCatalog(ctx, opts) {
   const rx = flow.rx || {};
   const rules = ReadFilterRules(flow.sets || {}, rx);
 
-  const norm = (s2) => String(s2 || '').toLowerCase().replace(/[\s\-_.]+/g, '');
+  const norm = (s2) => NormalizeToken(s2);
   /* 来源站已停用的词条不再送审，避免发布时去抓停用站的种子 */
   const siteOn = {};
   siteStore.list().forEach(function (s) {
