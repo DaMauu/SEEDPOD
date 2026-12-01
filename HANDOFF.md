@@ -7,6 +7,7 @@
 ### 现在的状态
 
 - 版本：`0.7.793`，已推送并部署；探活返回 0.7.793。
+- 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`。
 - 线上：`0.7.793`，catalog / queue / published 已清空，sites 306、credentials 205。
 - 检查：`pta/server/checks/run.sh` 全绿（0.7.793）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
