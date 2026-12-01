@@ -343,8 +343,6 @@ async function run() {
       need(where, before.rows.length > 0, '下载器行没有渲染')
       before.rows.forEach(r => need(where, r.right <= before.iw + 1, '下载器行超出视口'))
       before.badges.forEach(b => need(where, b.badge && b.parent && b.badge.top >= b.parent.top - 1 && b.badge.bottom <= b.parent.bottom + 1, '未接徽标掉到标签下一行'))
-      await page.evaluate(() => { const b = [...document.querySelectorAll('.flow-mode-tabs .seg')].find(x => /自定义/.test(x.textContent || '')); if (b) b.click(); })
-      await page.waitForTimeout(200)
       await page.locator('#tp-change').click()
       await page.waitForTimeout(400)
       const modal = await page.evaluate(() => {

@@ -482,7 +482,6 @@ async function build() {
   require('./http/routes-media')(app, ctx);
   require('./http/routes-notify')(app, ctx);
   require('./http/routes-extra')(app, ctx);
-  require('./http/routes-auto')(app, ctx);
 
   require('./features/scheduler/pipeline').loadSteps();
   const publisher = require('./features/publish/service').CreatePublisher(ctx);

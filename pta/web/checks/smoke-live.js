@@ -331,8 +331,6 @@ async function main() {
   await check('流程卡与未接规则', async () => {
     await page.evaluate(() => { location.hash = '#crawl'; });
     await page.waitForTimeout(700);
-    await page.evaluate(() => { const b = [...document.querySelectorAll('.flow-mode-tabs .seg')].find(x => /自定义/.test(x.textContent || '')); if (b) b.click(); });
-    await page.waitForTimeout(200);
     const groupCount = await page.locator('.flow-group').count();
     const expectedGroups = await page.evaluate(() => {
       const R = window.PTA_RULES || {};

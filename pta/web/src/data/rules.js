@@ -25,7 +25,7 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
         "t": "目标版本",
         "type": "custom",
         "label": "我要发",
-        "chips": ["全部", "原盘", "Remux", "Encode", "WEB-DL", "WEBRip", "HDTV", "DVD", "无损音乐", "Win游戏", "TXT书籍"],
+        "chips": ["全部", "原盘", "Remux", "Encode", "WEB-DL", "WEBRip", "HDTV", "DVD"],
         "sel": ["全部"],
         "hint": "抓取/初筛/发布都按这个版本，只选一个"
       },
