@@ -1,6 +1,7 @@
 ---
 description: 前端实现：只改指定前端文件，跑构建和相关检查
 mode: subagent
+model: opencode-go/gemini-4-argon#high
 permissions:
   - action: edit
     resource: "pta/**"

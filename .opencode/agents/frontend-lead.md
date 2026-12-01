@@ -1,6 +1,7 @@
 ---
 description: 前端统筹：规划页面、组件、交互和验收，只读不改代码
 mode: subagent
+model: opencode-go/gemini-4-argon#high
 permissions:
   - action: edit
     resource: "*"

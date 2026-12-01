@@ -1,6 +1,7 @@
 ---
 description: 质量审查：审 diff、回归、逻辑和测试缺口，只审不改
 mode: subagent
+model: opencode-go/qwen4-max#xhigh
 permissions:
   - action: edit
     resource: "*"

@@ -1,6 +1,7 @@
 ---
 description: 安全审查：登录、会话、密钥、cookie、SSRF、路径/命令注入、上传限制
 mode: subagent
+model: opencode-go/kimi-k3.1-pro#max
 permissions:
   - action: edit
     resource: "*"

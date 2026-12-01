@@ -1,6 +1,7 @@
 ---
 description: 后端实现：只改指定后端文件，跑相关检查
 mode: subagent
+model: opencode-go/deepseek-v4-pro#max
 permissions:
   - action: edit
     resource: "pta/**"

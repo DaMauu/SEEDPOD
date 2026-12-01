@@ -1,6 +1,7 @@
 ---
 description: 后端统筹：规划接口、数据、调度和发布链路，只读不改代码
 mode: subagent
+model: opencode-go/deepseek-v4-pro#max
 permissions:
   - action: edit
     resource: "*"

@@ -23,6 +23,9 @@
 |---|---|---|
 | 前端实现 | `frontend-implementer` | 只改指定前端文件，跑构建/检查 |
 | 后端实现 | `backend-implementer` | 只改指定后端文件，跑相关检查 |
+| 测试作者 | `test-author` | 只补 `checks/` 和夹具，不改业务代码 |
+
+模型分配见 `pta/docs/MODEL-MATRIX.md`。
 
 暂不常驻、按任务卡临时增加：设计师、响应式验收、数据库、发布运维、接口契约、性能。
 

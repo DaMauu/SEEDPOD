@@ -1,6 +1,7 @@
 ---
 description: 需求官：把模糊需求整理成四要素，找缺口，不写代码
 mode: subagent
+model: opencode-go/gemini-4-argon#high
 permissions:
   - action: edit
     resource: "*"
