@@ -5,10 +5,10 @@
         <button class="seg" :class="{ on: mode === 'auto' }" type="button" @click="mode = 'auto'">一键发布</button>
         <button class="seg" :class="{ on: mode === 'custom' }" type="button" @click="mode = 'custom'">自定义流程</button>
       </div>
+      <AutoPanel v-if="mode === 'auto'" :presets="autoPresets" :busy="autoBusy" :result="autoResult" :gates="gates" @run="runAutoPreset" @toggle="toggleGate" />
+      <template v-if="mode === 'custom'">
       <FlowGates :gates="gates" :sched="sched" @toggle="toggleGate" @toggle-auto="toggleAuto" @run-round="runRound" />
       <SchedulerBar :sched="sched" :sched-text="schedText" :limits="limits" @every="setEveryValue" @save="saveLimits" />
-      <AutoPanel v-if="mode === 'auto'" :presets="autoPresets" :busy="autoBusy" :result="autoResult" @run="runAutoPreset" />
-      <template v-if="mode === 'custom'">
       <CrawlCard :source-host="sourceHost" @update:source-host="onSourceHost" :site-options="siteOptions" :busy="busy" :fetch-sum="fetchSum" :plan="plan" :fetch-rows="fetchRows" :detail="detail" @show-plan="showPlan" @save-fetch="saveFetch" @toggle-fetch-chip="toggleFetchChip" @toggle-detail="toggleDetail" />
       <ScreenDedupeCard :busy="busy" :rx-rows="rxRows" :auto-dupe="autoDupe" :dedupe-switches="dedupeSwitches" :dedupe-inputs="dedupeInputs" :rule-component="RuleOrSpecial" :rule-control="RuleControl" @save="saveScreen" @toggle-auto-dupe="autoDupe = !autoDupe" />
       <PublishCard :groups="pubGroups" :busy="busy" :rule-component="RuleOrSpecial" @maps="mapOpen = true" @save="savePub" @change="onPubRuleChange" />
