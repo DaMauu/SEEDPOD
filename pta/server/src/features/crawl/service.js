@@ -4,7 +4,7 @@
 const adapters = require('../../infra/adapters/index');
 const marksMod = require('../screen/marks');
 const releaseMeta = require('../media/release-meta');
-const crawlScope = require('../media/crawl-scope');
+const TargetVersion = require('../media/TargetVersion');
 const urlGuard = require('../../infra/url-guard');
 const flowConfig = require('../settings/flow-config');
 const { typeOf, selectedTypesOf } = require('./category');
@@ -206,7 +206,6 @@ function CreateSearchService(ctx) {
       if (!str || /^https?:\/\//i.test(str)) return str;
       try { return new URL(str, def.base + '/').toString(); } catch (e) { return str; }
     };
-    const scopeSnap = crawlScope.snapshot(def.filters && def.filters.selected, nowISO());
     let items = rows.slice(0, limit).map(function (r) {
       const rawCatName = String(r.SearchCategoryName || '');
       const SearchCategoryId = String(r.SearchCategoryId || (/^\d+$/.test(rawCatName) ? rawCatName : ''));
@@ -221,8 +220,7 @@ function CreateSearchService(ctx) {
         sizeBytes: Number(r.sizeBytes) || 0, cat: SearchCategoryId, SearchCategoryName: catLabel || inferredCat,
         detailsUrl: absUrl(r.detailsUrl), downloadUrl: absUrl(dlRaw), infohash: r.infohash || '',
         seeders: Number(r.seeders) || 0, addedAt: r.addedAt || '',
-        tags: Array.isArray(r.tags) ? r.tags.join(',') : String(r.tags || ''),
-        crawlScope: scopeSnap
+        tags: Array.isArray(r.tags) ? r.tags.join(',') : String(r.tags || '')
       };
       item.marks = marksMod.marksOf(item);
       item.release = releaseMeta.parse(item.title, { SearchCategoryName: item.SearchCategoryName, tags: item.tags, text: [item.title, item.tags, r.imdb, r.tmdb, r.douban].filter(Boolean).join(' ') });
@@ -251,6 +249,15 @@ function CreateSearchService(ctx) {
       if (items.length !== before && ctx.logEvent) ctx.logEvent('warn', '抓取', host + ' · 分类不符已丢弃 ' + (before - items.length) + ' 条');
     }
     let detail = { want: false, tried: 0, ok: 0, failed: 0, stopped: '', filtered: 0, restricted: 0, backlog: 0 };
+    /* 目标版本是全局闸门：抓到的条目先按它筛一遍 */
+    const target = TargetVersion.FromFlow(flow);
+    if (target.key && items.length) {
+      const keep = items.filter(function (it) { return TargetVersion.Match(it, target).ok; });
+      if (keep.length !== items.length) {
+        detail.filtered += items.length - keep.length;
+        items = keep;
+      }
+    }
     let lastReqAt = rec.lastListAt || nowMs;
 
     /* 媒介/分辨率/编码/音频：站点搜索页没真正带上的维度，抓完按标题本地过滤 */

@@ -6,18 +6,9 @@ function CreatePublishStep(deps) {
   return async function runPublishPhase(o) {
     const { one, all, jparse, targetService, crossseed, bumpSiteFail, resetSiteFail, publishLimit } = o;
     const flow = flowConfig.read(o.ctx || { one: one });
-    const scopeRow = flow['发布版本范围'] || {};
-    const scope = String(scopeRow.v || '全部');
+    const scopeRow = flow['目标版本'] || {};
+    const scope = String((Array.isArray(scopeRow.sel) && scopeRow.sel[0]) || scopeRow.v || '全部');
     const scopeLib = require('../publish/scope');
-    /* 只认抓取时冻结的快照；旧队列没有就尝试从 catalog 补一次，绝不读站点当前设置。 */
-    function scopeSnapshot(it) {
-      if (it.crawlScope) return it.crawlScope;
-      if (!it.catalogId) return null;
-      const cr = one('SELECT data FROM catalog WHERE id = ?', it.catalogId);
-      const cd = cr ? jparse(cr.data) : null;
-      if (cd && cd.crawlScope) { it.crawlScope = cd.crawlScope; return it.crawlScope; }
-      return null;
-    }
     const pubDeps = o.deps || {};
           const cfgRow = one("SELECT v FROM meta WHERE k = 'config'");
           const cfg = JSON.parse(cfgRow ? cfgRow.v : 'null') || {};
@@ -35,7 +26,7 @@ function CreatePublishStep(deps) {
             while (queueRows.length) {
               const row = queueRows.shift();
               const it = jparse(row.data) || {};
-              const sc = scopeLib.evaluate(scopeRow, it, scopeSnapshot(it));
+              const sc = scopeLib.evaluate(scopeRow, it);
               if (!sc.ok) {
                 if (sc.unknown) scopeUnknown++; else scopeSkipped++;
                 scopeReasons[sc.reason] = (Number(scopeReasons[sc.reason]) || 0) + 1;

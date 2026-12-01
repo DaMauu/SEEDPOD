@@ -141,10 +141,12 @@
       ]
     },
     {
-      "key": "发布版本范围",
+      "key": "目标版本",
       "type": "text",
       "default": "全部",
       "readers": [
+        "src/features/crawl/service.js",
+        "src/features/screen/service.js",
         "src/features/scheduler/publish.js"
       ]
     },

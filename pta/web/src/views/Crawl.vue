@@ -124,10 +124,14 @@ const pubGroups = computed(() => (rules.pub || []).map(g => {
 function specialOf(r) { return SPECIAL[r.t] || '' }
 function toggleFetchChip(r, c) {
   if (r.todo) return
-  const sel = Array.isArray(r.sel) ? r.sel.slice() : []
-  const i = sel.indexOf(c)
-  if (i >= 0) sel.splice(i, 1)
-  else sel.push(c)
+  let sel
+  if (r.t === '目标版本') sel = [c]
+  else {
+    sel = Array.isArray(r.sel) ? r.sel.slice() : []
+    const i = sel.indexOf(c)
+    if (i >= 0) sel.splice(i, 1)
+    else sel.push(c)
+  }
   r.sel = sel
   /* 筛选自动保存，保证发布范围看到的“当前设定”就是后端保存的值 */
   if (filterSaveTimer) clearTimeout(filterSaveTimer)
@@ -136,7 +140,7 @@ function toggleFetchChip(r, c) {
     Promise.resolve(saveFilters({ silent: true })).catch(function () { /* 失败保留本地选择，手动保存会再试 */ })
   }, 400)
   /* 类型是抓取的硬闸门：点完自动保存，避免只选不改、抓取还用旧类型 */
-  if (r.t === '类型') {
+  if (r.t === '类型' || r.t === '目标版本') {
     if (typeSaveTimer) clearTimeout(typeSaveTimer)
     typeSaveTimer = setTimeout(function () { Promise.resolve(saveFetchTypes()).catch(function () { /* 失败保留本地选择，手动保存会再试 */ }) }, 250)
   }

@@ -22,6 +22,14 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
     "sum": "未设置",
     "rows": [
       {
+        "t": "目标版本",
+        "type": "custom",
+        "label": "我要发",
+        "chips": ["全部", "原盘", "Remux", "Encode", "WEB-DL", "WEBRip", "HDTV", "DVD"],
+        "sel": ["全部"],
+        "hint": "抓取/初筛/发布都按这个版本，只选一个"
+      },
+      {
         "t": "类型",
         "type": "custom",
         "label": "类型",
@@ -267,15 +275,6 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
     "name": "⑥ 发布（站点要求）",
     "sum": "每个站怎么填",
     "rows": [
-      {
-        "t": "发布版本范围",
-        "type": "pick",
-        "v": "全部",
-        "wide": true,
-        "opts": ["全部", "按当前抓取设定"],
-        "hint": "选择后自动保存；按抓取时已保存的媒介/分辨率/编码/音频",
-        "label": "发布版本范围"
-      },
       {
         "t": "发布到",
         "same": "publish-all",

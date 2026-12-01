@@ -338,7 +338,7 @@ async function main() {
     });
     need(groupCount === expectedGroups, '规则组数量不对：' + groupCount + '/' + expectedGroups);
     const fetchRows = await page.evaluate(() => ((window.PTA_RULES || {}).fetch?.[0]?.rows || []).map(r => r.t));
-    need(fetchRows.slice(0, 5).join('|') === '类型|媒介|编码|音频编码|分辨率', '抓取卡顺序不对：' + fetchRows.join('|'));
+    need(fetchRows.slice(0, 6).join('|') === '目标版本|类型|媒介|编码|音频编码|分辨率', '抓取卡顺序不对：' + fetchRows.join('|'));
     need(await page.locator('#sched-bar .sb-num').count() === 6, '调度条请求限制输入数量不对');
     need(await page.locator('#flow-gates').count() === 1, '没有发布闸门');
     need(!/\bon\b/.test(await page.locator('#gate-publish').getAttribute('class') || ''), '自动发布默认应为关');

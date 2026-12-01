@@ -3,6 +3,7 @@ const match = require('./match');
 const marksMod = require('./marks');
 const meta = require('../media/meta');
 const { NormalizeText, NormalizeToken } = require('../../shared/text-normalize');
+const TargetVersion = require('../media/TargetVersion');
 const { tx } = require('../../infra/db');
 const { typeOf, selectedTypesOf } = require('../crawl/category');
 const makePresets = require('../presets/store');
@@ -62,6 +63,7 @@ function FilterAndQueueCatalog(ctx, opts) {
   const flow = JSON.parse(flowRow ? flowRow.v : 'null') || {};
   const rx = flow.rx || {};
   const rules = ReadFilterRules(flow.sets || {}, rx);
+  const target = TargetVersion.FromSets(flow.sets || {});
 
   const norm = (s2) => NormalizeToken(s2);
   /* 来源站已停用的词条不再送审，避免发布时去抓停用站的种子 */
@@ -122,7 +124,8 @@ function FilterAndQueueCatalog(ctx, opts) {
     const detailText = [title, it.tags, it.subtitle, it.descr, it.intro].filter(Boolean).join(' ');
     const res = String(it.res || '').toLowerCase() || match.resOf(title);
     const bytes = Number(it.sizeBytes) || match.sizeBytesOf(it) || 0;
-    let reason = marksMod.complianceReason(it, Date.now());
+    const tv = TargetVersion.Match(it, target);
+    let reason = !tv.ok ? (tv.unknown ? '版本无法确认' : '版本不符') : marksMod.complianceReason(it, Date.now());
     if (!reason && wantTypes.length && ci.type && wantTypes.indexOf(ci.type) < 0) reason = '类型不符 ' + ci.type;
     /* 数字分类又没映射：不能当成未知类型放行，否则 413 之类会绕过闸门 */
     if (!reason && wantTypes.length && !ci.type && /^\d+$/.test(String(it.SearchCategoryName || it.cat || '').trim())) {
@@ -160,7 +163,6 @@ function FilterAndQueueCatalog(ctx, opts) {
       SearchCategoryId: String(it.cat || '').slice(0, 20),
       category: String(it.category || parsed.category || '').slice(0, 40),
       res: it.res || '', size: it.size || '', site: it.site || '', infohash: it.infohash || '', catalogId: r.id,
-      crawlScope: it.crawlScope || null,
       downloadUrl: it.downloadUrl || '', detailsUrl: String(it.detailsUrl || '').slice(0, 300), siteId: it.siteId || '',
       subtitle: String(it.subtitle || '').slice(0, 300), cn: cnOf(it.subtitle),
       year: it.year || match.yearOf(title) || '', category: it.category || '',
