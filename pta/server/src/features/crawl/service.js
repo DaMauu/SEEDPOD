@@ -433,6 +433,10 @@ function CreateSearchService(ctx) {
             if (d.subtitle) it.subtitle = d.subtitle;
             if (d.region) it.region = d.region;
             if (d.language) it.language = d.language;
+            if (d.resolution) it.res = d.resolution;
+            if (d.codec) it.codec = d.codec;
+            if (d.audio) it.audio = d.audio;
+            if (d.team) it.team = d.team;
             if (d.bdinfo) it.bdinfo = d.bdinfo;
             if (d.mediainfo) it.mediainfo = d.mediainfo;
             if (d.infohash && !it.infohash) it.infohash = d.infohash;

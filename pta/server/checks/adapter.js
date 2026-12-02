@@ -303,6 +303,41 @@ check('简介嵌套 div 不截断，pre 变 code', () => {
   need(/1\.jpg/.test(d.descrBb) && /2\.jpg/.test(d.descrBb), '图片丢了：' + String(d.descrBb).slice(0, 300));
 });
 
+check('详情页基本信息行解析类型/媒介/编码/音频/分辨率/制作组', () => {
+  const adapters = require(path.join(ROOT, 'server', 'src', 'infra', 'adapters'));
+  const html = '<html><body><table><tr><td class="rowhead">基本信息</td><td class="rowfollow">'
+    + '<b>大小：</b>28.29 GB&nbsp;&nbsp;&nbsp;<b>类型:</b>&nbsp;Movies/电影&nbsp;&nbsp;&nbsp;<b>媒介:</b>&nbsp;Blu-ray Remux&nbsp;&nbsp;&nbsp;'
+    + '<b>编码:</b>&nbsp;H.264/AVC&nbsp;&nbsp;&nbsp;<b>音频编码:</b>&nbsp;DTS.HDMA&nbsp;&nbsp;&nbsp;<b>分辨率:</b>&nbsp;2K/1080p&nbsp;&nbsp;&nbsp;'
+    + '<b>制作组:</b>&nbsp;52PT REMUX/重编码小组</td></tr></table></body></html>';
+  const d = adapters.parseDetail(html);
+  need(d.category === 'Movies/电影', '类型没解析：' + d.category);
+  need(d.medium === 'Blu-ray Remux', '媒介没解析：' + d.medium);
+  need(d.codec === 'H.264/AVC', '编码没解析：' + d.codec);
+  need(d.audio === 'DTS.HDMA', '音频编码没解析：' + d.audio);
+  need(d.resolution === '1080p', '分辨率没归一：' + d.resolution);
+  need(d.team === '52PT REMUX/重编码小组', '制作组没解析：' + d.team);
+  need(d.fullDisc === false, 'Blu-ray Remux 不该判成原盘');
+});
+
+check('简介遇到未闭合 div 时在表格单元格边界停止', () => {
+  const adapters = require(path.join(ROOT, 'server', 'src', 'infra', 'adapters'));
+  const html = '<html><body><table><tr><td><div id="kdescr">简介正文<div class="quote">引用</div>'
+    + '<fieldset><legend>引用</legend>技术块</fieldset></td><td>其它版本 种子文件 用户评论</td></tr></table></body></html>';
+  const d = adapters.parseDetail(html);
+  need(/简介正文/.test(d.descrBb || ''), '简介正文丢了：' + String(d.descrBb).slice(0, 200));
+  need(/技术块/.test(d.descrBb || ''), '技术块丢了：' + String(d.descrBb).slice(0, 200));
+  need(!/其它版本|用户评论/.test(d.descrBb || ''), '把表格后面的页面内容也吞进简介了：' + String(d.descrBb).slice(-300));
+});
+
+check('简介里的嵌套表格不会提前截断', () => {
+  const adapters = require(path.join(ROOT, 'server', 'src', 'infra', 'adapters'));
+  const html = '<html><body><table><tr><td><div id="kdescr">正文'
+    + '<table><tr><td>General</td><td>Video</td></tr></table>尾段</td><td>其它版本</td></tr></table></body></html>';
+  const d = adapters.parseDetail(html);
+  need(/正文/.test(d.descrBb || '') && /General/.test(d.descrBb || '') && /尾段/.test(d.descrBb || ''), '嵌套表格内容丢了：' + String(d.descrBb).slice(0, 300));
+  need(!/其它版本/.test(d.descrBb || ''), '嵌套表格后没停在外层单元格：' + String(d.descrBb).slice(-300));
+});
+
 check('详情页简介转 BBCode 保留图片', () => {
   const adapters = require(path.join(ROOT, 'server', 'src', 'infra', 'adapters'));
   const h = '<html><body><div id="kdescr">第一段<br>第二段<img src="https://img.example/a.jpg"><a href="https://x.example">链接</a></div></body></html>';

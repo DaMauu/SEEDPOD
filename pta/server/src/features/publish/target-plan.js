@@ -20,9 +20,21 @@ function CreatePublishPlan(deps) {
     const raw = item && item.tags;
     let list = Array.isArray(raw) ? raw : String(raw == null ? '' : raw).split(/[,，、\s]+/);
     list = list.map(function (x) { return String(x == null ? '' : x).trim(); }).filter(Boolean);
-    if (!list.length) {
-      try { list = meta.parseRelease(String((item && item.title) || '')).tags || []; } catch (e) { list = []; }
-    }
+    /* 来源没有单独的 tags 字段时，只从详情页明确字段推断，不扫整页文字。
+       中字/英字看副标题，国语/粤语看语言/音轨，DIY 看制作信息，原盘必须不是 Remux。 */
+    const subtitle = String((item && (item.subtitle || item.cn)) || '');
+    const audioText = [item && item.language, item && item.audio, item && item.title, subtitle].filter(Boolean).join(' ');
+    const mediaText = [item && item.title, item && item.medium, item && item.source].filter(Boolean).join(' ');
+    const negSub = /无[中英]?字|没[有]?[中英]?字|无字幕|不带字幕/i.test(subtitle);
+    const add = function (label) { if (list.indexOf(label) < 0) list.push(label); };
+    if (!negSub && /中字|简繁|简体|繁体|简中|繁中|中英|双语字幕/i.test(subtitle)) add('中字');
+    if (!negSub && /英字|简繁英|中英|双语字幕|英语字幕/i.test(subtitle)) add('英字');
+    if (/国语|国配|普通话|mandarin/i.test(audioText)) add('国语');
+    if (/粤语|粤配|广东话|cantonese/i.test(audioText)) add('粤语');
+    if (/\bDIY\b|DIY原盘/i.test(mediaText)) add('DIY');
+    if (item && item.fullDisc === true && !/remux/i.test(mediaText)) add('原盘');
+    /* 标题里的 国配/中字 等标签也合并进来；不能因为已有推断就丢掉标题证据 */
+    try { (meta.parseRelease(String((item && item.title) || '')).tags || []).forEach(add); } catch (e) { /* 忽略 */ }
     return list.filter(function (x, i, a) { return !TAG_BLOCK.test(x) && a.indexOf(x) === i; });
   }
 
@@ -36,7 +48,7 @@ function CreatePublishPlan(deps) {
       description: String(item.descrBb || item.intro || [item.title, res ? res + ' 原盘' : '', item.site ? '来源 ' + item.site : ''].filter(Boolean).join('，') + '。'),
       SearchCategoryId: String(item.SearchCategoryId || ''),
       category: String(item.cat || item.SearchCategoryId || ''),
-      source: String(item.source || ''),
+      source: String(item.medium || item.source || ''),
       codec: String(item.codec || ''),
       resolution: res,
       region: String(item.region || ''),
@@ -44,7 +56,8 @@ function CreatePublishPlan(deps) {
       bdinfo: String(item.bdinfo || '').slice(0, 60000),
       mediainfo: String(item.mediainfo || '').slice(0, 60000),
       audio: String(item.audio || ''),
-      team: String(item.team || item.group || ''),
+      /* NexusPHP 的 team_sel 实际是地区；源站制作组名不要直接塞进去 */
+      team: String(item.region || item.team || item.group || ''),
       anonymous: (item.anonymous !== undefined ? !!item.anonymous : flowConfig.on(flowConfig.read(ctx), '默认匿名', false)) ? '1' : '0',
       anonymousYes: (item.anonymous !== undefined ? !!item.anonymous : flowConfig.on(flowConfig.read(ctx), '默认匿名', false)) ? 'yes' : '',
       typeId: String(item.typeId || ''),
@@ -147,10 +160,11 @@ function CreatePublishPlan(deps) {
     /* 制作组：只认数字 id 或站点映射，组名直接塞下拉会填错 */
     const teamRaw = String(v.team || '').trim();
     const teamMap = (t.valueMaps && t.valueMaps.team) || {};
+    let teamUnmapped = '';
     if (teamRaw) {
       if (/^\d+$/.test(teamRaw)) fields.team_sel = teamRaw;
       else if (teamMap[teamRaw] != null) fields.team_sel = String(teamMap[teamRaw]);
-      else { delete fields.team_sel; warnings.push('制作组「' + teamRaw + '」没映射到目标站，发布前需要手选'); }
+      else { delete fields.team_sel; teamUnmapped = teamRaw; }
     }
     if (!v.SearchCategoryId) warnings.push('目标站分类没映射，请到「站点映射」补上');
     /* 必填下拉没映射时：先按源地区/媒介对选项，再退站点默认值，避免“你必须选择地区” */
@@ -158,8 +172,11 @@ function CreatePublishPlan(deps) {
     const defaults = (t.form && t.form.defaults) || {};
     const selects = (t.form && t.form.selects) || {};
     REQUIRED.forEach(function (k) {
-      if (fields[k] !== undefined) return;
       const opts = selects[k];
+      const current = fields[k];
+      const valid = current !== undefined && (!Array.isArray(opts) || !opts.length
+        || opts.some(function (o) { return String(o.value) === String(current); }));
+      if (valid) return;
       let auto = '';
       if (Array.isArray(opts) && opts.length) auto = targetDefaults.betterDefault(opts, item);
       if (auto) {
@@ -170,8 +187,13 @@ function CreatePublishPlan(deps) {
       if (defaults[k] != null && defaults[k] !== '') {
         fields[k] = String(defaults[k]);
         notes.push(k);
+        return;
       }
+      delete fields[k];
     });
+    if (teamUnmapped && fields.team_sel === undefined) {
+      warnings.push('制作组「' + teamUnmapped + '」没映射到目标站，发布前需要手选');
+    }
     /* 下拉值必须在站点选项里；不在就按标签纠正，纠不了留空 */
     Object.keys(fields).forEach(function (k) {
       const opts = selects[k];

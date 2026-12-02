@@ -35,6 +35,8 @@ function unit3dBbcode(html) {
 /* 简介 HTML → BBCode：保留图片与换行，其余标签丢掉；目标站 descr 直接可用 */
 function toBbcode(html) {
   let s = String(html || '');
+  /* 简介容器没闭合时可能把整页带进来：脚本/样式内容先整段丢掉，避免 JS/CSS 混进简介 */
+  s = s.replace(/<script\b[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[\s\S]*?<\/style>/gi, ' ');
   /* NexusPHP：codetop + hide/codemain 还原成 [hide=MediaInfo] / [code] */
   s = s.replace(/<div\b[^>]*class=["'][^"']*codetop[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*<div\b[^>]*class=["'][^"']*hide[^"']*["'][^>]*>\s*<div\b[^>]*class=["'][^"']*codemain[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*<\/div>/gi, function (_, top, inner) {
     const label = text(top);
@@ -107,20 +109,61 @@ function pick(map, names) {
   return '';
 }
 
-/* kdescr 里常套着多层 div（引用、表格、图片），不能用第一个 </div> 截断 */
+/* NexusPHP 中文站常把“大小/类型/媒介/编码/音频编码/分辨率/制作组”塞进同一个
+   “基本信息”单元格，用 <b>标签：</b>值 排列。按标签切段，不猜整页文字。 */
+const BASIC_LABELS = [
+  ['sizeText', '大小'], ['category', '类型'], ['medium', '媒介'],
+  ['codec', '编码'], ['audio', '音频编码'], ['resolution', '分辨率'],
+  ['team', '制作组'], ['region', '地区'], ['language', '语言'],
+  ['subtitle', '字幕'], ['tags', '标签']
+];
+function basicInfoOf(textValue) {
+  const s = String(textValue || '');
+  const hits = [];
+  BASIC_LABELS.forEach(function (pair) {
+    const re = new RegExp('(^|[\\s　])' + pair[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：]', 'g');
+    const m = re.exec(s);
+    if (m) hits.push({ key: pair[0], start: m.index + m[1].length, end: re.lastIndex });
+  });
+  hits.sort(function (a, b) { return a.start - b.start; });
+  const out = {};
+  hits.forEach(function (h, i) {
+    const value = s.slice(h.end, i + 1 < hits.length ? hits[i + 1].start : s.length).trim();
+    if (value) out[h.key] = value;
+  });
+  return out;
+}
+
+/* kdescr 里常套着多层 div（引用、表格、图片），不能用第一个 </div> 截断。
+   NexusPHP 的 kdescr 经常少一个 </div>，浏览器会在 </td>/</tr> 处自动收口；
+   这里也以表格单元格/行边界作为容器终点，避免把“其它版本/评论/脚本”整段吞进简介。 */
 function extractDivByAttr(html, attr, value) {
   const re = new RegExp('<div\\b[^>]*' + attr + '\\s*=\\s*["\'][^"\']*' + value + '[^"\']*["\'][^>]*>', 'i');
   const m = re.exec(html);
   if (!m) return '';
-  let i = m.index + m[0].length;
+  const i = m.index + m[0].length;
   let depth = 1;
-  const tagRe = /<div\b[^>]*>|<\/div>/gi;
+  let tableDepth = 0;
+  const tagRe = /<(\/)?(div|table|td|tr)\b[^>]*>/gi;
   tagRe.lastIndex = i;
   let t;
   while ((t = tagRe.exec(html))) {
-    if (/^<div/i.test(t[0])) depth++;
-    else depth--;
-    if (depth === 0) return html.slice(i, t.index);
+    const closing = !!t[1];
+    const tag = String(t[2] || '').toLowerCase();
+    if (tag === 'div') {
+      if (closing) {
+        depth--;
+        if (depth <= 0) return html.slice(i, t.index);
+      } else depth++;
+      continue;
+    }
+    if (tag === 'table') {
+      if (closing) { if (tableDepth > 0) tableDepth--; }
+      else tableDepth++;
+      continue;
+    }
+    /* td/tr：只有不在嵌套表格里时才是外层单元格/行的收口 */
+    if (closing && tableDepth === 0) return html.slice(i, t.index);
   }
   return html.slice(i);
 }
@@ -129,8 +172,22 @@ function parse(html) {
   const s = String(html || '');
   const rows = tableRows(s);
   const out = {};
+  const basic = basicInfoOf(rows['基本信息'] || '');
+  if (basic.category) out.category = basic.category;
+  if (basic.medium) out.medium = basic.medium;
+  if (basic.codec) out.codec = basic.codec;
+  if (basic.audio) out.audio = basic.audio;
+  if (basic.region) out.region = basic.region;
+  if (basic.language) out.language = basic.language;
+  if (basic.team) out.team = basic.team;
+  if (basic.tags) out.tags = basic.tags;
+  if (basic.subtitle) out.subtitle = basic.subtitle;
+  if (basic.resolution) {
+    const rm = /\b(2160p|1080p|1080i|720p|576p|480p)\b/i.exec(basic.resolution);
+    out.resolution = rm ? rm[1].toLowerCase() : basic.resolution;
+  }
 
-  const sizeText = pick(rows, LABELS.size);
+  const sizeText = pick(rows, LABELS.size) || basic.sizeText;
   if (sizeText) {
     out.sizeText = sizeText;
     out.sizeBytes = sizeLib.parseSize(sizeText);
@@ -197,9 +254,12 @@ function parse(html) {
     || /<img\b[^>]*src=["']([^"']+)["'][^>]*class=["'][^"']*poster[^"']*["']/i.exec(s);
   if (poster) out.poster = poster[1];
 
-  /* 原盘判定：媒介/标签里出现原盘、Full Disc、BDMV 就算；只在有值时才下结论 */
+  /* 原盘判定：原盘/Full Disc/BDMV 才算；Blu-ray 只有没写 Remux/Encode 时才按原盘处理 */
   const disc = [out.medium, out.tags].filter(Boolean).join(' ');
-  if (disc) out.fullDisc = /(原盘|full\s*disc|bdmv|blu-?ray|bd\b)/i.test(disc);
+  if (disc) {
+    out.fullDisc = /(原盘|full\s*disc|bdmv|\biso\b)/i.test(disc)
+      || (/blu-?ray/i.test(disc) && !/remux|encode|web-?dl|hdtv/i.test(disc));
+  }
 
   const title = /<title>([\s\S]{1,200}?)<\/title>/i.exec(s);
   if (title) out.pageTitle = text(title[1]);

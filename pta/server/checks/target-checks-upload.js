@@ -67,7 +67,7 @@ async function runUpload(C) {
   await check('计划返回可读分类/制作组标签', async function () {
     const add = await json(BASE + '/api/queue', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ title: 'Label 2024 1080p Blu-ray', cn: '标签', intro: 'x', targetSite: 'labels.example', status: 'approved', cat: '电影', team: 'CMCT' })
+      body: JSON.stringify({ title: 'Label 2024 1080p Blu-ray', cn: '标签', intro: 'x', targetSite: 'labels.example', status: 'approved', cat: '电影', team: 'CMCT', anonymous: true })
     });
     need(add.status === 200 && add.body.ok, '建标签队列失败');
     const p = await json(BASE + '/api/targets/labels.example/plan', {
@@ -77,6 +77,22 @@ async function runUpload(C) {
     need(p.status === 200 && p.body.ok, '标签计划失败：' + JSON.stringify(p.body && p.body.error));
     need(p.body.data.labels && p.body.data.labels.type === '电影', '分类标签没回填：' + JSON.stringify(p.body.data.labels));
     need(p.body.data.labels.team_sel === 'CMCT', '制作组标签没回填：' + JSON.stringify(p.body.data.labels));
+    need(p.body.data.fields.uplver === 'yes', '站点空字段覆盖了匿名默认：' + JSON.stringify(p.body.data.fields));
+  });
+
+  await check('标签只按来源字段推断，不扫整页', async function () {
+    const add = await json(BASE + '/api/queue', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Tag Infer 2024 1080p Blu-ray', subtitle: '内封简繁 简繁英双语字幕', targetSite: '127.0.0.1', status: 'approved', cat: 'movie' })
+    });
+    need(add.status === 200 && add.body.ok, '建标签推断队列失败');
+    const p = await json(BASE + '/api/targets/127.0.0.1/plan', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ queueId: add.body.data.id })
+    });
+    need(p.status === 200 && p.body.ok, '标签推断计划失败：' + JSON.stringify(p.body && p.body.error));
+    const f = p.body.data.fields;
+    need(f.zhongzi === 'yes' && f.ensub === 'yes', '副标题里的中字/英字没推断出来：' + JSON.stringify({ tags: p.body.data.tags, fields: f }));
+    need(f.jinzhuan === undefined && f.guanfang === undefined, '没证据的限制标签不该勾：' + JSON.stringify(f));
   });
 
   await check('发布前检查只读返回计划，不发目标站请求', async function () {

@@ -79,7 +79,7 @@ async function main() {
         },
         verify: { path: '/torrents.php?search={title}' },
         SearchCategoryMap: { '电影': '401', '剧集': '404', '纪录片': '402' },
-        tagMap: { '国语': 'guoyu', '国配': 'guoyu', '粤语': 'yueyu', '中字': 'zhongzi', 'DIY原盘': 'diy' },
+        tagMap: { '国语': 'guoyu', '国配': 'guoyu', '粤语': 'yueyu', '中字': 'zhongzi', '英字': 'ensub', 'DIY原盘': 'diy' },
         tagValue: 'yes',
         valueMaps: { team: { 'CMCT': '8' } }
       },
@@ -94,7 +94,7 @@ async function main() {
       'nexus-default.example': { engine: 'nexusphp', base: 'http://127.0.0.1:' + mockPort,
         SearchCategoryMap: [{ id: '401', label: 'Movies', purpose: 'movie' }, { id: '402', label: 'TV', purpose: 'tv' }] },
       'labels.example': { engine: 'nexusphp', base: 'http://127.0.0.1:' + mockPort,
-        upload: { path: '/takeupload.php', formPath: '/upload-form', fileField: 'file', fields: { name: '{title}', type: '{SearchCategoryId}', team_sel: '{team}' } },
+        upload: { path: '/takeupload.php', formPath: '/upload-form', fileField: 'file', fields: { name: '{title}', type: '{SearchCategoryId}', team_sel: '{team}', uplver: '' } },
         verify: { path: '/torrents.php?search={title}' },
         SearchCategoryMap: { '电影': '401' },
         valueMaps: { team: { 'CMCT': '8' } },

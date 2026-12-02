@@ -130,7 +130,8 @@ function makeSubmit(deps) {
     const c = cookieOf(host);
     if (c.err) return { ok: false, code: 'NO_COOKIE', message: c.err, http: 409 };
 
-    /* 提交前刷新上传页：新表单字段做底，静态资料覆盖；隐藏/一次性字段只用新值，绝不保留旧 token */
+    /* 提交前刷新上传页：只取现场隐藏字段和明确勾选的 checkbox/radio；
+       未勾选的标签复选框不能因为“有 value=yes”就被当成已选，静态资料由计划提供。 */
     let fields = {};
     let submitUrl = p.data.url;
     let freshOk = false;
@@ -139,8 +140,17 @@ function makeSubmit(deps) {
         const fresh = await detectUploadForm(host);
         if (fresh && fresh.ok && fresh.data) {
           freshOk = true;
+          if (fresh.data.path) {
+            try { submitUrl = new URL(fresh.data.path, p.data.url).toString(); } catch (e) { /* 保留计划地址 */ }
+          }
           (fresh.data.fields || []).forEach(function (f) {
             if (!f || !f.name || f.type === 'file' || f.name === p.data.fileField) return;
+            const type = String(f.type || '').toLowerCase();
+            if (type === 'checkbox' || type === 'radio') {
+              if (f.checked !== true) return;
+            } else if (type !== 'hidden') {
+              return;
+            }
             if (f.value !== undefined && f.value !== '') fields[f.name] = f.value;
           });
         }
@@ -149,7 +159,7 @@ function makeSubmit(deps) {
     const dynamicKey = function (k) { return /^(?:hash|token|csrf|authenticity|torrent|nfo|action|submit|form)$/i.test(String(k)) || /token|csrf|authenticity/i.test(String(k)); };
     Object.keys(p.data.fields || {}).forEach(function (k) {
       if (freshOk && dynamicKey(k) && fields[k] !== undefined) return;
-      if (!freshOk || !dynamicKey(k) || fields[k] === undefined) fields[k] = p.data.fields[k];
+      fields[k] = p.data.fields[k];
     });
     const form = new FormData();
     Object.keys(fields).forEach(function (k) {
@@ -158,7 +168,7 @@ function makeSubmit(deps) {
     });
     form.append(p.data.fileField, new Blob([buf], { type: 'application/x-bittorrent' }), String(item.title || 'upload').slice(0, 60) + '.torrent');
 
-    const submitGate = await urlGuard.assertNoRebind(p.data.url);
+    const submitGate = await urlGuard.assertNoRebind(submitUrl);
     if (!submitGate.ok) return { ok: false, code: 'DNS_BLOCKED', message: submitGate.err, http: 422 };
     let res;
     try {
@@ -172,12 +182,12 @@ function makeSubmit(deps) {
     }
     const text = await res.text().catch(function () { return ''; });
     const location = res.headers.get('location') || '';
-    const origin = (function () { try { return new URL(p.data.url).origin; } catch (e) { return p.data.url; } })();
+    const origin = (function () { try { return new URL(submitUrl).origin; } catch (e) { return submitUrl; } })();
     const successText = /上传成功|发布成功|种子已|success|torrent.{0,20}(uploaded|created)/i.test(text);
     const whereRaw = location || (successText ? detailsFrom(text, origin) : '') || '';
     const where = /^https?:\/\//i.test(whereRaw) ? whereRaw
       : (function () { try { return new URL(whereRaw, origin + '/').toString(); } catch (e) { return ''; } })();
-    if (where && !sameSiteUrl(host, p.data.url, where)) {
+    if (where && !sameSiteUrl(host, submitUrl, where)) {
       return { ok: false, code: 'UPLOAD_REDIRECTED', message: '提交跳转到外部域名，停止', http: 502, data: { status: res.status } };
     }
     if (res.status >= 300 && res.status < 400 && where && /login|takelogin/i.test(where)) {
@@ -195,7 +205,7 @@ function makeSubmit(deps) {
     const hi = hintText.search(/上传失败|上传成功|发布成功|错误|Error/i);
     const responseHint = (hi >= 0 ? hintText.slice(hi) : hintText).slice(0, 300);
     return { ok: true, data: {
-      dryRun: false, sent: true, status: res.status, url: p.data.url, detailsUrl: where,
+      dryRun: false, sent: true, status: res.status, url: submitUrl, detailsUrl: where,
       infohash: meta.hash, torrent: meta, fields: Object.keys(p.data.fields), uncertain: uncertain,
       responseHint: responseHint,
       message: uncertain ? '提交返回 200，但没拿到详情页/成功提示，需人工确认' : '已提交到目标站'

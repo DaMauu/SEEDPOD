@@ -1,14 +1,14 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-03 10:30（当前 v0.7.814；新窗口先读「当前交接」）
+最后更新：2026-12-03 12:00（当前 v0.7.815；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.806`，已推送并部署；探活返回 0.7.806。
+- 版本：`0.7.815`，待提交/部署；修复发布标签误勾、简介范围、源详情基本信息解析。
 - 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`；任务结构：`pta/docs/AUTO-PUBLISH-TASKS.md`。
-- 线上：`0.7.806`，catalog / queue / published 已清空，sites 306、credentials 205。
+- 线上：`0.7.814`；catalog / queue / tasks 已清空，sites 306、credentials 205。
 - 主循环演练（2026-12-02）：来源站抓 1 页 100 条 → 目标版本全部时入库 5 条 → 初筛 2 条 → 目标测试站查重 2 条（1 次请求，均保留）→ 终审 2 条 ready → 预览字段正常 → 注入演练“会通过 qB 加种”，未真发布。BDInfo 临时关闭后已恢复；测试词条已清空。
 - 检查：`pta/server/checks/run.sh` 全绿（0.7.810）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
@@ -17,6 +17,7 @@
 - 自检：205 个有 cookie 的站，107 可用；41 登录跳转、24 路径 404、14 Cloudflare、9 网络失败、6 未识别、5 其他 5xx。
 - 数据：catalog / queue / published 已清空；站点 306、凭据 205、下载器和设置保留，等待重新抓取。
 - 真实发布：只允许猫测试站；当前目标站是猫测试站，`testOnly=true`，`realPublish=false`。猫测试站可直接真发，测完删除目标站种子和本地测试记录。
+- 2026-12-03 清理：猫测试站测试种 id `2722` 已按详情页删除表单提交，搜索已无结果；qB 测试源种 `a989…`（约 30GB）已删除文件，本地 tasks/queue/catalog 已清空。
 - 任务引擎：`taskEngine=true`，调度发布会创建 RunTask/PublishTask；本轮抓取的任务做种人数均为 0，停在 `deferred`，未下载、未上传。测试任务/词条已清空。
 - 真发演练（2026-12-02）：已走到 qB 注入，qB 校验到种子；目标站上传未发生，因为 `/api/publish/:id` 只做下载器注入，目标上传要求源种下载完成。已删除 qB 测试种、缓存和本地测试记录；`realPublish` 已恢复 false。
 - 后台：回填任务已全部停止。

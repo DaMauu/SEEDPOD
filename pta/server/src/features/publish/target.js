@@ -74,11 +74,16 @@ function CreateTargetSite(ctx) {
     const baseHost = (function () { try { return new URL(base).hostname.toLowerCase(); } catch (e) { return ''; } })();
     if (!urlGuard.isLocalHost(baseHost) && !urlGuard.baseOk(host, base)) return null;
     const pm = rec.upload || {};
+    const fields = Object.assign({}, e.fields, pm.fields || {});
+    /* 匿名是用户开关，不能被站点检测时写出的空字段覆盖掉 */
+    ['uplver', 'anonymous', 'anon'].forEach(function (k) {
+      if (e.fields[k] && !fields[k]) fields[k] = e.fields[k];
+    });
     const upload = {
       path: String(pm.path || e.uploadPath),
       formPath: String(pm.formPath || e.formPath || pm.path || e.uploadPath),
       fileField: String(pm.fileField || e.fileField),
-      fields: Object.assign({}, e.fields, pm.fields || {})
+      fields: fields
     };
     const verify = Object.assign({ path: e.verifyPath }, rec.verify || {});
     return { host: host, engine: engine, base: base, upload: upload, verify: verify,

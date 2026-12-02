@@ -21,12 +21,17 @@ function need(c, m) { if (!c) throw new Error(m); }
 let planUrl = '';
 let verifyUrl = '';
 const server = http.createServer(function (req, res) {
-  calls.push({ url: req.url, cookie: String(req.headers.cookie || '') });
-  if (req.url === '/takeupload') { res.writeHead(302, { location: '/details.php?id=1' }); res.end(); return; }
-  if (req.url === '/takeupload-evil') { res.writeHead(302, { location: 'http://evil.example/details.php?id=1' }); res.end(); return; }
-  if (req.url === '/details.php?id=1') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(detailHtml); return; }
-  if (req.url === '/details-redirect') { res.writeHead(302, { location: 'http://evil.example/details.php?id=1' }); res.end(); return; }
-  res.writeHead(404); res.end('missing');
+  const chunks = [];
+  req.on('data', function (c) { chunks.push(c); });
+  req.on('end', function () {
+    const body = Buffer.concat(chunks).toString('latin1');
+    calls.push({ url: req.url, cookie: String(req.headers.cookie || ''), body: body });
+    if (req.url === '/takeupload') { res.writeHead(302, { location: '/details.php?id=1' }); res.end(); return; }
+    if (req.url === '/takeupload-evil') { res.writeHead(302, { location: 'http://evil.example/details.php?id=1' }); res.end(); return; }
+    if (req.url === '/details.php?id=1') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(detailHtml); return; }
+    if (req.url === '/details-redirect') { res.writeHead(302, { location: 'http://evil.example/details.php?id=1' }); res.end(); return; }
+    res.writeHead(404); res.end('missing');
+  });
 });
 
 function makeClient() {
@@ -45,7 +50,16 @@ function makeClient() {
     torrentMeta: function () { return { hash: 'abc123', name: 'fixture' }; },
     textOf: function (html) { return String(html || '').replace(/<[^>]+>/g, ' '); },
     downloadLinksFromDetails: function () { return []; },
-    isDeletedPageText: function () { return false; }
+    isDeletedPageText: function () { return false; },
+    detectUploadForm: async function () {
+      return { ok: true, data: { path: new URL(planUrl).pathname, fields: [
+        { name: 'upload_form_token', type: 'hidden', value: 'tok-123' },
+        { name: 'jinzhuan', type: 'checkbox', value: 'yes', checked: false },
+        { name: 'zhongzi', type: 'checkbox', value: 'yes', checked: true },
+        { name: 'name', type: 'text', value: 'form-name' },
+        { name: 'file', type: 'file', value: '' }
+      ] } };
+    }
   });
 }
 
@@ -64,6 +78,19 @@ function makeClient() {
       need(r.ok && r.data.sent === true, '提交失败：' + JSON.stringify(r));
       need(r.data.detailsUrl === base + '/details.php?id=1', '详情地址不对：' + r.data.detailsUrl);
       need(calls.length === 1 && calls[0].cookie === 'sid=target', 'cookie 没只发目标站：' + JSON.stringify(calls));
+    });
+
+    await check('提交前刷新表单只带隐藏字段和明确勾选的标签', async function () {
+      planUrl = base + '/takeupload';
+      calls.length = 0;
+      const r = await submit.submit('127.0.0.1', item, torrent, { dryRun: false });
+      need(r.ok && r.data.sent === true, '提交失败：' + JSON.stringify(r));
+      const body = String(calls[0] && calls[0].body || '');
+      need(body.indexOf('name="upload_form_token"') >= 0 && body.indexOf('tok-123') >= 0, '没带现场 token：' + body.slice(0, 300));
+      need(body.indexOf('name="zhongzi"') >= 0, '勾选的标签没带上：' + body.slice(0, 300));
+      need(body.indexOf('name="jinzhuan"') < 0, '未勾选的标签被当成已选：' + body.slice(0, 300));
+      need(body.indexOf('Fixture Movie 2020 1080p Blu-ray AVC-GRP') >= 0, '计划标题被现场文本覆盖了');
+      need(body.indexOf('form-name') < 0, '现场文本字段覆盖了计划字段');
     });
 
     await check('提交跳到外部域名时拒绝', async function () {

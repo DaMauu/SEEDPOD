@@ -22,6 +22,10 @@ function mergeDetail(it, d, html) {
   if (det.subtitle) item.subtitle = det.subtitle;
   if (det.region) item.region = det.region;
   if (det.language) item.language = det.language;
+  if (det.resolution) item.res = det.resolution;
+  if (det.codec) item.codec = det.codec;
+  if (det.audio) item.audio = det.audio;
+  if (det.team) item.team = det.team;
   if (det.bdinfo) item.bdinfo = det.bdinfo;
   if (det.mediainfo) item.mediainfo = det.mediainfo;
   if (det.infohash && !item.infohash) item.infohash = det.infohash;
