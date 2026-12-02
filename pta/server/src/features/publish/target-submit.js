@@ -130,21 +130,27 @@ function makeSubmit(deps) {
     const c = cookieOf(host);
     if (c.err) return { ok: false, code: 'NO_COOKIE', message: c.err, http: 409 };
 
-    /* 提交前刷新上传页：把当前页面的隐藏字段/一次性 token 合并进去，避免表单过期 409 */
-    let fields = Object.assign({}, p.data.fields || {});
+    /* 提交前刷新上传页：新表单字段做底，静态资料覆盖；隐藏/一次性字段只用新值，绝不保留旧 token */
+    let fields = {};
     let submitUrl = p.data.url;
+    let freshOk = false;
     if (typeof detectUploadForm === 'function') {
       try {
         const fresh = await detectUploadForm(host);
         if (fresh && fresh.ok && fresh.data) {
+          freshOk = true;
           (fresh.data.fields || []).forEach(function (f) {
-            if (!f || !f.name) return;
-            if (f.type === 'file' || f.name === p.data.fileField) return;
-            if (fields[f.name] === undefined && f.value !== undefined && f.value !== '') fields[f.name] = f.value;
+            if (!f || !f.name || f.type === 'file' || f.name === p.data.fileField) return;
+            if (f.value !== undefined && f.value !== '') fields[f.name] = f.value;
           });
         }
-      } catch (e) { /* 刷新失败就按旧计划提交，让目标站返回真实错误 */ }
+      } catch (e) { freshOk = false; }
     }
+    const dynamicKey = function (k) { return /^(?:hash|token|csrf|authenticity|torrent|nfo|action|submit|form)$/i.test(String(k)) || /token|csrf|authenticity/i.test(String(k)); };
+    Object.keys(p.data.fields || {}).forEach(function (k) {
+      if (freshOk && dynamicKey(k) && fields[k] !== undefined) return;
+      if (!freshOk || !dynamicKey(k) || fields[k] === undefined) fields[k] = p.data.fields[k];
+    });
     const form = new FormData();
     Object.keys(fields).forEach(function (k) {
       const v = fields[k];
