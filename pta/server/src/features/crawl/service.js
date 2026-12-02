@@ -437,6 +437,7 @@ function CreateSearchService(ctx) {
             if (d.codec) it.codec = d.codec;
             if (d.audio) it.audio = d.audio;
             if (d.team) it.team = d.team;
+            if (d.hr) it.sourceHrRule = d.hr;
             if (d.bdinfo) it.bdinfo = d.bdinfo;
             if (d.mediainfo) it.mediainfo = d.mediainfo;
             if (d.infohash && !it.infohash) it.infohash = d.infohash;

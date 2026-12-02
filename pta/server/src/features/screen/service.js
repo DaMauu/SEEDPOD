@@ -172,6 +172,7 @@ function FilterAndQueueCatalog(ctx, opts) {
       intro: String(it.descrBb || it.intro || it.descr || '').slice(0, 60000),
       descrBb: String(it.descrBb || '').slice(0, 60000),
       descr: String(it.descr || '').slice(0, 4000),
+      sourceHrRule: it.sourceHrRule || null,
       tags: tagListOf(it.tags) };
     tx(db, function () {
       db.prepare('INSERT INTO queue(id, status, title, data, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?)')

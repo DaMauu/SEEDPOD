@@ -32,6 +32,7 @@ function makeReviewPhase(deps) {
               if (dd.descrBb) { pre.descrBb = dd.descrBb; pre.intro = dd.descrBb; }
               if (dd.descr) pre.descr = dd.descr;
               if (dd.title) pre.detailTitle = dd.title;
+              if (dd.hr) pre.sourceHrRule = dd.hr;
               if (dd.subtitle && !pre.subtitle) pre.subtitle = dd.subtitle;
               if (dd.tags && !pre.tags) pre.tags = dd.tags;
               if (dd.medium && !pre.medium) pre.medium = dd.medium;
