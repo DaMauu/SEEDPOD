@@ -4,6 +4,7 @@
       <div class="drawer-t"><div class="drawer-title">发布任务</div><div class="drawer-desc">只看状态，不改流程</div></div>
       <div class="drawer-head-right">
         <span class="drawer-meta">{{ tasks.length }} 条</span>
+        <button class="btn ghost slim" type="button" :disabled="busy" @click="makeTasks">生成任务</button>
         <button class="btn ghost slim" type="button" :disabled="busy" @click="loadTasks">{{ busy ? '刷新中…' : '刷新' }}</button>
       </div>
     </div>
@@ -16,6 +17,14 @@
           <b>{{ titleOf(t) }}</b>
           <em>{{ metaOf(t) }}</em>
         </div>
+        <div class="task-ops">
+          <button v-if="t.type === 'publish' && t.state === 'created'" class="mini" type="button" :disabled="busy" @click="actTask(t, 'start')">开始</button>
+          <button v-if="t.type === 'publish' && t.state === 'source_ready'" class="mini" type="button" :disabled="busy" @click="actTask(t, 'continue')">继续发布</button>
+          <button v-if="t.state === 'downloading' || t.state === 'uploading'" class="mini" type="button" :disabled="busy" @click="actTask(t, 'pause')">暂停</button>
+          <button v-if="t.state === 'paused'" class="mini" type="button" :disabled="busy" @click="actTask(t, 'resume')">继续</button>
+          <button v-if="t.state === 'failed'" class="mini" type="button" :disabled="busy" @click="actTask(t, 'retry')">重试</button>
+          <button v-if="t.type === 'publish' && t.state !== 'done' && t.state !== 'cancelled'" class="mini danger" type="button" :disabled="busy" @click="actTask(t, 'cancel')">取消</button>
+        </div>
         <span v-if="errorOf(t)" class="task-err">{{ errorOf(t) }}</span>
       </div>
     </div>
@@ -24,7 +33,7 @@
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { getJson } from '../utils/api'
+import { apiJson, errorText, getJson } from '../utils/api'
 
 const tasks = ref([])
 const busy = ref(false)
@@ -66,6 +75,26 @@ function errorOf(t) {
   const d = t.data || {}
   return d.message || d.error || (d.result && d.result.err && d.result.err.message) || ''
 }
+function notify(msg) { if (window.PTA && window.PTA.toast) window.PTA.toast(msg) }
+async function actTask(t, name) {
+  if (busy.value) return
+  busy.value = true
+  const r = await apiJson('/api/tasks/' + encodeURIComponent(t.id) + '/' + name, { method: 'POST', body: {} })
+  busy.value = false
+  if (!r.ok) { notify(errorText(r.body, '任务操作失败')); return }
+  notify('任务已' + ({ start: '开始', continue: '继续', pause: '暂停', resume: '继续', cancel: '取消', retry: '重试' }[name] || '操作'))
+  loadTasks()
+}
+async function makeTasks() {
+  if (busy.value) return
+  busy.value = true
+  const r = await apiJson('/api/tasks/from-queue', { method: 'POST', body: { limit: 50 } })
+  busy.value = false
+  if (!r.ok) { notify(errorText(r.body, '生成任务失败')); return }
+  const d = r.body.data || {}
+  notify('生成 ' + (d.created ? d.created.length : 0) + ' 个任务，跳过 ' + (d.skipped ? d.skipped.length : 0))
+  loadTasks()
+}
 async function loadTasks() {
   if (busy.value) return
   busy.value = true
@@ -93,9 +122,14 @@ onBeforeUnmount(function () { if (timer) clearInterval(timer) })
 .task-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .task-main b { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .task-main em { color: var(--muted); font-style: normal; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.task-err { max-width: 320px; color: #b42318; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-err { grid-column: 1 / -1; max-width: 320px; color: #b42318; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-ops { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.task-ops .mini { border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 6px; height: 24px; padding: 0 7px; font-size: 11px; cursor: pointer; }
+.task-ops .mini:hover { border-color: var(--accent); color: var(--accent); }
+.task-ops .mini.danger:hover { border-color: #d92d20; color: #d92d20; }
 @media (max-width: 700px) {
   .task-row { grid-template-columns: 40px 70px minmax(0, 1fr); }
+  .task-ops { grid-column: 1 / -1; justify-content: flex-start; }
   .task-err { grid-column: 1 / -1; max-width: none; }
 }
 </style>
