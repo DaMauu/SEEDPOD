@@ -74,7 +74,8 @@ function textOf(html) {
 function isDeletedPageText(html) {
   const t = textOf(html);
   if (!t) return false;
-  return /(种子|资源|torrent).{0,20}(已被|曾被|已被管理员|被).{0,20}(删除|移除)|回收站|recycle\s*bin|torrent.{0,30}(has been|was)\s+(deleted|removed)/i.test(t);
+  /* “回收站？”是详情页的筛选标签，不是删除声明；只认明确说种子被删/移入回收站的句子 */
+  return /(种子|资源|torrent).{0,20}(已被|曾被|已被管理员|被).{0,20}(删除|移除)|(种子|资源).{0,20}(已|被)?(移入|进入|在).{0,10}回收站|recycle\s*bin|torrent.{0,30}(has been|was)\s+(deleted|removed)/i.test(t);
 }
 function parseDeleteForm(html) {
   const forms = [];

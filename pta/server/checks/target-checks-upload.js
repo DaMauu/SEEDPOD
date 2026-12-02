@@ -5,9 +5,15 @@ const { infoHash } = require('./target-mock');
 const { pickAnnounce, setVerify, markVerifyFailed } = require('../src/features/publish/target-upload');
 const torrentClean = require('../src/features/publish/torrent-clean');
 const { sameSiteUrl } = require('../src/features/publish/target-submit');
+const { cleanTorrentTitle } = require('../src/features/publish/target-service-common');
 async function runUpload(C) {
   const { check, need, json, BASE, DATA, torrent, hash, hits, state, mockPort, makeTorrent2 } = C;
   let qid = '';
+  await check('源种文件名去掉媒体扩展名', function () {
+    need(cleanTorrentTitle('[绿灯侠].Green.Lantern.2011.1080p.WEB-DL.H265.mkv') === '[绿灯侠].Green.Lantern.2011.1080p.WEB-DL.H265', 'mkv 没去掉：' + cleanTorrentTitle('[绿灯侠].Green.Lantern.2011.1080p.WEB-DL.H265.mkv'));
+    need(cleanTorrentTitle('Movie.2024.1080p.BluRay') === 'Movie.2024.1080p.BluRay', '无扩展名被改了');
+  });
+
   await check('队列条目与干跑表单映射', async function () {
     const add = await json(BASE + '/api/queue', {
       method: 'POST', headers: { 'content-type': 'application/json' },

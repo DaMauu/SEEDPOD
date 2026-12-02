@@ -5,6 +5,10 @@ const flowConfig = require('../settings/flow-config');
 const { dedupeSwitchOn } = require('./target-rules');
 const { CheckDuplicate } = require('../screen/duplicate-check');
 
+function cleanTorrentTitle(name) {
+  return String(name || '').replace(/\.(mkv|mp4|avi|ts|m2ts|iso|wmv|mov|flv|webm|m4v)$/i, '').trim();
+}
+
 function makeServiceCommon(deps) {
   const target = deps.target;
   const ctx = deps.ctx;
@@ -39,7 +43,7 @@ function makeServiceCommon(deps) {
       itemData.sourceTitleErrorAt = now();
       return { ok: false, error: 'NO_SOURCE_TITLE' };
     }
-    itemData.title = String(name).slice(0, 300);
+    itemData.title = cleanTorrentTitle(name).slice(0, 300) || String(name).slice(0, 300);
     itemData.sourceTitle = itemData.title;
     itemData.sourceTitleAt = now();
     delete itemData.sourceTitleErrorAt;
@@ -102,4 +106,4 @@ function makeServiceCommon(deps) {
   return { fillSourceTitle, fetchPublished, checkDupe };
 }
 
-module.exports = { makeServiceCommon };
+module.exports = { makeServiceCommon, cleanTorrentTitle };

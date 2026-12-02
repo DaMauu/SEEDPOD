@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const dns = require('dns');
 const { makeSubmit } = require('../src/features/publish/target-submit');
+const { isDeletedPageText } = require('../src/features/publish/target-html');
 const { makeTorrent } = require('./target-mock');
 
 const detailHtml = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'nexusphp-details.html'), 'utf8');
@@ -79,6 +80,11 @@ function makeClient() {
       need(r.ok && r.data.sent === true, '提交失败：' + JSON.stringify(r));
       need(r.data.detailsUrl === base + '/details.php?id=1', '详情地址不对：' + r.data.detailsUrl);
       need(calls.length === 1 && calls[0].cookie === 'sid=target', 'cookie 没只发目标站：' + JSON.stringify(calls));
+    });
+
+    await check('回收站筛选标签不算删除页', function () {
+      need(isDeletedPageText('<html><body>回收站？<select><option>是</option></select> 种子详情</body></html>') === false, '筛选文字被误判成删除');
+      need(isDeletedPageText('<html><body>该种子曾被管理员删除</body></html>') === true, '明确删除声明没识别');
     });
 
     await check('提交前刷新表单只带隐藏字段和明确勾选的标签', async function () {

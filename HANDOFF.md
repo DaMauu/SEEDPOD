@@ -1,16 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-03 14:40（当前 v0.7.820；新窗口先读「当前交接」）
+最后更新：2026-12-03 15:20（当前 v0.7.821；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.820`，已推送并部署；标签与来源一一对应，简介/截图按需取，种子/下载 7 天 TTL 清理，catalog 入库白名单。
+- 版本：`0.7.821`，已推送并部署；标签与来源一一对应，简介/截图按需取，种子/下载 7 天 TTL 清理，catalog 入库白名单，真实回查误判修复。
 - 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`；任务结构：`pta/docs/AUTO-PUBLISH-TASKS.md`。
-- 线上：`0.7.820`；catalog / queue / tasks 已清空，sites 306、credentials 205。
+- 线上：`0.7.821`；catalog / queue / tasks 已清空，sites 306、credentials 205。
 - 主循环演练（2026-12-02）：来源站抓 1 页 100 条 → 目标版本全部时入库 5 条 → 初筛 2 条 → 目标测试站查重 2 条（1 次请求，均保留）→ 终审 2 条 ready → 预览字段正常 → 注入演练“会通过 qB 加种”，未真发布。BDInfo 临时关闭后已恢复；测试词条已清空。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.820）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.821）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -18,6 +18,7 @@
 - 数据：catalog / queue / published 已清空；站点 306、凭据 205、下载器和设置保留，等待重新抓取。
 - 真实发布：只允许猫测试站；当前目标站是猫测试站，`testOnly=true`，`realPublish=false`。猫测试站可直接真发，测完删除目标站种子和本地测试记录。
 - 2026-12-03 清理：猫测试站测试种 id `2722` 已按详情页删除表单提交，搜索已无结果；qB 测试源种 `a989…`（约 30GB）已删除文件，本地 tasks/queue/catalog 已清空。
+- 真实链路验收（2026-12-03）：52PT 小种（1.59GB WEB-DL）终审按需取简介 10402 字符，无“其它版本/评论/脚本”；计划 `type=401 / source_sel=5 / team_sel=4 / uplver=yes`，源无标签则目标无标签。受控上传猫测试站 id `2723` 成功，回查 `found:true`；已强制删除目标种 `2723`，qB 源种 `9a4b…` 和本地记录已清。因源站仅约 8KB/s，下载未跑完；下载/唤醒链路此前已用 30GB 源种验证。
 - 任务引擎：`taskEngine=true`，调度发布会创建 RunTask/PublishTask；本轮抓取的任务做种人数均为 0，停在 `deferred`，未下载、未上传。测试任务/词条已清空。
 - 真发演练（2026-12-02）：已走到 qB 注入，qB 校验到种子；目标站上传未发生，因为 `/api/publish/:id` 只做下载器注入，目标上传要求源种下载完成。已删除 qB 测试种、缓存和本地测试记录；`realPublish` 已恢复 false。
 - 后台：回填任务已全部停止。
