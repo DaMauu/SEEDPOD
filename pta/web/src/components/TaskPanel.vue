@@ -53,7 +53,12 @@ function titleOf(t) {
 }
 function metaOf(t) {
   const d = t.data || {}
-  if (t.type === 'publish') return [d.targetHost || t.targetHost, d.sourceSite || t.site].filter(Boolean).join(' · ')
+  if (t.type === 'publish') {
+    const base = [d.targetHost || t.targetHost, d.sourceSite || t.site].filter(Boolean).join(' · ')
+    const hr = d.hr && d.hr.stats
+    if (t.state === 'hr' && hr) return base + ' · HR ' + Math.round((Number(hr.seedingTime) || 0) / 3600) + 'h · 分享率 ' + (Number(hr.ratio) || 0)
+    return base
+  }
   if (t.type === 'crawl') return d.siteHost || t.site || ''
   return d.siteHost || ''
 }

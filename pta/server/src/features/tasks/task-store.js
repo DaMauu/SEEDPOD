@@ -60,6 +60,17 @@ function CreateTaskStore(db) {
       return get(task.id);
     });
   }
+  function updateData(id, patch, meta) {
+    const task = get(id);
+    if (!task) throw new Error('任务不存在：' + id);
+    const data = Object.assign({}, task.data, patch && typeof patch === 'object' ? patch : {});
+    const at = nowISO();
+    return tx(db, function () {
+      db.prepare('UPDATE tasks SET data = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(data), at, task.id);
+      if (meta && (meta.code || meta.message)) event(task.id, task.state, task.state, meta);
+      return get(task.id);
+    });
+  }
   function list(opts) {
     const o = opts || {};
     const where = [];
@@ -83,7 +94,7 @@ function CreateTaskStore(db) {
     return list({ type: 'publish', queueId: queueId, targetHost: targetHost, limit: 100 })
       .filter(function (t) { return TaskStates.IsActive('publish', t.state); })[0] || null;
   }
-  return { get: get, create: create, updateState: updateState, list: list, children: children, events: events, findActive: findActive };
+  return { get: get, create: create, updateState: updateState, updateData: updateData, list: list, children: children, events: events, findActive: findActive };
 }
 
 module.exports = { CreateTaskStore, newId: newId };

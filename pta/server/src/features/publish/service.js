@@ -308,9 +308,9 @@ function CreatePublisher(ctx) {
     }
     const progress = Number(found.progress) || 0;
     const complete = found.found && progress >= 0.999;
-    it.sourceState = { at: now(), ok: true, hash: meta.hash, name: meta.name || '', progress: progress, state: found.state || '', savePath: found.savePath || '', complete: complete };
+    it.sourceState = { at: now(), ok: true, hash: meta.hash, name: meta.name || '', progress: progress, state: found.state || '', savePath: found.savePath || '', complete: complete, uploaded: found.uploaded || 0, downloaded: found.downloaded || 0, ratio: found.ratio || 0, seedingTime: found.seedingTime || 0, timeActive: found.timeActive || 0 };
     save(it);
-    return { ok: true, complete: complete, hash: meta.hash, progress: progress, state: found.state || '', savePath: found.savePath || '' };
+    return { ok: true, complete: complete, hash: meta.hash, progress: progress, state: found.state || '', savePath: found.savePath || '', uploaded: found.uploaded || 0, downloaded: found.downloaded || 0, ratio: found.ratio || 0, seedingTime: found.seedingTime || 0, timeActive: found.timeActive || 0 };
   }
 
   function injectPlan(id, body) {

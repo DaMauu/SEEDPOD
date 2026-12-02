@@ -497,6 +497,9 @@ async function build() {
   const taskWatcher = require('./features/tasks/download-watcher').StartDownloadWatcher(ctx, { intervalMs: 3000 });
   ctx.taskWatcher = taskWatcher;
   taskWatcher.start();
+  const hrWatcher = require('./features/tasks/hr-watcher').StartHrWatcher(ctx, { intervalMs: 60000 });
+  ctx.hrWatcher = hrWatcher;
+  hrWatcher.start();
 
   return app;
 }

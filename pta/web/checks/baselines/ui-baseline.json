@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-02T04:51:55.347Z",
+  "at": "2026-12-02T05:16:31.631Z",
   "files": {
     "App.vue": "a18ba73648de01f0",
     "components/CrawlCard.vue": "9b855b3cf6814038",
@@ -17,7 +17,7 @@
     "components/SitesStats.vue": "c414b8fa9052cfed",
     "components/SitesToolbar.vue": "244c88048a074386",
     "components/TargetPickerModal.vue": "7553c808796e7707",
-    "components/TaskPanel.vue": "10cbbe916659997f",
+    "components/TaskPanel.vue": "2dbba1212725bc30",
     "components/UploadFieldEditor.vue": "9536b08c595de52b",
     "styles/00-base.css": "aa3f1b3c06d06d0e",
     "styles/01-shell.css": "1b08a80168bef1f7",

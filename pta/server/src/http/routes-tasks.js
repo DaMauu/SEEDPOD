@@ -37,6 +37,13 @@ module.exports = function (app, ctx) {
     if (!r.ok) return bad(reply, r.code || 'TASK_FAILED', (r.task && r.task.data && r.task.data.message) || '任务启动失败', 409);
     return ok(r);
   });
+  app.post('/api/tasks/:id/hr-rule', async (req, reply) => {
+    const t = store.get(req.params.id);
+    if (!t) return bad(reply, 'NOT_FOUND', '任务不存在', 404);
+    const b = req.body || {};
+    const hr = Object.assign({}, (t.data && t.data.hr) || {}, { minHours: Math.max(0, Number(b.minHours) || 0), minRatio: Math.max(0, Number(b.minRatio) || 0) });
+    return ok(store.updateData(t.id, { hr: hr }, { code: 'HR_RULE', message: '设置 HR 规则' }));
+  });
   app.post('/api/tasks/:id/continue', async (req, reply) => {
     const r = await ContinuePublishTask(ctx, req.params.id);
     if (!r.ok) return bad(reply, r.code || 'TASK_FAILED', (r.task && r.task.data && r.task.data.message) || '任务继续失败', 409);
