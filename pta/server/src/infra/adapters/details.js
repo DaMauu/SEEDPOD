@@ -263,6 +263,12 @@ function parse(html) {
 
   const title = /<title>([\s\S]{1,200}?)<\/title>/i.exec(s);
   if (title) out.pageTitle = text(title[1]);
+  /* 标题以详情页 h1 为准；torrent 里的 info.name 是文件名/目录名，不能拿来当标题 */
+  const h1 = /<h1\b[^>]*>([\s\S]{1,1000}?)<\/h1>/i.exec(s);
+  if (h1) {
+    const t = text(h1[1]).replace(/\[[^\]]{0,24}\]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (t) out.title = t.slice(0, 300);
+  }
 
   /* Unit3D 独立面板：torrent-mediainfo-dump / torrent-bdinfo-dump / x-ref */
   if (!out.mediainfo) {

@@ -303,6 +303,12 @@ check('简介嵌套 div 不截断，pre 变 code', () => {
   need(/1\.jpg/.test(d.descrBb) && /2\.jpg/.test(d.descrBb), '图片丢了：' + String(d.descrBb).slice(0, 300));
 });
 
+check('详情页 h1 标题去掉限制标签', () => {
+  const adapters = require(path.join(ROOT, 'server', 'src', 'infra', 'adapters'));
+  const d = adapters.parseDetail('<html><body><h1>Foo 2024 1080p Blu-ray [禁转]</h1></body></html>');
+  need(d.title === 'Foo 2024 1080p Blu-ray', 'h1 标题不对：' + d.title);
+});
+
 check('详情页基本信息行解析类型/媒介/编码/音频/分辨率/制作组', () => {
   const adapters = require(path.join(ROOT, 'server', 'src', 'infra', 'adapters'));
   const html = '<html><body><table><tr><td class="rowhead">基本信息</td><td class="rowfollow">'

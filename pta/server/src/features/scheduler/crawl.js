@@ -49,7 +49,8 @@ function CreateSearchStep() {
               let r = null;
               for (let attempt = 0; attempt < 3; attempt++) {
                 try {
-                  r = await crawl.crawlOnce(x.host, { limit: 500, detail: pageNo === 0 ? undefined : false });
+                  /* 列表页只存清单；详情等入队/终审时按需抓，避免每个词条都多一次请求 */
+                  r = await crawl.crawlOnce(x.host, { limit: 500, detail: false });
                 } catch (e) {
                   siteFailed = true;
                   bumpSiteFail(x.host, e && e.message ? e.message : '抓取异常');

@@ -52,7 +52,7 @@ function harness(pages) {
     need(r.ok === 1 && r.pages === 3, '全量页数不对：' + JSON.stringify(r));
     need(h.calls() === 3, 'crawlOnce 调用次数不对：' + h.calls());
     need(h.state.box['a.example'] && h.state.box['a.example'].fullDoneAt, 'fullDoneAt 没写：' + JSON.stringify(h.state.box));
-    need(h.seen[0].detail === undefined && h.seen[1].detail === false && h.seen[2].detail === false, '详情开关不对：' + JSON.stringify(h.seen));
+    need(h.seen.every(function (x) { return x.detail === false; }), '抓取阶段不该抓详情：' + JSON.stringify(h.seen));
   });
 
   await check('第二次增量：遇到 0 新增就停，游标回第 1 页', async function () {

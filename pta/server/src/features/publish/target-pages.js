@@ -159,7 +159,7 @@ function CreateTargetSitePages(deps) {
     if (/takelogin\.php|login\.php|请先登录|not\s+authorized/i.test(html)) return { ok: false, code: 'LOGIN_REQUIRED', message: '详情页要重新登录，cookie 可能失效', http: 401 };
     const d = adapters.parseDetail(html);
     return { ok: true, data: {
-      url: pageUrl, subtitle: d.subtitle || '', descr: d.descr || '', descrBb: d.descrBb || '',
+      url: pageUrl, title: d.title || '', subtitle: d.subtitle || '', descr: d.descr || '', descrBb: d.descrBb || '',
       tags: d.tags || '', medium: d.medium || '', category: d.category || '',
       region: d.region || '', language: d.language || '', poster: d.poster || '',
       codec: d.codec || '', audio: d.audio || '', team: d.team || '', resolution: d.resolution || '',

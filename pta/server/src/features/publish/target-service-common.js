@@ -5,8 +5,13 @@ const flowConfig = require('../settings/flow-config');
 const { dedupeSwitchOn } = require('./target-rules');
 const { CheckDuplicate } = require('../screen/duplicate-check');
 
-function cleanTorrentTitle(name) {
-  return String(name || '').replace(/\.(mkv|mp4|avi|ts|m2ts|iso|wmv|mov|flv|webm|m4v)$/i, '').trim();
+/* 标题判断：文件名不是标题；中文名、年份、分辨率/媒介任一出现才算像标题。 */
+function looksLikeTitle(value) {
+  const s = String(value || '').trim();
+  if (!s) return false;
+  if (/\.(mkv|mp4|avi|ts|m2ts|iso|wmv|mov|flv|webm|m4v)$/i.test(s)) return false;
+  if (/种子详情|种子列表|torrent details?|torrents list|发布页|首页/i.test(s)) return false;
+  return /[\u4e00-\u9fa5]/.test(s) || /\b(19|20)\d{2}\b/.test(s) || /\b(2160p|1080p|1080i|720p|WEB-DL|Blu-ray|Remux)\b/i.test(s);
 }
 
 function makeServiceCommon(deps) {
@@ -20,34 +25,25 @@ function makeServiceCommon(deps) {
   async function fillSourceTitle(itemData) {
     if (!itemData) return { ok: false, error: 'NO_ITEM' };
     if (itemData.sourceTitleAt) return { ok: true, title: itemData.title, cached: true };
+    /* 列表/详情页标题优先；标题已经是像样的发布名时，绝不拿 torrent 文件名覆盖 */
+    if (looksLikeTitle(itemData.title)) {
+      itemData.sourceTitleAt = now();
+      return { ok: true, title: itemData.title, cached: true, source: 'page' };
+    }
+    if (looksLikeTitle(itemData.detailTitle)) {
+      itemData.title = String(itemData.detailTitle).slice(0, 300);
+      itemData.sourceTitle = itemData.title;
+      itemData.titleSource = 'detail';
+      itemData.sourceTitleAt = now();
+      delete itemData.sourceTitleErrorAt;
+      return { ok: true, title: itemData.title, source: 'detail' };
+    }
     if (itemData.sourceTitleErrorAt && Date.now() - Date.parse(itemData.sourceTitleErrorAt) < 3600000) {
       return { ok: false, error: 'RETRY_LATER' };
     }
-    let name = '';
-    try {
-      const trs = itemData.targetResults || {};
-      for (const h of Object.keys(trs)) {
-        const src = trs[h] && trs[h].sourceTorrent && trs[h].sourceTorrent.path;
-        if (src && fs.existsSync(src)) {
-          const meta = target.torrentMeta(fs.readFileSync(src));
-          name = (meta && meta.name) || '';
-          if (name) break;
-        }
-      }
-      if (!name && itemData.downloadUrl) {
-        const f = await target.fetchSourceTorrent(itemData);
-        if (f.buf) { const meta = target.torrentMeta(f.buf); name = (meta && meta.name) || ''; }
-      }
-    } catch (e) { name = ''; }
-    if (!name) {
-      itemData.sourceTitleErrorAt = now();
-      return { ok: false, error: 'NO_SOURCE_TITLE' };
-    }
-    itemData.title = cleanTorrentTitle(name).slice(0, 300) || String(name).slice(0, 300);
-    itemData.sourceTitle = itemData.title;
-    itemData.sourceTitleAt = now();
-    delete itemData.sourceTitleErrorAt;
-    return { ok: true, title: itemData.title };
+    /* 页面标题和详情 h1 都没有时，不用 torrent 文件名冒充标题；留给终审报缺标题 */
+    itemData.sourceTitleErrorAt = now();
+    return { ok: false, error: 'NO_TITLE_SOURCE' };
   }
 
   async function fetchPublished(host, itemData) {
@@ -106,4 +102,4 @@ function makeServiceCommon(deps) {
   return { fillSourceTitle, fetchPublished, checkDupe };
 }
 
-module.exports = { makeServiceCommon, cleanTorrentTitle };
+module.exports = { makeServiceCommon, looksLikeTitle };
