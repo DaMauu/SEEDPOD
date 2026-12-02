@@ -134,6 +134,7 @@ function makeSubmit(deps) {
        未勾选的标签复选框不能因为“有 value=yes”就被当成已选，静态资料由计划提供。 */
     let fields = {};
     let submitUrl = p.data.url;
+    let refererUrl = '';
     let freshOk = false;
     if (typeof detectUploadForm === 'function') {
       try {
@@ -142,6 +143,9 @@ function makeSubmit(deps) {
           freshOk = true;
           if (fresh.data.path) {
             try { submitUrl = new URL(fresh.data.path, p.data.url).toString(); } catch (e) { /* 保留计划地址 */ }
+          }
+          if (fresh.data.formPath) {
+            try { refererUrl = new URL(fresh.data.formPath, p.data.url).toString(); } catch (e) { refererUrl = ''; }
           }
           (fresh.data.fields || []).forEach(function (f) {
             if (!f || !f.name || f.type === 'file' || f.name === p.data.fileField) return;
@@ -172,9 +176,11 @@ function makeSubmit(deps) {
     if (!submitGate.ok) return { ok: false, code: 'DNS_BLOCKED', message: submitGate.err, http: 422 };
     let res;
     try {
+      const headers = { cookie: c.cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' };
+      if (refererUrl) headers.referer = refererUrl;
+      try { headers.origin = new URL(submitUrl).origin; } catch (e) { /* 没有 origin 也不挡提交 */ }
       res = await fetch(submitUrl, {
-        method: 'POST',
-        headers: { cookie: c.cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
+        method: 'POST', headers: headers,
         body: form, redirect: 'manual', signal: AbortSignal.timeout(30000)
       });
     } catch (e) {

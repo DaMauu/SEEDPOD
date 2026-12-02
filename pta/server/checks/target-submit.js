@@ -25,7 +25,8 @@ const server = http.createServer(function (req, res) {
   req.on('data', function (c) { chunks.push(c); });
   req.on('end', function () {
     const body = Buffer.concat(chunks).toString('latin1');
-    calls.push({ url: req.url, cookie: String(req.headers.cookie || ''), body: body });
+    calls.push({ url: req.url, cookie: String(req.headers.cookie || ''), body: body,
+      referer: String(req.headers.referer || ''), origin: String(req.headers.origin || '') });
     if (req.url === '/takeupload') { res.writeHead(302, { location: '/details.php?id=1' }); res.end(); return; }
     if (req.url === '/takeupload-evil') { res.writeHead(302, { location: 'http://evil.example/details.php?id=1' }); res.end(); return; }
     if (req.url === '/details.php?id=1') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(detailHtml); return; }
@@ -52,7 +53,7 @@ function makeClient() {
     downloadLinksFromDetails: function () { return []; },
     isDeletedPageText: function () { return false; },
     detectUploadForm: async function () {
-      return { ok: true, data: { path: new URL(planUrl).pathname, fields: [
+      return { ok: true, data: { path: new URL(planUrl).pathname, formPath: '/upload.php', fields: [
         { name: 'upload_form_token', type: 'hidden', value: 'tok-123' },
         { name: 'jinzhuan', type: 'checkbox', value: 'yes', checked: false },
         { name: 'zhongzi', type: 'checkbox', value: 'yes', checked: true },
@@ -91,6 +92,8 @@ function makeClient() {
       need(body.indexOf('name="jinzhuan"') < 0, '未勾选的标签被当成已选：' + body.slice(0, 300));
       need(body.indexOf('Fixture Movie 2020 1080p Blu-ray AVC-GRP') >= 0, '计划标题被现场文本覆盖了');
       need(body.indexOf('form-name') < 0, '现场文本字段覆盖了计划字段');
+      need(calls[0].referer === base + '/upload.php', '提交没带上传页 Referer：' + calls[0].referer);
+      need(calls[0].origin === base, '提交没带目标站 Origin：' + calls[0].origin);
     });
 
     await check('提交跳到外部域名时拒绝', async function () {
