@@ -3,6 +3,7 @@ const { CreateTaskStore } = require('../features/tasks/task-store');
 const { CreatePublishTasksFromQueue } = require('../features/tasks/task-factory');
 const { RunCrawlTask } = require('../features/tasks/crawl-task');
 const { RunAutoTask } = require('../features/tasks/run-task');
+const { StartPublishTask } = require('../features/tasks/publish-task');
 
 module.exports = function (app, ctx) {
   const { ok, bad } = ctx;
@@ -29,6 +30,11 @@ module.exports = function (app, ctx) {
   app.post('/api/tasks/run', async (req, reply) => {
     const r = await RunAutoTask(ctx, req.body || {});
     if (!r.ok) return bad(reply, r.code || 'RUN_FAILED', r.message || '运行失败', 409);
+    return ok(r);
+  });
+  app.post('/api/tasks/:id/start', async (req, reply) => {
+    const r = await StartPublishTask(ctx, req.params.id);
+    if (!r.ok) return bad(reply, r.code || 'TASK_FAILED', (r.task && r.task.data && r.task.data.message) || '任务启动失败', 409);
     return ok(r);
   });
 };

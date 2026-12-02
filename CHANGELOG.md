@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.7.800 · 2026-12-02
+
+### PublishTask 下载段与监视器
+- PublishTask 可从 created 推进到 precheck / package_ready / evaluate_download。
+- 做种人数为 0 进入 deferred，不下载；有做种进入 downloading。
+- 新增下载监视器：每 3 秒只查 downloading 任务，完成写 source_ready，失败写 failed；不靠调度器轮次。
+- 新增 `POST /api/tasks/:id/start`、`task-publish` 检查。
+- 上传、回查、HR、任务 UI 仍未接。
+
 ## v0.7.799 · 2026-12-02
 
 ### 任务工厂、抓取任务、运行任务

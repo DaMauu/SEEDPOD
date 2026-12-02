@@ -493,6 +493,9 @@ async function build() {
     publish: publisher
   });
   ctx.scheduler.start();
+  const taskWatcher = require('./features/tasks/download-watcher').StartDownloadWatcher(ctx, { intervalMs: 3000 });
+  ctx.taskWatcher = taskWatcher;
+  taskWatcher.start();
 
   return app;
 }

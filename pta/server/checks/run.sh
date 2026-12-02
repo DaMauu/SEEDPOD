@@ -149,6 +149,7 @@ run tasks-store tasks-store.js
 run task-factory task-factory.js
 run task-crawl task-crawl.js
 run task-run task-run.js
+run task-publish task-publish.js
 run notify notify.js
 run_web web build.js
 

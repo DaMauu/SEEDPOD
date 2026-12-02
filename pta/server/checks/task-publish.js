@@ -1,0 +1,61 @@
+/* PublishTask 下载段：预检、下载决策、监视器唤醒。用假 publisher，不发请求。 */
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { openDB } = require('../src/infra/db');
+const { CreateTaskStore } = require('../src/features/tasks/task-store');
+const { StartPublishTask } = require('../src/features/tasks/publish-task');
+const { StartDownloadWatcher } = require('../src/features/tasks/download-watcher');
+const results = [];
+function check(name, fn) { try { fn(); results.push([true, name, '']); } catch (e) { results.push([false, name, e && e.message ? e.message : String(e)]); } }
+function need(c, m) { if (!c) throw new Error(m); }
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-pubtask-'));
+const db = openDB(path.join(DATA, 'seedpod.db'));
+const store = CreateTaskStore(db);
+let source = { ok: true, complete: false, progress: 0.2 };
+const ctx = {
+  db: db,
+  one: function (sql, arg) { return db.prepare(sql).get(arg); },
+  all: function (sql) { return db.prepare(sql).all.apply(db.prepare(sql), Array.prototype.slice.call(arguments, 1)); },
+  jparse: function (s) { try { return JSON.parse(s || '{}'); } catch (e) { return {}; } },
+  publisher: { ensureSource: async function () { return source; } }
+};
+function q(id, seeders, review) {
+  db.prepare('INSERT INTO queue(id,status,title,data,created_at,updated_at) VALUES(?,?,?,?,?,?)')
+    .run(id, 'pending', 'Movie ' + id, JSON.stringify({ title: 'Movie ' + id, targetSite: 'test.example', seeders: seeders, review: review || { ok: true, missing: [] } }), new Date().toISOString(), new Date().toISOString());
+}
+function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHost: 'test.example', data: { title: 'Movie' } }); }
+(async function () {
+  q('q_defer', 0); q('q_down', 2);
+  const t1 = mk('q_defer');
+  const r1 = await StartPublishTask(ctx, t1.id);
+  check('0 做种进入 deferred，不调用下载', function () {
+    need(r1.ok && r1.task.state === 'deferred' && r1.deferred, '状态不对：' + JSON.stringify(r1));
+  });
+  const t2 = mk('q_down');
+  const r2 = await StartPublishTask(ctx, t2.id);
+  check('有做种进入 downloading', function () {
+    need(r2.ok && r2.task.state === 'downloading', '状态不对：' + JSON.stringify(r2));
+  });
+  source = { ok: true, complete: true, progress: 1 };
+  const w = StartDownloadWatcher(ctx, { intervalMs: 1000 });
+  const tick = await w.tick();
+  check('监视器把下载完成的任务推到 source_ready', function () {
+    need(tick.ready.indexOf(t2.id) >= 0, '没唤醒：' + JSON.stringify(tick));
+    need(store.get(t2.id).state === 'source_ready', '任务状态不是 source_ready');
+  });
+  source = { ok: true, complete: false, progress: 0.1 };
+  const t3 = mk('q_down');
+  await StartPublishTask(ctx, t3.id);
+  source = { ok: false, code: 'SOURCE_FETCH_FAILED', message: '源种失败' };
+  const tick2 = await w.tick();
+  check('监视器把失败任务标 failed', function () {
+    need(tick2.failed.indexOf(t3.id) >= 0, '没标失败：' + JSON.stringify(tick2));
+    need(store.get(t3.id).state === 'failed', '状态不是 failed');
+  });
+  for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));
+  const failed = results.filter(function (r) { return !r[0]; }).length;
+  db.close(); fs.rmSync(DATA, { recursive: true, force: true });
+  console.log('\n' + (results.length - failed) + '/' + results.length + ' 通过');
+  process.exit(failed ? 1 : 0);
+})();
