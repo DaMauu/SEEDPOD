@@ -500,6 +500,9 @@ async function build() {
   const hrWatcher = require('./features/tasks/hr-watcher').StartHrWatcher(ctx, { intervalMs: 60000 });
   ctx.hrWatcher = hrWatcher;
   hrWatcher.start();
+  const runWatcher = require('./features/tasks/run-watcher').StartRunWatcher(ctx, { intervalMs: 5000 });
+  ctx.runWatcher = runWatcher;
+  runWatcher.start();
 
   return app;
 }

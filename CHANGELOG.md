@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.7.805 · 2026-12-02
+
+### 任务操作与 RunTask 收尾
+- RunTask 等所有 PublishTask 结束后自动收尾：全成功 done，有失败 partial_failed/failed。
+- 新增任务操作：暂停、继续、取消、失败重试；状态和事件落库。
+- 新增 `/api/tasks/:id/pause|resume|cancel|retry`。
+- 新增 task-actions 检查；全量检查通过。
+- 任务面板还没加操作按钮。
+
 ## v0.7.804 · 2026-12-02
 
 ### HR 数据监控

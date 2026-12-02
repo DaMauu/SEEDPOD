@@ -4,6 +4,7 @@ const { CreatePublishTasksFromQueue } = require('../features/tasks/task-factory'
 const { RunCrawlTask } = require('../features/tasks/crawl-task');
 const { RunAutoTask } = require('../features/tasks/run-task');
 const { StartPublishTask, ContinuePublishTask } = require('../features/tasks/publish-task');
+const actions = require('../features/tasks/task-actions');
 
 module.exports = function (app, ctx) {
   const { ok, bad } = ctx;
@@ -36,6 +37,14 @@ module.exports = function (app, ctx) {
     const r = await StartPublishTask(ctx, req.params.id);
     if (!r.ok) return bad(reply, r.code || 'TASK_FAILED', (r.task && r.task.data && r.task.data.message) || '任务启动失败', 409);
     return ok(r);
+  });
+  ['pause', 'resume', 'cancel', 'retry'].forEach(function (name) {
+    app.post('/api/tasks/:id/' + name, async (req, reply) => {
+      const fn = { pause: actions.PauseTask, resume: actions.ResumeTask, cancel: actions.CancelTask, retry: actions.RetryTask }[name];
+      const r = fn(ctx, req.params.id);
+      if (!r.ok) return bad(reply, r.code || 'TASK_FAILED', r.message || '操作失败', 409);
+      return ok(r);
+    });
   });
   app.post('/api/tasks/:id/hr-rule', async (req, reply) => {
     const t = store.get(req.params.id);
