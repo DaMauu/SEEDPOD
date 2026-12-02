@@ -21,6 +21,7 @@ function makeScheduler(ctx, deps) {
   const crossseed = CreateCrossSeed(ctx);
   const target = CreateTargetSite(ctx);
   const targetService = CreateTargetSiteService(ctx, target);
+  ctx.targetService = targetService;
   const metaFill = makeMetaFill(ctx);
   let timer = null;
   let running = false;
