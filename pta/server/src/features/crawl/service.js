@@ -13,7 +13,6 @@ const { buildSiteSearchUrl } = require('../sites/search-url');
 const { setCookieHeaders } = require('../sites/cookie-format');
 const configSchema = require('../settings/config-schema');
 const log = require('../../infra/log');
-const { makeMetaFill } = require('../media/meta-fill');
 
 const BUSY = new Set();
 
@@ -61,7 +60,6 @@ function CreateSearchService(ctx) {
     return c.cookie || '';
   };
 
-  const metaFill = makeMetaFill(ctx);
 
   function limitsOf(host) {
     const rec = siteStore.get(host);
@@ -440,15 +438,13 @@ function CreateSearchService(ctx) {
             if (d.bdinfo) it.bdinfo = d.bdinfo;
             if (d.mediainfo) it.mediainfo = d.mediainfo;
             if (d.infohash && !it.infohash) it.infohash = d.infohash;
-            if (d.descr) it.descr = d.descr;
-            if (d.descrBb) it.descrBb = d.descrBb;
+            /* 简介/截图属于发布时才用的重资料，抓取阶段不落库；终审/发布任务按需回源取。 */
             if (d.tags) {
               const merged = String(it.tags || '').split(',').concat(String(d.tags).split(/[,，;；、\s]+/))
                 .map(function (x) { return String(x || '').trim(); }).filter(Boolean);
               it.tags = merged.filter(function (x, i, a) { return a.indexOf(x) === i; }).join(',');
               it.marks = marksMod.marksOf(it);
             }
-            if (!it.descr && !it.descrBb) await metaFill.fillIntro(it);
             if (d.poster) it.poster = d.poster;
             if (typeof d.fullDisc === 'boolean') it.fullDisc = d.fullDisc;
             it.detailAt = nowISO();

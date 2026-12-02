@@ -120,6 +120,7 @@ run request-queue request-queue.js
 run env-names env-names.js
 run detect detect.js
 run torrent-clean torrent-clean.js
+run torrent-retention torrent-retention.js
 run target target.js
 run target-pages-dns target-pages-dns.js
 run target-upload-many target-upload-many.js

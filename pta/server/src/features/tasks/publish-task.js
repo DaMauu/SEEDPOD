@@ -1,8 +1,45 @@
 /* PublishTask 下载段：预检 → 资料包 → 下载决策 → 下载 → source_ready。
    上传/回查/HR 由后续执行器接；这里不复制发布逻辑。 */
+const fs = require('fs');
+const path = require('path');
 const { CreateTaskStore } = require('./task-store');
 const { IsTargetReady } = require('../publish/release-gates');
 const marksMod = require('../screen/marks');
+
+/* 发布成功后丢掉任务期资料：简介/截图/BDInfo/目标种子副本；只留结果哈希和审计状态。 */
+function ClearPublishPayload(ctx, queueId) {
+  const row = ctx.one('SELECT id, data FROM queue WHERE id = ?', String(queueId || ''));
+  if (!row) return { ok: false, files: 0 };
+  const d = ctx.jparse(row.data) || {};
+  const dir = path.resolve(path.join(ctx.DATA_DIR, 'torrents'));
+  const files = [];
+  const addFile = function (f) { if (f && f.path) files.push(String(f.path)); };
+  if (d.targetUpload) { addFile(d.targetUpload.sourceTorrent); addFile(d.targetUpload.targetTorrent); }
+  Object.keys(d.targetResults || {}).forEach(function (host) {
+    const r = d.targetResults[host] || {};
+    addFile(r.sourceTorrent); addFile(r.targetTorrent); addFile(r.publishedTorrent);
+  });
+  let removed = 0;
+  files.forEach(function (f) {
+    try {
+      const abs = path.resolve(f);
+      if (abs.indexOf(dir + path.sep) !== 0) return;
+      fs.unlinkSync(abs);
+      removed++;
+    } catch (e) { /* 文件已经不在了不算失败 */ }
+  });
+  if (d.targetUpload) { delete d.targetUpload.sourceTorrent; delete d.targetUpload.targetTorrent; }
+  Object.keys(d.targetResults || {}).forEach(function (host) {
+    const r = d.targetResults[host] || {};
+    if (r.sourceTorrent) delete r.sourceTorrent.path;
+    if (r.targetTorrent) delete r.targetTorrent.path;
+    if (r.publishedTorrent) delete r.publishedTorrent.path;
+  });
+  ['descrBb', 'descr', 'intro', 'sourceImages', 'bdinfo', 'mediainfo', 'meta', 'prepared', 'preparedAt'].forEach(function (k) { delete d[k]; });
+  d.payloadClearedAt = new Date().toISOString();
+  ctx.db.prepare('UPDATE queue SET data = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(d), new Date().toISOString(), row.id);
+  return { ok: true, files: removed };
+}
 
 function loadQueue(ctx, id) {
   const row = ctx.one('SELECT id, status, data FROM queue WHERE id = ?', String(id || ''));
@@ -52,7 +89,7 @@ async function StartPublishTask(ctx, taskId) {
   return { ok: true, task: cur, source: src };
 }
 
-module.exports = { StartPublishTask: StartPublishTask, loadQueue: loadQueue };
+module.exports = { StartPublishTask: StartPublishTask, loadQueue: loadQueue, ClearPublishPayload: ClearPublishPayload };
 
 /* ContinuePublishTask: 源种已下完，复检后上传目标站并写结果。
    上传/查重/回查复用 targetService.uploadMany，不复制发布逻辑。 */
@@ -96,6 +133,8 @@ async function ContinuePublishTask(ctx, taskId) {
     cur = store.updateState(cur.id, 'failed', { code: 'VERIFY_FAILED', message: '目标站回查未通过' });
     return { ok: false, code: 'VERIFY_FAILED', task: cur };
   }
+  /* 回查通过后，简介/截图/目标种子副本已经传完，本地不再保留 */
+  try { ClearPublishPayload(ctx, cur.queueId); } catch (e) { /* 清理失败不影响发布结果 */ }
   const sourceHr = !!(marksMod.effectiveMarks(it).hr);
   const targetHr = /"hr(?:\\[\\d*\\])?"\s*:/.test(JSON.stringify(it.prepared || {}));
   const hr = sourceHr || targetHr;

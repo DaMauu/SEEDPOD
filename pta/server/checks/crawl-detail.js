@@ -83,6 +83,9 @@ const detailHtml = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'nexus
       let rows = all("SELECT data FROM catalog WHERE site = ? ORDER BY id", HOST).map(function (x) { return jparse(x.data); });
       need(rows.length === 3, '第一轮入库数量不对：' + rows.length);
       need(rows.filter(function (x) { return x.detailAt; }).length === 1, '第一轮应只补 1 条详情');
+      const detailed = rows.filter(function (x) { return x.detailAt; })[0] || {};
+      need(!detailed.descrBb && !detailed.descr && !detailed.intro, '抓取阶段不该把简介落库：' + JSON.stringify({ descrBb: detailed.descrBb, descr: detailed.descr, intro: detailed.intro }));
+      need(detailed.medium && detailed.tags, '源站事实字段应保留：' + JSON.stringify({ medium: detailed.medium, tags: detailed.tags }));
 
       resetGaps();
       const r2 = await core.crawlOnce(HOST, { limit: 100, detail: true, detailLimit: 1 });

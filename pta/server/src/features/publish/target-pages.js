@@ -162,6 +162,8 @@ function CreateTargetSitePages(deps) {
       url: pageUrl, subtitle: d.subtitle || '', descr: d.descr || '', descrBb: d.descrBb || '',
       tags: d.tags || '', medium: d.medium || '', category: d.category || '',
       region: d.region || '', language: d.language || '', poster: d.poster || '',
+      codec: d.codec || '', audio: d.audio || '', team: d.team || '', resolution: d.resolution || '',
+      fullDisc: d.fullDisc === true,
       bdinfo: d.bdinfo || '', mediainfo: d.mediainfo || '',
       sizeText: d.sizeText || '', sizeBytes: d.sizeBytes || 0, pageTitle: d.pageTitle || ''
     } };

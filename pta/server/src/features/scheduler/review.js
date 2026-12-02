@@ -33,8 +33,14 @@ function makeReviewPhase(deps) {
               if (dd.descr) pre.descr = dd.descr;
               if (dd.subtitle && !pre.subtitle) pre.subtitle = dd.subtitle;
               if (dd.tags && !pre.tags) pre.tags = dd.tags;
+              if (dd.medium && !pre.medium) pre.medium = dd.medium;
               if (dd.region && !pre.region) pre.region = dd.region;
               if (dd.language && !pre.language) pre.language = dd.language;
+              if (dd.codec && !pre.codec) pre.codec = dd.codec;
+              if (dd.audio && !pre.audio) pre.audio = dd.audio;
+              if (dd.team && !pre.team) pre.team = dd.team;
+              if (dd.resolution && !pre.res) pre.res = dd.resolution;
+              if (typeof dd.fullDisc === 'boolean' && pre.fullDisc === undefined) pre.fullDisc = dd.fullDisc;
               if (dd.bdinfo) pre.bdinfo = dd.bdinfo;
               if (dd.mediainfo) pre.mediainfo = dd.mediainfo;
               if (dd.sizeBytes && !pre.sizeBytes) { pre.sizeBytes = dd.sizeBytes; pre.size = dd.sizeText || pre.size; }

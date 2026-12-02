@@ -503,6 +503,7 @@ async function build() {
   const runWatcher = require('./features/tasks/run-watcher').StartRunWatcher(ctx, { intervalMs: 5000 });
   ctx.runWatcher = runWatcher;
   runWatcher.start();
+  ctx.torrentRetention = require('./features/tasks/torrent-retention').StartTorrentRetention(ctx, { ttlDays: 7 });
 
   return app;
 }

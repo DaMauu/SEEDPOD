@@ -15,6 +15,7 @@ const store = CreateTaskStore(db);
 let source = { ok: true, complete: false, progress: 0.2 };
 const ctx = {
   db: db,
+  DATA_DIR: DATA,
   one: function (sql, arg) { return db.prepare(sql).get(arg); },
   all: function (sql) { return db.prepare(sql).all.apply(db.prepare(sql), Array.prototype.slice.call(arguments, 1)); },
   jparse: function (s) { try { return JSON.parse(s || '{}'); } catch (e) { return {}; } },
@@ -45,9 +46,25 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
     need(tick.ready.indexOf(t2.id) >= 0, '没唤醒：' + JSON.stringify(tick));
     need(store.get(t2.id).state === 'source_ready', '任务状态不是 source_ready');
   });
+  const tmpTorrent = path.join(DATA, 'torrents', 'test.published.torrent');
+  fs.mkdirSync(path.dirname(tmpTorrent), { recursive: true });
+  fs.writeFileSync(tmpTorrent, 'torrent-body');
+  const downRow = db.prepare('SELECT data FROM queue WHERE id = ?').get('q_down');
+  const downData = JSON.parse(downRow.data);
+  downData.descrBb = '临时简介'; downData.intro = '临时简介';
+  downData.prepared = { description: '临时简介', targets: [{ host: 'test.example', target: { ready: true, fields: { type: '401' } } }] };
+  downData.sourceImages = ['https://example.org/shot.jpg']; downData.bdinfo = 'BDINFO';
+  downData.targetResults = { 'test.example': { publishedTorrent: { path: tmpTorrent, infohash: 'abc' } } };
+  db.prepare('UPDATE queue SET data = ? WHERE id = ?').run(JSON.stringify(downData), 'q_down');
   const c2 = await ContinuePublishTask(ctx, t2.id);
   check('source_ready 后继续上传并完成', function () {
     need(c2.ok && c2.task.state === 'done', '没有到 done：' + JSON.stringify(c2));
+  });
+  check('发布成功后清掉简介/截图/目标种子副本', function () {
+    const after = JSON.parse(db.prepare('SELECT data FROM queue WHERE id = ?').get('q_down').data);
+    need(!after.descrBb && !after.intro && !after.prepared && !after.sourceImages && !after.bdinfo, '任务期资料没清：' + JSON.stringify(after));
+    need(after.targetResults && after.targetResults['test.example'] && after.targetResults['test.example'].publishedTorrent.infohash === 'abc', '审计 hash 丢了');
+    need(!fs.existsSync(tmpTorrent), '目标种子副本没删');
   });
   q('q_hr', 2, { ok: true, missing: [] });
   const hrRow = db.prepare('SELECT data FROM queue WHERE id = ?').get('q_hr'); const hd = JSON.parse(hrRow.data); hd.tags = 'HR'; db.prepare('UPDATE queue SET data = ? WHERE id = ?').run(JSON.stringify(hd), 'q_hr');
