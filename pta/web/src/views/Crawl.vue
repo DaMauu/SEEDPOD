@@ -6,6 +6,7 @@
       <CrawlCard :source-host="sourceHost" @update:source-host="onSourceHost" :site-options="siteOptions" :busy="busy" :fetch-sum="fetchSum" :plan="plan" :fetch-rows="fetchRows" :detail="detail" @show-plan="showPlan" @save-fetch="saveFetch" @toggle-fetch-chip="toggleFetchChip" @toggle-detail="toggleDetail" />
       <ScreenDedupeCard :busy="busy" :rx-rows="rxRows" :auto-dupe="autoDupe" :dedupe-switches="dedupeSwitches" :dedupe-inputs="dedupeInputs" :rule-component="RuleOrSpecial" :rule-control="RuleControl" @save="saveScreen" @toggle-auto-dupe="autoDupe = !autoDupe" />
       <PublishCard :groups="pubGroups" :busy="busy" :rule-component="RuleOrSpecial" @maps="mapOpen = true" @save="savePub" @change="onPubRuleChange" />
+      <TaskPanel />
     </div>
 
     <SiteMapModal v-model:open="mapOpen" />
@@ -28,6 +29,7 @@ import TargetPickerModal from '../components/TargetPickerModal.vue'
 import CrawlCard from '../components/CrawlCard.vue'
 import ScreenDedupeCard from '../components/ScreenDedupeCard.vue'
 import PublishCard from '../components/PublishCard.vue'
+import TaskPanel from '../components/TaskPanel.vue'
 import SiteMapModal from '../components/SiteMapModal.vue'
 import { getJson, patchUser, putFlow } from '../utils/api'
 import { useCrawlPlan } from '../composables/useCrawlPlan'
