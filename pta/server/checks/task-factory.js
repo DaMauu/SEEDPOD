@@ -1,0 +1,46 @@
+/* TaskFactory：只从已终审的队列条目创建发布任务，重复创建要幂等。 */
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { openDB } = require('../src/infra/db');
+const { CreateTaskStore } = require('../src/features/tasks/task-store');
+const { CreatePublishTasksFromQueue } = require('../src/features/tasks/task-factory');
+const results = [];
+function check(name, fn) { try { fn(); results.push([true, name, '']); } catch (e) { results.push([false, name, e && e.message ? e.message : String(e)]); } }
+function need(c, m) { if (!c) throw new Error(m); }
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-factory-'));
+const db = openDB(path.join(DATA, 'seedpod.db'));
+const ctx = {
+  db: db,
+  all: function (sql) { return db.prepare(sql).all.apply(db.prepare(sql), Array.prototype.slice.call(arguments, 1)); },
+  jparse: function (s) { try { return JSON.parse(s || '{}'); } catch (e) { return {}; } }
+};
+function row(id, status, data) {
+  db.prepare('INSERT INTO queue(id,status,title,data,created_at,updated_at) VALUES(?,?,?,?,?,?)')
+    .run(id, status, data.title || id, JSON.stringify(data), new Date().toISOString(), new Date().toISOString());
+}
+check('只创建已终审、有目标站的队列条目', function () {
+  row('q_ok', 'pending', { title: 'Movie 2024 1080p', targetSite: 'test.example', review: { ok: true, missing: [] } });
+  row('q_no_target', 'pending', { title: 'No Target', review: { ok: true, missing: [] } });
+  row('q_hold', 'pending', { title: 'Hold', targetSite: 'test.example', review: { ok: false, missing: ['简介'] } });
+  const out = CreatePublishTasksFromQueue(ctx, { limit: 10 });
+  need(out.created.length === 1, '创建数量不对：' + JSON.stringify(out));
+  need(out.reasons.NO_TARGET === 1 && out.reasons.NOT_REVIEWED === 1, '跳过原因不对：' + JSON.stringify(out));
+});
+check('同一队列 + 目标站重复创建被拒绝', function () {
+  const out = CreatePublishTasksFromQueue(ctx, { limit: 10 });
+  need(out.created.length === 0 && out.reasons.DUPLICATE_TASK === 1, '幂等失败：' + JSON.stringify(out));
+  const tasks = CreateTaskStore(db).list({ type: 'publish', limit: 10 });
+  need(tasks.length === 1 && tasks[0].queueId === 'q_ok', '任务记录不对：' + JSON.stringify(tasks));
+});
+check('终审通过后可以创建，且事件有记录', function () {
+  const store = CreateTaskStore(db);
+  const t = store.list({ type: 'publish', limit: 1 })[0];
+  need(t.state === 'created', '初始状态不对');
+  need(store.events(t.id).length === 1 && store.events(t.id)[0].to === 'created', '创建事件缺失');
+});
+for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));
+const failed = results.filter(function (r) { return !r[0]; }).length;
+db.close(); fs.rmSync(DATA, { recursive: true, force: true });
+console.log('\n' + (results.length - failed) + '/' + results.length + ' 通过');
+process.exit(failed ? 1 : 0);

@@ -1,13 +1,34 @@
-/* 发布预览（Fastify v2）。按队列条目拼标题/副标题/简介，不发请求。 */
+/* 任务接口：任务列表/详情/事件，和从队列生成发布任务。 */
+const { CreateTaskStore } = require('../features/tasks/task-store');
+const { CreatePublishTasksFromQueue } = require('../features/tasks/task-factory');
+const { RunCrawlTask } = require('../features/tasks/crawl-task');
+const { RunAutoTask } = require('../features/tasks/run-task');
+
 module.exports = function (app, ctx) {
-  const { one, ok, bad, jparse } = ctx;
-  app.post('/api/publish/preview', async (req, reply) => {
-    const id = String((req.body && req.body.id) || '');
-    const row = one('SELECT data FROM queue WHERE id = ?', id);
-    if (!row) return bad(reply, 'NOT_FOUND', '条目不存在', 404);
-    const it = jparse(row.data) || {};
-    const built = require('../features/media/meta').buildNames(it);
-    return ok(reply, { id: id, target: it.targetSite || '', title: built.title,
-      subtitle: built.subtitle, description: built.description, shots: (it.shots || []).length });
+  const { ok, bad } = ctx;
+  const store = CreateTaskStore(ctx.db);
+  app.get('/api/tasks', async (req) => ok(store.list({
+    type: req.query.type,
+    state: req.query.state,
+    limit: req.query.limit
+  })));
+  app.get('/api/tasks/:id', async (req, reply) => {
+    const t = store.get(req.params.id);
+    if (!t) return bad(reply, 'NOT_FOUND', '任务不存在', 404);
+    return ok({ task: t, events: store.events(t.id) });
+  });
+  app.post('/api/tasks/from-queue', async (req) => {
+    const b = req.body || {};
+    return ok(CreatePublishTasksFromQueue(ctx, { limit: b.limit }));
+  });
+  app.post('/api/tasks/crawl', async (req, reply) => {
+    const r = await RunCrawlTask(ctx, req.body || {});
+    if (!r.ok) return bad(reply, r.code || 'CRAWL_FAILED', r.message || '抓取失败', 409);
+    return ok(r);
+  });
+  app.post('/api/tasks/run', async (req, reply) => {
+    const r = await RunAutoTask(ctx, req.body || {});
+    if (!r.ok) return bad(reply, r.code || 'RUN_FAILED', r.message || '运行失败', 409);
+    return ok(r);
   });
 };

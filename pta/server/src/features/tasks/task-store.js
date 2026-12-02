@@ -67,6 +67,8 @@ function CreateTaskStore(db) {
     if (o.type) { where.push('type = ?'); args.push(String(o.type)); }
     if (o.state) { where.push('state = ?'); args.push(String(o.state)); }
     if (o.parentId) { where.push('parent_id = ?'); args.push(String(o.parentId)); }
+    if (o.queueId) { where.push('queue_id = ?'); args.push(String(o.queueId)); }
+    if (o.targetHost) { where.push('target_host = ?'); args.push(String(o.targetHost)); }
     const sql = 'SELECT * FROM tasks' + (where.length ? ' WHERE ' + where.join(' AND ') : '') + ' ORDER BY created_at DESC LIMIT ' + Math.max(1, Math.min(500, Number(o.limit) || 100));
     const stmt = db.prepare(sql);
     return stmt.all.apply(stmt, args).map(parse);
@@ -77,7 +79,11 @@ function CreateTaskStore(db) {
       .all(String(taskId || ''), Math.max(1, Math.min(1000, Number(limit) || 200)))
       .map(function (r) { let d = {}; try { d = JSON.parse(r.data || '{}'); } catch (e) { d = {}; } return { id: r.id, at: r.at, from: r.from_state, to: r.to_state, code: r.code, message: r.message, data: d }; });
   }
-  return { get: get, create: create, updateState: updateState, list: list, children: children, events: events };
+  function findActive(queueId, targetHost) {
+    return list({ type: 'publish', queueId: queueId, targetHost: targetHost, limit: 100 })
+      .filter(function (t) { return TaskStates.IsActive('publish', t.state); })[0] || null;
+  }
+  return { get: get, create: create, updateState: updateState, list: list, children: children, events: events, findActive: findActive };
 }
 
 module.exports = { CreateTaskStore, newId: newId };

@@ -1,5 +1,15 @@
 # 更新日志
 
+## v0.7.799 · 2026-12-02
+
+### 任务工厂、抓取任务、运行任务
+- 新增 TaskFactory：只从已终审、有目标站的队列条目创建 PublishTask，同一 queue + target 幂等。
+- 新增 CrawlTask：包住现有抓取服务，成功/失败都写任务状态和事件。
+- 新增 RunTask：父任务创建 CrawlTask，再生成 PublishTask；全部有父子关系。
+- 新增 `/api/tasks`、`/api/tasks/:id`、`/api/tasks/from-queue`、`/api/tasks/crawl`、`/api/tasks/run`。
+- 新增 task-factory / task-crawl / task-run 检查；全量检查通过。
+- 还没有下载监视器和发布执行器，也没有任务 UI。
+
 ## v0.7.798 · 2026-12-02
 
 ### 自动发布任务基础层

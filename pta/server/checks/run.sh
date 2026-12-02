@@ -146,6 +146,9 @@ run resume resume.js
 run sidecar sidecar.js
 run stage stage.js
 run tasks-store tasks-store.js
+run task-factory task-factory.js
+run task-crawl task-crawl.js
+run task-run task-run.js
 run notify notify.js
 run_web web build.js
 
