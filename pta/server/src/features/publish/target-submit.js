@@ -2,6 +2,7 @@
 const adapters = require('../../infra/adapters/index');
 const match = require('../screen/match');
 const urlGuard = require('../../infra/url-guard');
+const { fetchPage } = require('../../infra/fetch-page');
 
 /* 来源种子下载地址必须落在来源站（含子域）或其 base 域，避免把 cookie 带到外部 host */
 function sameSiteUrl(site, base, raw) {
@@ -58,9 +59,9 @@ function makeSubmit(deps) {
     if (c.err) return { err: '来源站没有 cookie，取不到种子' };
     let res;
     try {
-      res = await fetch(dlUrl, {
-        headers: { cookie: c.cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
-        redirect: 'manual', signal: AbortSignal.timeout(20000)
+      res = await fetchPage(dlUrl, {
+        headers: { cookie: c.cookie }, referer: item.detailsUrl || (srcDef && srcDef.base) || '', timeoutMs: 20000,
+        onRetry: function () { if (ctx.logEvent) ctx.logEvent('warn', '来源站', item.site + ' · 种子下载连接被重置，退避后重试一次'); }
       });
     } catch (e) {
       return { err: '下载种子失败：' + String(e && e.message || e).slice(0, 120) };
@@ -77,11 +78,11 @@ function makeSubmit(deps) {
           const pageUrl = new URL(item.detailsUrl, t.base + '/').toString();
           const gate2 = await throttle(item.site, 'write');
           if (gate2.ok) {
-            const page = await fetch(pageUrl, { headers: { cookie: c.cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }, redirect: 'manual', signal: AbortSignal.timeout(20000) });
+            const page = await fetchPage(pageUrl, { headers: { cookie: c.cookie }, timeoutMs: 20000 });
             const html = (page.status >= 200 && page.status < 300) ? await page.text().catch(function () { return ''; }) : '';
             const links = downloadLinksFromDetails(html, t.base).filter(function (x) { return urlGuard.sameSite(item.site, t.base, x); });
             for (const link of links.slice(0, 4)) {
-              const r2 = await fetch(link, { headers: { cookie: c.cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }, redirect: 'manual', signal: AbortSignal.timeout(20000) });
+              const r2 = await fetchPage(link, { headers: { cookie: c.cookie }, timeoutMs: 20000 });
               if (r2.status !== 200) continue;
               if ((Number(r2.headers.get('content-length')) || 0) > 10 * 1024 * 1024) continue;
               const b2 = Buffer.from(await r2.arrayBuffer());
@@ -242,9 +243,9 @@ function makeSubmit(deps) {
     if (!verifyGate.ok) return { ok: false, code: 'DNS_BLOCKED', message: verifyGate.err, http: 422 };
     let res;
     try {
-      res = await fetch(targetUrl, {
-        headers: { cookie: c.cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
-        redirect: 'manual', signal: AbortSignal.timeout(20000)
+      res = await fetchPage(targetUrl, {
+        headers: { cookie: c.cookie }, referer: p.data.url, timeoutMs: 20000,
+        onRetry: function () { if (ctx.logEvent) ctx.logEvent('warn', '目标站', host + ' · 回查连接被重置，退避后重试一次'); }
       });
     } catch (e) {
       return { ok: false, code: 'TARGET_UNREACHABLE', message: '目标站连不上', http: 502 };

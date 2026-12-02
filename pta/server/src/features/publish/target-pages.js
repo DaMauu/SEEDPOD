@@ -3,6 +3,7 @@ const adapters = require('../../infra/adapters/index');
 const form = require('../../infra/form');
 const { textOf, parseDeleteForm, downloadLinksFromDetails } = require('./target-html');
 const urlGuard = require('../../infra/url-guard');
+const { fetchPage } = require('../../infra/fetch-page');
 const { uploadFormPaths } = require('../sites/defaults');
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, Math.max(0, ms)); }); }
 /* 表单 action 可能是 takeupload.php 这种相对路径；统一成带前导 / 的站点路径 */
@@ -38,7 +39,7 @@ function CreateTargetSitePages(deps) {
         const checkUrl = t.base + '/details.php?id=' + encodeURIComponent(id);
         const dg = await dnsErr(checkUrl);
         if (dg) return { deleted: false, checkStatus: 0, hint: dg };
-        const chk = await fetch(checkUrl, { headers: headers, redirect: 'manual', signal: AbortSignal.timeout(20000) });
+        const chk = await fetchPage(checkUrl, { headers: headers, timeoutMs: 20000, retries: 0 });
         checkStatus = chk.status;
         const text = await chk.text().catch(function () { return ''; });
         hint = textOf(text).slice(0, 200);
@@ -76,7 +77,7 @@ function CreateTargetSitePages(deps) {
       const editUrl = t.base + '/edit.php?id=' + encodeURIComponent(id);
       const dg = await dnsErr(editUrl);
       if (dg) return { ok: false, code: 'DNS_BLOCKED', message: dg, http: 422 };
-      edit = await fetch(editUrl, { headers: headers, redirect: 'manual', signal: AbortSignal.timeout(20000) });
+      edit = await fetchPage(editUrl, { headers: headers, referer: t.base + '/details.php?id=' + encodeURIComponent(id), timeoutMs: 20000 });
     } catch (e) {
       return { ok: false, code: 'TARGET_UNREACHABLE', message: '目标站连不上', http: 502 };
     }
@@ -149,7 +150,10 @@ function CreateTargetSitePages(deps) {
     try {
       const dg = await dnsErr(pageUrl);
       if (dg) return { ok: false, code: 'DNS_BLOCKED', message: dg, http: 422 };
-      page = await fetch(pageUrl, { headers: { cookie: c.cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }, redirect: 'manual', signal: AbortSignal.timeout(20000) });
+      page = await fetchPage(pageUrl, {
+        headers: { cookie: c.cookie }, referer: t.base + '/torrents.php', timeoutMs: 25000,
+        onRetry: function () { if (ctx.logEvent) ctx.logEvent('warn', '目标站', host + ' · 详情连接被重置，退避后重试一次'); }
+      });
     } catch (e) { return { ok: false, code: 'DETAILS_UNREACHABLE', message: '详情页连不上' }; }
     if (page.status >= 300 && page.status < 400) return { ok: false, code: 'LOGIN_REQUIRED', message: '详情页跳转了，cookie 可能已失效', http: 401 };
     if (page.status !== 200) return { ok: false, code: 'DETAILS_HTTP_' + page.status, message: '详情页返回 ' + page.status };
@@ -187,7 +191,7 @@ function CreateTargetSitePages(deps) {
     try {
       const dg = await dnsErr(pageUrl);
       if (dg) return { ok: false, code: 'DNS_BLOCKED', message: dg, http: 422 };
-      page = await fetch(pageUrl, { headers: headers, redirect: 'manual', signal: AbortSignal.timeout(20000) });
+      page = await fetchPage(pageUrl, { headers: headers, referer: t.base + '/torrents.php', timeoutMs: 25000 });
     }
     catch (e) { return { ok: false, code: 'DETAILS_UNREACHABLE', message: '详情页连不上', http: 502 }; }
     if (page.status >= 300 && page.status < 400) return { ok: false, code: 'LOGIN_REQUIRED', message: '详情页跳转了，cookie 可能已失效', http: 401 };
@@ -207,7 +211,7 @@ function CreateTargetSitePages(deps) {
       try {
         const dg = await dnsErr(link);
         if (dg) { last = 'DNS_BLOCKED'; continue; }
-        res = await fetch(link, { headers: headers, redirect: 'manual', signal: AbortSignal.timeout(30000) });
+        res = await fetchPage(link, { headers: headers, timeoutMs: 30000 });
       }
       catch (e) { last = 'DOWNLOAD_UNREACHABLE'; continue; }
       if (res.status !== 200) { last = 'DOWNLOAD_HTTP_' + res.status; continue; }
@@ -244,10 +248,9 @@ function CreateTargetSitePages(deps) {
       try {
         const dg = await dnsErr(url);
         if (dg) return { ok: false, code: 'DNS_BLOCKED', message: dg, http: 422 };
-        res = await fetch(url, {
-          headers: { cookie: c.cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
-          redirect: 'manual',
-          signal: AbortSignal.timeout(20000)
+        res = await fetchPage(url, {
+          headers: { cookie: c.cookie }, referer: t.base + '/torrents.php', timeoutMs: 25000,
+          onRetry: function () { if (ctx.logEvent) ctx.logEvent('warn', '目标站', host + ' · 上传页连接被重置，退避后重试一次'); }
         });
       } catch (e) {
         return { ok: false, code: 'DETECT_FAILED', message: e && e.name === 'TimeoutError' ? '上传页请求超时' : '上传页请求失败', http: 502 };

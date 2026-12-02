@@ -49,17 +49,20 @@ function regionCodeOf(item) {
 const MEDIA_HINTS = [
   ['HDDVD', /hddvd/i],
   ['REMUX', /remux/i],
-  ['UHD', /ultra\s*hd|\buhd\b|\b4k\b|2160p/i],
   ['WEBDL', /web-?dl/i],
   ['WEBRIP', /web-?rip/i],
   ['HDTV', /hdtv/i],
   ['DVD', /\bdvd/i],
+  /* 明确写 UHD/4K 的蓝光优先于普通 Blu-ray；2160p WEB-DL 仍应归 WEB-DL */
+  ['UHD', /ultra\s*hd|\buhd\b|\b4k\b/i],
   ['BLURAY', /blu-?ray|bdrip|brrip|bdmv|full\s*disc/i],
   ['ENCODE', /encode|x264|x265|h\.?26[45]/i]
 ];
 function mediaCodeOf(item) {
   const text = [item.title, item.res, item.medium, item.source].filter(Boolean).join(' ');
   for (const pair of MEDIA_HINTS) if (pair[1].test(text)) return pair[0];
+  /* 只有分辨率没写媒介时，2160p 才退到 UHD */
+  if (/\b2160p\b/i.test(text)) return 'UHD';
   return '';
 }
 const OPTION_HINTS = [

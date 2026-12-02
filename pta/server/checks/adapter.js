@@ -305,7 +305,7 @@ check('简介嵌套 div 不截断，pre 变 code', () => {
 
 check('详情页 h1 标题去掉限制标签', () => {
   const adapters = require(path.join(ROOT, 'server', 'src', 'infra', 'adapters'));
-  const d = adapters.parseDetail('<html><body><h1>Foo 2024 1080p Blu-ray [禁转]</h1></body></html>');
+  const d = adapters.parseDetail('<html><body><h1>Foo 2024 1080p Blu-ray [禁转] [免费] 剩余时间：1天16时</h1></body></html>');
   need(d.title === 'Foo 2024 1080p Blu-ray', 'h1 标题不对：' + d.title);
 });
 

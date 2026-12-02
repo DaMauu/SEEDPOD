@@ -73,6 +73,8 @@ check('媒介按标题映射', function () {
   need(td.betterDefault(MEDIA, { title: 'Movie 2019 2160p UHD Blu-ray HEVC' }) === '1', 'UHD 应为 UltraHD');
   need(td.betterDefault(MEDIA, { title: 'Movie 2019 1080p Remux AVC' }) === '3', 'Remux 应为 Remux');
   need(td.betterDefault(MEDIA, { title: 'Show 2020 1080p WEB-DL' }) === '5', 'WEB-DL 不对');
+  need(td.betterDefault(MEDIA, { title: 'Movie 2026 2160p WEB-DL H.265' }) === '5', '2160p WEB-DL 应为 WEB-DL');
+  need(td.betterDefault(MEDIA, { title: 'Movie 2026 2160p' }) === '1', '只有 2160p 应退到 UltraHD');
 });
 
 check('站点自己的写法也能对上', function () {

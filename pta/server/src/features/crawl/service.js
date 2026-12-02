@@ -7,6 +7,7 @@ const { sourceFactsOf } = require('./source-facts');
 const releaseMeta = require('../media/release-meta');
 const TargetVersion = require('../media/TargetVersion');
 const urlGuard = require('../../infra/url-guard');
+const { fetchPage } = require('../../infra/fetch-page');
 const flowConfig = require('../settings/flow-config');
 const { typeOf, selectedTypesOf } = require('./category');
 const makePresets = require('../presets/store');
@@ -175,9 +176,9 @@ function CreateSearchService(ctx) {
     try {
       const dnsGate = await urlGuard.assertNoRebind(url);
       if (!dnsGate.ok) throw new Error(dnsGate.err);
-      const res = await fetch(url, {
-        headers: { cookie: cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
-        redirect: 'manual', signal: AbortSignal.timeout(20000)
+      const res = await fetchPage(url, {
+        headers: { cookie: cookie }, referer: def && def.base ? def.base + '/' : '', timeoutMs: 20000,
+        onRetry: function () { if (ctx.logEvent) ctx.logEvent('warn', '抓取', host + ' · 列表连接被重置，退避后重试一次'); }
       });
       status = res.status;
       html = await res.text().catch(function () { return ''; });
@@ -404,9 +405,9 @@ function CreateSearchService(ctx) {
           if (!urlGuard.sameSite(host, def.base, detailUrl)) throw new Error('详情地址不是来源站域名');
           const dnsGate = await urlGuard.assertNoRebind(detailUrl);
           if (!dnsGate.ok) throw new Error(dnsGate.err);
-          const res2 = await fetch(detailUrl, {
-            headers: { cookie: cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
-            redirect: 'manual', signal: AbortSignal.timeout(15000)
+          const res2 = await fetchPage(detailUrl, {
+            headers: { cookie: cookie }, referer: url0, timeoutMs: 20000,
+            onRetry: function () { if (ctx.logEvent) ctx.logEvent('warn', '抓取', host + ' · 详情连接被重置，退避后重试一次'); }
           });
           try { cookieStore.mergeSetCookie(host, setCookieHeaders(res2.headers), db); } catch (e) { /* 续期失败不挡详情 */ }
           rec.lastDetailAt = Date.now(); rec.lastAt = rec.lastDetailAt; lastReqAt = rec.lastAt;
