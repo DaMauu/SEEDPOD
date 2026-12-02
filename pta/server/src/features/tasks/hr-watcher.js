@@ -29,7 +29,7 @@ function StartHrWatcher(ctx, opts) {
         const rule = (task.data && task.data.hr) || {};
         const check = Evaluate(src, rule);
         const hr = Object.assign({}, rule, {
-          source: true, target: false, lastAt: new Date().toISOString(),
+          lastAt: new Date().toISOString(),
           stats: { seedingTime: src.seedingTime || 0, ratio: src.ratio || 0, uploaded: src.uploaded || 0, downloaded: src.downloaded || 0, state: src.state || '' },
           check: check
         });

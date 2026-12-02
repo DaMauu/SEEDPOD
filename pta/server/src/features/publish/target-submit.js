@@ -277,9 +277,11 @@ function makeSubmit(deps) {
     let matchedTitle = '';
     let matchedUrl = '';
     let rows = 0;
+    let hr = null;
     if (res.status === 200 && isDetails) {
       /* 详情页用解析后的标题/副标题比对，别拿整页 HTML 硬找 */
       const page = adapters.parseDetail(text);
+      hr = page.hr || null;
       const pageText = norm([page.pageTitle, page.subtitle, page.descr].filter(Boolean).join(' '));
       found = !!(title && pageText.indexOf(title) >= 0) || !!(hash && String(page.infohash || '').toLowerCase().indexOf(hash) >= 0);
       if (!found && page.subtitle) {
@@ -310,7 +312,7 @@ function makeSubmit(deps) {
     }
     return { ok: true, data: {
       found: found, url: targetUrl, status: res.status, title: found ? (matchedTitle || item.title) : '', detailsUrl: matchedUrl,
-      infohash: meta.hash, rows: rows, mode: isDetails ? 'details' : 'search',
+      infohash: meta.hash, rows: rows, mode: isDetails ? 'details' : 'search', hr: hr,
       message: found ? '目标站列表里找到这个种子' : '目标站列表里没找到这个种子'
     } };
   }

@@ -167,6 +167,7 @@ function CreateTargetSitePages(deps) {
       tags: d.tags || '', medium: d.medium || '', category: d.category || '',
       region: d.region || '', language: d.language || '', poster: d.poster || '',
       codec: d.codec || '', audio: d.audio || '', team: d.team || '', resolution: d.resolution || '',
+      hr: d.hr || null,
       fullDisc: d.fullDisc === true,
       bdinfo: d.bdinfo || '', mediainfo: d.mediainfo || '',
       sizeText: d.sizeText || '', sizeBytes: d.sizeBytes || 0, pageTitle: d.pageTitle || ''
@@ -198,6 +199,7 @@ function CreateTargetSitePages(deps) {
     if (page.status !== 200) return { ok: false, code: 'DETAILS_HTTP_' + page.status, message: '详情页返回 ' + page.status, http: 502 };
     const html = await page.text().catch(function () { return ''; });
     if (/takelogin\.php|login\.php|请先登录/i.test(html)) return { ok: false, code: 'LOGIN_REQUIRED', message: '详情页要重新登录，cookie 可能失效', http: 401 };
+    const pageInfo = adapters.parseDetail(html);
     const links = downloadLinksFromDetails(html, t.base);
     if (!links.length) return { ok: false, code: 'NO_DOWNLOAD_LINK', message: '详情页没找到下载种子链接', http: 422 };
     /* 详情页一个间隔，下载种子再一个间隔 */
@@ -221,7 +223,7 @@ function CreateTargetSitePages(deps) {
       if (buf[0] !== 0x64) { last = 'NOT_TORRENT'; continue; }
       const meta = torrentMeta(buf);
       if (!meta.hash) { last = 'BAD_TORRENT'; continue; }
-      return { ok: true, data: { buf: buf, meta: meta, downloadUrl: link, pageUrl: pageUrl } };
+      return { ok: true, data: { buf: buf, meta: meta, downloadUrl: link, pageUrl: pageUrl, hr: pageInfo.hr || null } };
     }
     return { ok: false, code: last || 'NO_TORRENT', message: '详情页下载链接里没有可用种子', http: 502 };
   }

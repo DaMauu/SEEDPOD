@@ -313,12 +313,14 @@ async function uploadInner(host, body) {
     }
     let publishedTorrent = null;
     let publishedTorrentError = '';
+    let targetHr = (verified && verified.hr) || (prev && prev.hr) || null;
     const wantPublished = b.fetchPublishedTorrent !== undefined ? b.fetchPublishedTorrent !== false : flowConfig.on(flowCfg, '发布后抓权威种子', true);
     if (wantPublished && verified && verified.found) {
       const detailsUrl = (r.data && r.data.detailsUrl) || (verified && verified.url) || '';
       if (detailsUrl) {
         const tt = await target.fetchDetailsTorrent(host, detailsUrl);
         if (tt.ok) {
+          if (tt.data.hr) targetHr = tt.data.hr;
           try {
             const dir = path.join(DATA_DIR, 'torrents');
             fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -340,6 +342,7 @@ async function uploadInner(host, body) {
       sourceTorrentError: sourceTorrentError, targetTorrent: publishedTorrent,
       targetTorrentError: publishedTorrentError, publishedTorrent: publishedTorrent,
       publishedTorrentError: publishedTorrentError, cleaned: cleaned, error: '',
+      hr: targetHr || null,
       /* 重放后的新周期从 0 次开始；回查快照也一起重建 */
       attempts: 0, verify: verified && verified.found ? verified : null
     };

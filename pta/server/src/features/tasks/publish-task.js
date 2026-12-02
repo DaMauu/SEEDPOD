@@ -136,10 +136,19 @@ async function ContinuePublishTask(ctx, taskId) {
   /* 回查通过后，简介/截图/目标种子副本已经传完，本地不再保留 */
   try { ClearPublishPayload(ctx, cur.queueId); } catch (e) { /* 清理失败不影响发布结果 */ }
   const sourceHr = !!(marksMod.effectiveMarks(it).hr);
-  const targetHr = /"hr(?:\\[\\d*\\])?"\s*:/.test(JSON.stringify(it.prepared || {}));
+  /* 目标站 HR 从详情页解析出来：required + minHours/minRatio；
+     没解析到规则就保持 hr，不猜站点要求。 */
+  const targetHrRule = targets.map(function (x) { return x && x.data && x.data.hr; }).filter(Boolean)[0] || null;
+  const targetHr = !!(targetHrRule && targetHrRule.required);
   const hr = sourceHr || targetHr;
   if (hr) {
-    cur = store.updateState(cur.id, 'hr', { code: 'HR_REQUIRED', message: '检测到 HR 字段，保留做种，不自动清理', data: { upload: r.data || null, hr: { source: sourceHr, target: targetHr, at: new Date().toISOString() } } });
+    const rule = {
+      source: sourceHr, target: targetHr,
+      minHours: Number(targetHrRule && targetHrRule.minHours) || 0,
+      minRatio: Number(targetHrRule && targetHrRule.minRatio) || 0,
+      at: new Date().toISOString()
+    };
+    cur = store.updateState(cur.id, 'hr', { code: 'HR_REQUIRED', message: '检测到 HR 字段，保留做种，不自动清理', data: { upload: r.data || null, hr: rule } });
     return { ok: true, hr: true, task: cur, upload: r.data || null };
   }
   cur = store.updateState(cur.id, 'done', { code: 'PUBLISH_DONE', data: { upload: r.data || null } });

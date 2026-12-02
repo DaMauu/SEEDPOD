@@ -100,6 +100,28 @@ function tableRows(html) {
   return map;
 }
 
+/* HR 识别：只认独立的 HR / H&R / Hit and Run，避开 HR-HDTV 这类组名。
+   时间/分享率只在 HR 附近的文本里找，不扫全页用户统计。 */
+const HR_MARK = /(^|[\s\[\(（])HR($|[\s\]\)）])|H&R|hit[\s&-]*and[\s&-]*run/i;
+function parseHrRule(html, tags) {
+  const tagText = String(tags || '');
+  const all = text(html);
+  const tagHit = HR_MARK.test(tagText);
+  const m = HR_MARK.exec(all);
+  const hrWord = '(?:HR|H&R|hit[\\s&-]*and[\\s&-]*run)(?=$|[\\s\\]\\)）])';
+  const explicitText = new RegExp(hrWord + '[^。\\n]{0,100}(?:考核|做种|保种|分享率|ratio|seeding)|(?:考核|做种|保种|分享率)[^。\\n]{0,100}' + hrWord, 'i').test(all);
+  if (!tagHit && !explicitText) return { required: false, minHours: 0, minRatio: 0 };
+  const start = m ? Math.max(0, m.index - 180) : 0;
+  const ctx = m ? all.slice(start, Math.min(all.length, m.index + 600)) : all.slice(0, 1200);
+  let minHours = 0;
+  let minRatio = 0;
+  const hm = /(?:HR|H&R|hit[\s&-]*and[\s&-]*run|做种|保种|seeding|seed)[^。\n]{0,100}?(\d+(?:\.\d+)?)\s*(?:小时|个?小时|h|hours?)/i.exec(ctx);
+  if (hm) minHours = Number(hm[1]) || 0;
+  const rm = /(?:分享率|ratio)[^0-9]{0,24}(\d+(?:\.\d+)?)/i.exec(ctx);
+  if (rm) minRatio = Number(rm[1]) || 0;
+  return { required: true, minHours: minHours, minRatio: minRatio };
+}
+
 function pick(map, names) {
   for (const n of names) {
     if (map[n]) return map[n];
@@ -215,6 +237,9 @@ function parse(html) {
   const subtitle = pick(rows, LABELS.subtitle);
   if (subtitle) out.subtitle = subtitle;
 
+  const hr = parseHrRule(s, out.tags || '');
+  if (hr.required) out.hr = hr;
+
   const region = pick(rows, LABELS.region);
   if (region) out.region = region;
   const language = pick(rows, LABELS.language);
@@ -299,4 +324,4 @@ function parse(html) {
   return out;
 }
 
-module.exports = { parse: parse, tableRows: tableRows, unit3dBbcode: unit3dBbcode };
+module.exports = { parse: parse, tableRows: tableRows, unit3dBbcode: unit3dBbcode, parseHrRule: parseHrRule };

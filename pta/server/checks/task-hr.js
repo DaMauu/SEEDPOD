@@ -5,6 +5,7 @@ const path = require('path');
 const { openDB } = require('../src/infra/db');
 const { CreateTaskStore } = require('../src/features/tasks/task-store');
 const { StartHrWatcher } = require('../src/features/tasks/hr-watcher');
+const { parseHrRule } = require('../src/infra/adapters/details');
 const results = [];
 function check(name, fn) { try { fn(); results.push([true, name, '']); } catch (e) { results.push([false, name, e && e.message ? e.message : String(e)]); } }
 function need(c, m) { if (!c) throw new Error(m); }
@@ -18,6 +19,14 @@ function mk() {
   return t;
 }
 (async function () {
+  check('HR 详情解析做种时长/分享率，避开 HR-HDTV', function () {
+    const r = parseHrRule('<a class="details-tag">HR</a><div>HR 考核：做种 24 小时，分享率 1.0</div>', 'HR');
+    need(r.required === true && r.minHours === 24 && r.minRatio === 1, 'HR 规则不对：' + JSON.stringify(r));
+    const no = parseHrRule('<span>HR-HDTV</span><div>做种 24 小时，分享率 1.0</div>', '');
+    need(no.required === false, 'HR-HDTV 被当成 HR：' + JSON.stringify(no));
+    const titleOnly = parseHrRule('<h1>HR 2024 1080p Blu-ray</h1>', '');
+    need(titleOnly.required === false, '标题里的 HR 被当成 HR 规则：' + JSON.stringify(titleOnly));
+  });
   const withRule = mk();
   store.updateData(withRule.id, { hr: { minHours: 1, minRatio: 1.5 } });
   const noRule = mk();
