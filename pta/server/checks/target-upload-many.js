@@ -60,6 +60,9 @@ const body = (id, hosts) => ({ queueId: id, targets: hosts, torrentBase64: torre
     addQueue('q_lock2', item('q_lock2', ['a.example']));
     addQueue('q_part', item('q_part', ['a.example', 'b.example']));
     addQueue('q_throw', item('q_throw', ['a.example', 'b.example']));
+    const idem = item('q_idem', ['a.example', 'b.example']);
+    idem.targetResults = { 'a.example': { stage: 'submitted', verified: true, detailsUrl: 'https://a.example/details.php?id=1' } };
+    addQueue('q_idem', idem);
 
     await check('同一队列并发提交只放行一个，结束后释放锁', async function () {
       let startedResolve = null;
@@ -101,6 +104,23 @@ const body = (id, hosts) => ({ queueId: id, targets: hosts, torrentBase64: torre
       const free = uploadLock.acquire('q_part', db);
       need(free === true, '部分失败后锁没释放');
       uploadLock.release('q_part', db);
+    });
+
+    await check('已提交成功的目标站重试时跳过，不重复上传', async function () {
+      let submits = 0;
+      const svc = makeService({
+        submit: async function (host) {
+          submits++;
+          return { ok: true, data: { url: '', detailsUrl: 'https://' + host + '/details.php?id=2', infohash: 'hash_' + host, status: 200, message: 'ok' } };
+        }
+      });
+      const r = await svc.uploadMany(body('q_idem', ['a.example', 'b.example']));
+      need(r.ok && r.data.allOk === true, '幂等批次失败：' + JSON.stringify(r));
+      const a = r.data.targets.filter(function (x) { return x.host === 'a.example'; })[0] || {};
+      const b = r.data.targets.filter(function (x) { return x.host === 'b.example'; })[0] || {};
+      need(a.skipped === true && a.code === 'ALREADY_SUBMITTED', 'a 没跳过：' + JSON.stringify(a));
+      need(b.ok === true && b.skipped !== true, 'b 没正常提交：' + JSON.stringify(b));
+      need(submits === 1, '重复上传了：' + submits);
     });
 
     await check('单站抛异常不拖垮整批，异常记入结果并释放锁', async function () {

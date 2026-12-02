@@ -144,6 +144,11 @@ function CreateTargetSiteService(ctx, target) {
     const out = [];
     try {
       for (const host of hosts) {
+        const prev = targetResults(item.data)[host];
+        if (prev && ['submitted', 'injected', 'skipped'].indexOf(String(prev.stage || '')) >= 0 && prev.verified !== false) {
+          out.push({ host: host, ok: true, skipped: true, code: 'ALREADY_SUBMITTED', message: '这个目标站已经提交过，跳过重复上传', data: { detailsUrl: prev.detailsUrl || '', verify: prev.verify || null } });
+          continue;
+        }
         const one = Object.assign({}, b);
         one[uploadLock.SKIP] = true;
         if (perTarget[host]) one.torrentBase64 = perTarget[host];

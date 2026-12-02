@@ -152,6 +152,7 @@ run task-factory task-factory.js
 run task-crawl task-crawl.js
 run task-run task-run.js
 run task-publish task-publish.js
+run task-retry task-retry.js
 run task-hr task-hr.js
 run task-actions task-actions.js
 run notify notify.js

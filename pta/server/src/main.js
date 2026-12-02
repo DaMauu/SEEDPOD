@@ -504,6 +504,7 @@ async function build() {
   ctx.runWatcher = runWatcher;
   runWatcher.start();
   ctx.torrentRetention = require('./features/tasks/torrent-retention').StartTorrentRetention(ctx, { ttlDays: 7 });
+  ctx.retryWatcher = require('./features/tasks/retry-watcher').StartRetryWatcher(ctx, { intervalMs: 60000 });
 
   return app;
 }
