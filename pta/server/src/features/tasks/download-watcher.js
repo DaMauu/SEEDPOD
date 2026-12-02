@@ -6,6 +6,7 @@ function StartDownloadWatcher(ctx, opts) {
   const o = opts || {};
   const store = CreateTaskStore(ctx.db);
   const interval = Math.max(1000, Math.min(60000, Number(o.intervalMs) || 3000));
+  const maxDownloadMs = Math.max(3600000, Number(o.maxDownloadHours || 168) * 3600000);
   let running = false;
   let timer = null;
   async function tick() {
@@ -17,6 +18,12 @@ function StartDownloadWatcher(ctx, opts) {
       out.checked = tasks.length;
       for (const task of tasks) {
         if (!task.queueId) continue;
+        const started = Date.parse((task.data && task.data.downloadStartedAt) || '') || 0;
+        if (started && Date.now() - started > maxDownloadMs) {
+          store.updateState(task.id, 'failed', { code: 'DOWNLOAD_TIMEOUT', message: '下载超过 ' + Math.round(maxDownloadMs / 3600000) + ' 小时未完成' });
+          out.failed.push(task.id);
+          continue;
+        }
         let r;
         try { r = await ctx.publisher.ensureSource(task.queueId, {}); }
         catch (e) { r = { ok: false, code: 'SOURCE_EXCEPTION', message: String(e && e.message || e).slice(0, 160) }; }

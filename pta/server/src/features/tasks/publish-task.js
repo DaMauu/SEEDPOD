@@ -38,7 +38,7 @@ async function StartPublishTask(ctx, taskId) {
     cur = go('deferred', { code: 'NO_SEEDERS', message: '做种人数为 0，先不下' });
     return { ok: true, deferred: true, task: cur };
   }
-  cur = go('downloading', { code: 'DOWNLOAD_START' });
+  cur = go('downloading', { code: 'DOWNLOAD_START', data: { downloadStartedAt: new Date().toISOString() } });
   if (!ctx.publisher) { cur = go('failed', { code: 'NO_PUBLISHER', message: '发布服务未就绪' }); return { ok: false, task: cur }; }
   let src;
   try { src = await ctx.publisher.ensureSource(cur.queueId, {}); }
