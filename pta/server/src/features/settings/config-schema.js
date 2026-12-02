@@ -3,12 +3,12 @@
 const SCHEMA_VERSION = 1;
 const FLOW_VERSION = 1;
 const SCHEDULER_VERSION = 1;
-const BOOL_KEYS = ['realCrawl', 'realPublish', 'realImages', 'autoDupe', 'detail', 'testOnly'];
+const BOOL_KEYS = ['realCrawl', 'realPublish', 'realImages', 'autoDupe', 'detail', 'testOnly', 'taskEngine'];
 /* 配置默认值只在这维护；路由、抓取、调度都从这里读，不要再各写一份 */
 const DEFAULTS = {
   runMode: 'test', listInterval: 10, interval: 60, windowMinutes: 60, maxPerWindow: 20,
   breaker: 3, autoDupe: false, realCrawl: false, realPublish: false, realImages: false,
-  detail: true, testOnly: true, retryMax: 2, retryBackoffMin: 15, targetHost: '', concurrency: 1
+  detail: true, testOnly: true, taskEngine: false, retryMax: 2, retryBackoffMin: 15, targetHost: '', concurrency: 1
 };
 
 function truthy(v) {

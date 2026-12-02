@@ -13,6 +13,9 @@ const { CreateSearchStep } = require('./crawl');
 const { makeScreenPhase } = require('./screen');
 const { makeDedupePhase } = require('./dedupe');
 const { makeReviewPhase } = require('./review');
+const { CreateTaskStore } = require('../tasks/task-store');
+const { CreatePublishTasksFromQueue } = require('../tasks/task-factory');
+const { StartPublishTask } = require('../tasks/publish-task');
 function makeScheduler(ctx, deps) {
   const { one, all, jparse } = ctx;
   const crossseed = CreateCrossSeed(ctx);
@@ -90,7 +93,24 @@ function makeScheduler(ctx, deps) {
       try {
       failpoint('publish');
       if (want('publish') && ctx.allowReal('realPublish')) {
-        steps.publish = await runPublishPhase({ one: one, all: all, jparse: jparse, db: ctx.db, ctx: ctx, deps: deps, targetService: targetService, crossseed: crossseed, bumpSiteFail: bumpSiteFail, resetSiteFail: resetSiteFail, publishLimit: publishLimit });
+        let engine = false;
+        try { const cr = one("SELECT v FROM meta WHERE k = 'config'"); engine = !!(JSON.parse(cr ? cr.v : 'null') || {}).taskEngine; } catch (e) { engine = false; }
+        if (engine) {
+          const taskStore = CreateTaskStore(ctx.db);
+          const run = taskStore.create({ type: 'run', data: { source: 'scheduler', at: now() } });
+          taskStore.updateState(run.id, 'running', { code: 'SCHEDULER_RUN' });
+          const made = CreatePublishTasksFromQueue(ctx, { limit: batch, parentId: run.id });
+          let started = 0;
+          for (const id of made.created) {
+            const tr = await StartPublishTask(ctx, id);
+            if (tr.ok) started++;
+          }
+          if (made.created.length) taskStore.updateState(run.id, 'waiting', { code: 'SCHEDULER_TASKS', data: { created: made.created.length, started: started } });
+          else taskStore.updateState(run.id, 'done', { code: 'SCHEDULER_NO_TASKS' });
+          steps.publish = { skipped: 'task-engine', runId: run.id, created: made.created.length, started: started, factory: made };
+        } else {
+          steps.publish = await runPublishPhase({ one: one, all: all, jparse: jparse, db: ctx.db, ctx: ctx, deps: deps, targetService: targetService, crossseed: crossseed, bumpSiteFail: bumpSiteFail, resetSiteFail: resetSiteFail, publishLimit: publishLimit });
+        }
       } else {
         steps.publish = { skipped: want('publish') ? 'realPublish off' : 'step not selected' };
       }
