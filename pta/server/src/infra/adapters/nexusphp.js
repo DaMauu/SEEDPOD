@@ -113,7 +113,11 @@ function parseDataRows(src) {
       if (/^\d{10,13}$/.test(String(addedRaw)) && n > 0) addedAt = new Date(n < 1e12 ? n * 1000 : n).toISOString();
       else if (!isNaN(Date.parse(addedRaw))) addedAt = new Date(Date.parse(addedRaw)).toISOString();
     }
-    const seeders = attr('data-seeders') || attr('data-seeds');
+    const seeders = attr('data-seeders') || attr('data-seeds') || (function () {
+      const m = /class=["'][^"']*\bseeders\b[^"']*["'][^>]*>([\s\S]{0,40}?)<\//i.exec(inner);
+      if (!m) return '';
+      return String(text(m[1])).replace(/[^\d]/g, '');
+    })();
     out.push({
       id: id,
       title: (title || '').slice(0, 300),
@@ -146,7 +150,7 @@ function parseList(html) {
   const order = [];
 
   function rec(id) {
-    if (!rows[id]) { rows[id] = { id: id, title: '', SearchCategoryId: '', size: '', sizeBytes: 0, detailsUrl: '', downloadUrl: '' }; order.push(id); }
+    if (!rows[id]) { rows[id] = { id: id, title: '', SearchCategoryId: '', size: '', sizeBytes: 0, seeders: 0, detailsUrl: '', downloadUrl: '' }; order.push(id); }
     return rows[id];
   }
 
@@ -193,6 +197,8 @@ function parseList(html) {
     const win = src.slice(start, end);
     const size = SIZE_RE.exec(flat(win));
     if (size) { r.size = size[1].replace(/\s+/g, ' '); r.sizeBytes = sizeLib.parseSize(size[1]); }
+    const sm = /details\.php\?id=\d+[^"']*#seeders["'][^>]*>([\s\S]{0,30}?)<\/a>/i.exec(win);
+    if (sm) r.seeders = Number(text(sm[1]).replace(/[^\d]/g, '')) || 0;
   });
 
   return order.map(function (id) {
