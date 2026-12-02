@@ -96,9 +96,11 @@ async function ContinuePublishTask(ctx, taskId) {
     cur = store.updateState(cur.id, 'failed', { code: 'VERIFY_FAILED', message: '目标站回查未通过' });
     return { ok: false, code: 'VERIFY_FAILED', task: cur };
   }
-  const hr = !!(marksMod.effectiveMarks(it).hr);
+  const sourceHr = !!(marksMod.effectiveMarks(it).hr);
+  const targetHr = /"hr(?:\\[\\d*\\])?"\s*:/.test(JSON.stringify(it.prepared || {}));
+  const hr = sourceHr || targetHr;
   if (hr) {
-    cur = store.updateState(cur.id, 'hr', { code: 'HR_REQUIRED', message: '来源词条带 HR，保留做种，不自动清理', data: { upload: r.data || null, hr: { source: true, target: false, at: new Date().toISOString() } } });
+    cur = store.updateState(cur.id, 'hr', { code: 'HR_REQUIRED', message: '检测到 HR 字段，保留做种，不自动清理', data: { upload: r.data || null, hr: { source: sourceHr, target: targetHr, at: new Date().toISOString() } } });
     return { ok: true, hr: true, task: cur, upload: r.data || null };
   }
   cur = store.updateState(cur.id, 'done', { code: 'PUBLISH_DONE', data: { upload: r.data || null } });
