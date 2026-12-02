@@ -1,5 +1,15 @@
 # 更新日志
 
+## v0.7.801 · 2026-12-02
+
+### PublishTask 上传与回查
+- 源种下载完成后，监视器自动调用 ContinuePublishTask。
+- `source_ready → publish_recheck → uploading → verifying → done` 已接通。
+- 上传复用现有 `targetService.uploadMany`，查重、目标站上传、回查不在任务层重复实现。
+- 目标站已有资源时任务标 `skipped`；上传/回查失败标 `failed`。
+- 新增 `POST /api/tasks/:id/continue` 和对应检查。
+- HR 做种、任务 UI 仍未接。
+
 ## v0.7.800 · 2026-12-02
 
 ### PublishTask 下载段与监视器

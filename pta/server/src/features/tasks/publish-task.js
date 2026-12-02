@@ -52,3 +52,51 @@ async function StartPublishTask(ctx, taskId) {
 }
 
 module.exports = { StartPublishTask: StartPublishTask, loadQueue: loadQueue };
+
+/* ContinuePublishTask: 源种已下完，复检后上传目标站并写结果。
+   上传/查重/回查复用 targetService.uploadMany，不复制发布逻辑。 */
+async function ContinuePublishTask(ctx, taskId) {
+  const store = CreateTaskStore(ctx.db);
+  const task = store.get(taskId);
+  if (!task) return { ok: false, code: 'NOT_FOUND', message: '任务不存在' };
+  if (task.type !== 'publish') return { ok: false, code: 'BAD_TYPE', message: '不是发布任务' };
+  if (task.state !== 'source_ready') return { ok: false, code: 'BAD_STATE', message: '任务不在 source_ready：' + task.state };
+  let cur = store.updateState(task.id, 'publish_recheck', { code: 'PUBLISH_RECHECK' });
+  const q = loadQueue(ctx, cur.queueId);
+  if (!q) { cur = store.updateState(cur.id, 'needs_review', { code: 'QUEUE_NOT_FOUND', message: '队列条目不存在' }); return { ok: false, code: 'QUEUE_NOT_FOUND', task: cur }; }
+  const it = q.data;
+  const missing = Array.isArray(it.review && it.review.missing) ? it.review.missing.filter(Boolean) : [];
+  if (!it.review || it.review.ok !== true || missing.length) {
+    cur = store.updateState(cur.id, 'needs_review', { code: 'NOT_REVIEWED', message: '终审未通过' });
+    return { ok: false, code: 'NOT_REVIEWED', task: cur };
+  }
+  const gate = IsTargetReady(it);
+  if (!gate.ok) { cur = store.updateState(cur.id, 'needs_review', { code: 'TARGET_NOT_READY', message: gate.message }); return { ok: false, code: 'TARGET_NOT_READY', task: cur }; }
+  const host = String(it.targetSite || '').toLowerCase();
+  if (!host) { cur = store.updateState(cur.id, 'needs_review', { code: 'NO_TARGET', message: '没有目标站' }); return { ok: false, code: 'NO_TARGET', task: cur }; }
+  cur = store.updateState(cur.id, 'uploading', { code: 'UPLOAD_START', data: { targetHost: host } });
+  if (!ctx.targetService || !ctx.targetService.uploadMany) {
+    cur = store.updateState(cur.id, 'failed', { code: 'NO_TARGET_SERVICE', message: '目标站服务未就绪' });
+    return { ok: false, code: 'NO_TARGET_SERVICE', task: cur };
+  }
+  let r;
+  try { r = await ctx.targetService.uploadMany({ queueId: cur.queueId, targets: [host], dryRun: false }); }
+  catch (e) { r = { ok: false, code: 'UPLOAD_EXCEPTION', message: String(e && e.message || e).slice(0, 160) }; }
+  if (!r || !r.ok) {
+    const code = r && r.code || 'UPLOAD_FAILED';
+    const to = code === 'TARGET_EXISTS' || (r && r.skipped) ? 'skipped' : 'failed';
+    cur = store.updateState(cur.id, to, { code: code, message: (r && r.message) || '上传失败' });
+    return { ok: !!r && !!r.skipped, skipped: to === 'skipped', code: code, task: cur };
+  }
+  cur = store.updateState(cur.id, 'verifying', { code: 'VERIFY', data: { upload: r.data || null } });
+  const targets = (r.data && Array.isArray(r.data.targets)) ? r.data.targets : [];
+  const allOk = r.data && r.data.allOk !== false && targets.every(function (x) { return x && (x.ok || x.skipped); });
+  if (!allOk) {
+    cur = store.updateState(cur.id, 'failed', { code: 'VERIFY_FAILED', message: '目标站回查未通过' });
+    return { ok: false, code: 'VERIFY_FAILED', task: cur };
+  }
+  cur = store.updateState(cur.id, 'done', { code: 'PUBLISH_DONE', data: { upload: r.data || null } });
+  return { ok: true, task: cur, upload: r.data || null };
+}
+
+module.exports.ContinuePublishTask = ContinuePublishTask;

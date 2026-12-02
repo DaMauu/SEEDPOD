@@ -4,7 +4,7 @@ const os = require('os');
 const path = require('path');
 const { openDB } = require('../src/infra/db');
 const { CreateTaskStore } = require('../src/features/tasks/task-store');
-const { StartPublishTask } = require('../src/features/tasks/publish-task');
+const { StartPublishTask, ContinuePublishTask } = require('../src/features/tasks/publish-task');
 const { StartDownloadWatcher } = require('../src/features/tasks/download-watcher');
 const results = [];
 function check(name, fn) { try { fn(); results.push([true, name, '']); } catch (e) { results.push([false, name, e && e.message ? e.message : String(e)]); } }
@@ -18,7 +18,8 @@ const ctx = {
   one: function (sql, arg) { return db.prepare(sql).get(arg); },
   all: function (sql) { return db.prepare(sql).all.apply(db.prepare(sql), Array.prototype.slice.call(arguments, 1)); },
   jparse: function (s) { try { return JSON.parse(s || '{}'); } catch (e) { return {}; } },
-  publisher: { ensureSource: async function () { return source; } }
+  publisher: { ensureSource: async function () { return source; } },
+  targetService: { uploadMany: async function () { return { ok: true, data: { allOk: true, targets: [{ ok: true }] } }; } }
 };
 function q(id, seeders, review) {
   db.prepare('INSERT INTO queue(id,status,title,data,created_at,updated_at) VALUES(?,?,?,?,?,?)')
@@ -43,6 +44,10 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
   check('监视器把下载完成的任务推到 source_ready', function () {
     need(tick.ready.indexOf(t2.id) >= 0, '没唤醒：' + JSON.stringify(tick));
     need(store.get(t2.id).state === 'source_ready', '任务状态不是 source_ready');
+  });
+  const c2 = await ContinuePublishTask(ctx, t2.id);
+  check('source_ready 后继续上传并完成', function () {
+    need(c2.ok && c2.task.state === 'done', '没有到 done：' + JSON.stringify(c2));
   });
   source = { ok: true, complete: false, progress: 0.1 };
   const t3 = mk('q_down');

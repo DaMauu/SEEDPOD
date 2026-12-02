@@ -40,7 +40,7 @@ const TRANSITIONS = {
     downloading: ['source_ready', 'failed', 'paused', 'cancelled'],
     source_ready: ['publish_recheck', 'failed', 'cancelled'],
     publish_recheck: ['uploading', 'needs_review', 'skipped', 'failed', 'cancelled'],
-    uploading: ['verifying', 'failed', 'paused', 'cancelled'],
+    uploading: ['verifying', 'skipped', 'failed', 'paused', 'cancelled'],
     verifying: ['hr', 'done', 'failed', 'cancelled'],
     hr: ['done', 'failed', 'cancelled'],
     done: [],

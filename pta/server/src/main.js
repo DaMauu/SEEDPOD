@@ -493,6 +493,7 @@ async function build() {
     publish: publisher
   });
   ctx.scheduler.start();
+  ctx.taskContinue = function (id) { return require('./features/tasks/publish-task').ContinuePublishTask(ctx, id); };
   const taskWatcher = require('./features/tasks/download-watcher').StartDownloadWatcher(ctx, { intervalMs: 3000 });
   ctx.taskWatcher = taskWatcher;
   taskWatcher.start();

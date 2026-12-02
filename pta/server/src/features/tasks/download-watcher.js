@@ -28,6 +28,10 @@ function StartDownloadWatcher(ctx, opts) {
         if (r.complete) {
           store.updateState(task.id, 'source_ready', { code: 'SOURCE_READY', data: { source: r } });
           out.ready.push(task.id);
+          if (typeof ctx.taskContinue === 'function') {
+            try { await ctx.taskContinue(task.id); }
+            catch (e) { /* 继续失败由任务自身记录，不拖死监视器 */ }
+          }
         }
       }
     } finally { running = false; }
