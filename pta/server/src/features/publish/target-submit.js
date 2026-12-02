@@ -29,6 +29,7 @@ function makeSubmit(deps) {
   const textOf = deps.textOf;
   const downloadLinksFromDetails = deps.downloadLinksFromDetails;
   const isDeletedPageText = deps.isDeletedPageText;
+  const detectUploadForm = deps.detectUploadForm;
 
   async function fetchSourceTorrent(item) {
     const gate = await throttle(item && item.site, 'write');
@@ -129,9 +130,24 @@ function makeSubmit(deps) {
     const c = cookieOf(host);
     if (c.err) return { ok: false, code: 'NO_COOKIE', message: c.err, http: 409 };
 
+    /* 提交前刷新上传页：把当前页面的隐藏字段/一次性 token 合并进去，避免表单过期 409 */
+    let fields = Object.assign({}, p.data.fields || {});
+    let submitUrl = p.data.url;
+    if (typeof detectUploadForm === 'function') {
+      try {
+        const fresh = await detectUploadForm(host);
+        if (fresh && fresh.ok && fresh.data) {
+          (fresh.data.fields || []).forEach(function (f) {
+            if (!f || !f.name) return;
+            if (f.type === 'file' || f.name === p.data.fileField) return;
+            if (fields[f.name] === undefined && f.value !== undefined && f.value !== '') fields[f.name] = f.value;
+          });
+        }
+      } catch (e) { /* 刷新失败就按旧计划提交，让目标站返回真实错误 */ }
+    }
     const form = new FormData();
-    Object.keys(p.data.fields).forEach(function (k) {
-      const v = p.data.fields[k];
+    Object.keys(fields).forEach(function (k) {
+      const v = fields[k];
       (Array.isArray(v) ? v : [v]).forEach(function (x) { form.append(k, x); });
     });
     form.append(p.data.fileField, new Blob([buf], { type: 'application/x-bittorrent' }), String(item.title || 'upload').slice(0, 60) + '.torrent');
@@ -140,7 +156,7 @@ function makeSubmit(deps) {
     if (!submitGate.ok) return { ok: false, code: 'DNS_BLOCKED', message: submitGate.err, http: 422 };
     let res;
     try {
-      res = await fetch(p.data.url, {
+      res = await fetch(submitUrl, {
         method: 'POST',
         headers: { cookie: c.cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' },
         body: form, redirect: 'manual', signal: AbortSignal.timeout(30000)

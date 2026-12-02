@@ -93,7 +93,7 @@ function CreateTargetSite(ctx) {
   const { discoverAnnounce, announceCandidates } = makeDiscovery({ resolve: resolve, cookieOf: cookieOf, dataDir: DATA_DIR });
   const { plan } = CreatePublishPlan({ resolve: resolve, ctx: ctx, one: one });
   const { torrentMeta, deleteTorrent, fetchDetailsInfo, fetchDetailsTorrent, detectUploadForm } = CreateTargetSitePages({ resolve: resolve, cookieOf: cookieOf, throttle: throttle, ctx: ctx, qb: qb });
-  const { submit, verify, fetchSourceTorrent } = makeSubmit({ throttle: throttle, resolve: resolve, plan: plan, cookieOf: cookieOf, one: one, ctx: ctx, torrentMeta: torrentMeta, textOf: textOf, downloadLinksFromDetails: downloadLinksFromDetails, isDeletedPageText: isDeletedPageText });
+  const { submit, verify, fetchSourceTorrent } = makeSubmit({ throttle: throttle, resolve: resolve, plan: plan, cookieOf: cookieOf, one: one, ctx: ctx, torrentMeta: torrentMeta, textOf: textOf, downloadLinksFromDetails: downloadLinksFromDetails, isDeletedPageText: isDeletedPageText, detectUploadForm: detectUploadForm });
 
   /* 目标站请求队列：所有站共用一个队列，一次只发一个请求，默认间隔 8 秒（±20% 抖动）。
      查重、详情、上传、回查、权威种、删除都走这里，不设次数上限。 */
