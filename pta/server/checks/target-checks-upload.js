@@ -310,7 +310,7 @@ async function runUpload(C) {
     need(onFlow.status === 200 && onFlow.body.ok, '恢复清洗失败');
   });
 
-  await check('目标站标签按来源标签勾选，挡掉禁转/官方', async function () {
+  await check('目标站标签与来源一一对应，没来源就不勾', async function () {
     async function planOf(payload) {
       const add = await json(BASE + '/api/queue', {
         method: 'POST', headers: { 'content-type': 'application/json' },
@@ -323,16 +323,18 @@ async function runUpload(C) {
       need(p.status === 200 && p.body.ok, '计划失败：' + JSON.stringify(p.body && p.body.error));
       return p.body.data;
     }
-    const a = await planOf({ title: 'Tag Map 2024 1080p Blu-ray', cn: '标签测试', intro: 'x', tags: ['国语', '中字', '禁转', '官方'] });
-    need(a.fields.guoyu === 'yes', '国语没勾：' + JSON.stringify(a.fields));
-    need(a.fields.zhongzi === 'yes', '中字没勾：' + JSON.stringify(a.fields));
-    need(a.fields.jinzhuan === undefined, '不该勾禁转');
-    need(a.fields.guanfang === undefined, '不该勾官方');
-    need(JSON.stringify(a.tags) === JSON.stringify(['国语', '中字']), '标签列表没过滤：' + JSON.stringify(a.tags));
+    const a = await planOf({ title: 'Tag Map 2024 1080p Blu-ray', cn: '标签测试', intro: 'x', tags: ['国语', '中字', '禁转', '官方', '自购', '原创', '应求'] });
+    ['guoyu', 'zhongzi', 'jinzhuan', 'guanfang', 'bim', 'pr', 'yingqiu'].forEach(function (k) {
+      need(a.fields[k] === 'yes', k + ' 没按来源勾：' + JSON.stringify(a.fields));
+    });
     const b = await planOf({ title: 'Foo 2024 国配 中字 1080p Blu-ray', cn: '标题推断', intro: 'x' });
     need(b.fields.guoyu === 'yes' && b.fields.zhongzi === 'yes', '标题标签没推断出来：' + JSON.stringify({ tags: b.tags, fields: b.fields }));
     const c = await planOf({ title: 'Bar 2024 1080p Blu-ray', cn: '无标签', intro: 'x', tags: ['粤语'] });
     need(c.fields.yueyu === 'yes' && c.fields.guoyu === undefined, '粤语映射不对：' + JSON.stringify(c.fields));
+    const d = await planOf({ title: 'Plain 2025 1080p Blu-ray', cn: '没标签', intro: 'x' });
+    ['guoyu', 'zhongzi', 'jinzhuan', 'guanfang', 'bim', 'pr', 'yingqiu', 'yueyu', 'ensub', 'diy'].forEach(function (k) {
+      need(d.fields[k] === undefined, '来源没标签却勾了 ' + k + '：' + JSON.stringify(d.fields));
+    });
   });
 
   await check('UNIT3D / Gazelle 默认映射', async function () {

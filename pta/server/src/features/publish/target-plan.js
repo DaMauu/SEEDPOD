@@ -13,7 +13,14 @@ function CreatePublishPlan(deps) {
   const cookieStore = require('../sites/credentials')(ctx.DATA_DIR);
   const presets = require('../presets/store')(ctx.DATA_DIR);
   const { NormalizeToken } = require('../../shared/text-normalize');
-  const TAG_BLOCK = /^(禁转|限转|禁止转载|禁止转发|官方|应求)$/;
+  /* NexusPHP 常见标签字段名兜底：只有目标上传表单里确实有这个字段才用 */
+  const GENERIC_TAG_FIELDS = {
+    '禁转': 'jinzhuan', '官方': 'guanfang',
+    '国语': 'guoyu', '国配': 'guoyu', '粤语': 'yueyu',
+    '中字': 'zhongzi', '简繁': 'zhongzi', '英字': 'ensub',
+    '应求': 'yingqiu', '自购': 'bim', '原创': 'pr',
+    'DIY': 'diy', 'DIY原盘': 'diy', 'MV母盘': 'mp'
+  };
 
   function tagList(item) {
     if (!flowConfig.on(flowConfig.read(ctx), '自动勾选标签', true)) return [];
@@ -35,7 +42,7 @@ function CreatePublishPlan(deps) {
     if (item && item.fullDisc === true && !/remux/i.test(mediaText)) add('原盘');
     /* 标题里的 国配/中字 等标签也合并进来；不能因为已有推断就丢掉标题证据 */
     try { (meta.parseRelease(String((item && item.title) || '')).tags || []).forEach(add); } catch (e) { /* 忽略 */ }
-    return list.filter(function (x, i, a) { return !TAG_BLOCK.test(x) && a.indexOf(x) === i; });
+    return list.filter(function (x, i, a) { return a.indexOf(x) === i; });
   }
 
   function vars(item) {
@@ -116,7 +123,12 @@ function CreatePublishPlan(deps) {
     tags.forEach(function (label) {
       const raw = tagMap[label];
       const obj = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
-      const field = String(obj ? (obj.field || '') : (raw || ''));
+      let field = String(obj ? (obj.field || '') : (raw || ''));
+      /* 站点没配 tagMap 时，按 NexusPHP 常见字段名兜底；字段不存在就不提交 */
+      if (!field && t.engine === 'nexusphp') {
+        const fallback = GENERIC_TAG_FIELDS[label];
+        if (fallback && t.upload.fields && t.upload.fields[fallback] !== undefined) field = fallback;
+      }
       if (!/^[a-z][a-z0-9_\[\]]{0,60}$/i.test(field)) return;
       const value = String(obj ? (obj.value == null ? '' : obj.value) : (t.tagValue || 'yes'));
       if (!value) return;

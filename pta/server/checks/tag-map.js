@@ -29,6 +29,19 @@ check('分类/制作组字段即使选项像标签也跳过', function () {
   need(Object.keys(map).length === 0, '分类/制作组被当标签：' + JSON.stringify(map));
 });
 
+check('禁转/官方/自购/原创/应求也能识别', function () {
+  const map = detectTagMap([
+    { name: 'jinzhuan', type: 'checkbox', label: '禁转', options: [{ value: 'yes', label: '禁转' }] },
+    { name: 'guanfang', type: 'checkbox', label: '官方', options: [{ value: 'yes', label: '官方' }] },
+    { name: 'bim', type: 'checkbox', label: '自购', options: [{ value: 'yes', label: '自购' }] },
+    { name: 'pr', type: 'checkbox', label: '原创', options: [{ value: 'yes', label: '原创' }] },
+    { name: 'yingqiu', type: 'checkbox', label: '应求', options: [{ value: 'yes', label: '应求' }] }
+  ]);
+  ['禁转', '官方', '自购', '原创', '应求'].forEach(function (label) {
+    need(map[label] && map[label].value === 'yes', label + ' 没识别：' + JSON.stringify(map));
+  });
+});
+
 check('下拉字幕和 DIY 能识别', function () {
   const map = detectTagMap([
     { name: 'sub', type: 'select', label: '字幕', options: [{ value: 'Subs', label: '中文字幕' }] },

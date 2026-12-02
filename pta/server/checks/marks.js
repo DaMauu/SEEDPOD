@@ -31,6 +31,15 @@ check('行内标签识别：H&R / Exclusive / 中文', () => {
   need(diy.indexOf('DIY') >= 0, 'DIY 没识别');
 });
 
+check('详情标签能识别官方/自购/原创/应求/中字/英字', () => {
+  const tags = rowTagLib.detailTags('<h1>Foo 2024</h1>'
+    + '<a class="details-tag">官方</a><a class="details-tag">自购</a><a class="details-tag">原创</a>'
+    + '<a class="details-tag">应求</a><a class="details-tag">中字</a><a class="details-tag">英字</a>');
+  ['官方', '自购', '原创', '应求', '中字', '英字'].forEach(function (label) {
+    need(tags.indexOf(label) >= 0, label + ' 没识别：' + JSON.stringify(tags));
+  });
+});
+
 check('站内字段名不当标签：tag_exclusive 只算禁转', () => {
   const tags = rowTags('<a class="torrents-tag" href="torrents.php?tag_exclusive=yes">禁转</a>');
   need(tags.indexOf('禁转') >= 0, '禁转文字没识别：' + JSON.stringify(tags));

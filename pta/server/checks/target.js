@@ -75,7 +75,9 @@ async function main() {
           path: '/takeupload.php',
           formPath: '/upload-form',
           fileField: 'file',
-          fields: { name: '{title}', small_desc: '{subtitle}', descr: '{description}', bdinfo: '{bdinfo}', anon: '{anonymous}' }
+          fields: { name: '{title}', small_desc: '{subtitle}', descr: '{description}', bdinfo: '{bdinfo}', anon: '{anonymous}',
+            jinzhuan: '', guanfang: '', guoyu: '', yueyu: '', zhongzi: '', ensub: '',
+            yingqiu: '', bim: '', pr: '', diy: '' }
         },
         verify: { path: '/torrents.php?search={title}' },
         SearchCategoryMap: { '电影': '401', '剧集': '404', '纪录片': '402' },
