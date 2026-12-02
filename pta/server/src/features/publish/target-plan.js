@@ -146,13 +146,16 @@ function CreatePublishPlan(deps) {
       fields[miKey] = srcMi;
       if (descrLive) { descrLive = stripHide(descrLive, 'mediainfo'); fields[descrKey] = descrLive; }
     }
-    /* 目标站没有专用字段：把源站单独的 BDInfo/MediaInfo 补成 hide 块，别丢信息 */
+    /* 目标站没有专用字段：把源站单独的 BDInfo/MediaInfo 补成 hide 块，别丢信息。
+       简介里已经有 DISC INFO/General 时不再追加，避免同一段技术信息出现两次。 */
     if (descrKey && descrLive) {
-      if (!bdKey && srcBd && !/\[hide=bdinfo\]/i.test(descrLive)) {
+      const hasBd = /\[hide=bdinfo\]|DISC INFO|Disc Title:|BDInfo:/i.test(descrLive);
+      const hasMi = /\[hide=mediainfo\]|\bMediaInfo\b/i.test(descrLive);
+      if (!bdKey && srcBd && !hasBd) {
         descrLive = (descrLive.trim() + '\n\n[hide=bdinfo]\n' + srcBd + '\n[/hide]').slice(0, 60000);
         fields[descrKey] = descrLive;
       }
-      if (!miKey && srcMi && !/\[hide=mediainfo\]/i.test(descrLive)) {
+      if (!miKey && srcMi && !hasMi) {
         descrLive = (descrLive.trim() + '\n\n[hide=mediainfo]\n' + srcMi + '\n[/hide]').slice(0, 60000);
         fields[descrKey] = descrLive;
       }

@@ -212,6 +212,26 @@ async function runUpload(C) {
     need(/\[hide=mediainfo\]/.test(descr) && /Complete name: TEST/.test(descr), 'MediaInfo 没补进简介：' + descr);
   });
 
+  await check('简介已有 DISC INFO 时不重复追加 BDInfo', async function () {
+    const add = await json(BASE + '/api/queue', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        title: 'No Dup BDInfo 2024 1080p Blu-ray', targetSite: 'noinfo.example', status: 'approved',
+        cat: 'movie', res: '1080p', size: '20 GB',
+        bdinfo: 'Disc Title: TEST\nDisc Size: 20 GB',
+        descrBb: '正文\n[quote]\nDISC INFO:\nDisc Title: TEST\nDisc Size: 20 GB\n[/quote]'
+      })
+    });
+    need(add.status === 200 && add.body.ok, '建条目失败');
+    const p = await json(BASE + '/api/targets/noinfo.example/plan', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ queueId: add.body.data.id })
+    });
+    need(p.status === 200 && p.body.ok, '计划失败：' + JSON.stringify(p.body && p.body.error));
+    const descr = p.body.data.fields.descr || '';
+    need((descr.match(/DISC INFO/g) || []).length === 1, 'DISC INFO 重复了：' + descr.slice(-400));
+    need(!/\[hide=bdinfo\]/.test(descr), '已有 DISC INFO 还追加了 hide=bdinfo：' + descr.slice(-400));
+  });
+
   await check('BDInfo 填专用字段并从简介去重', async function () {
     const add = await json(BASE + '/api/queue', {
       method: 'POST', headers: { 'content-type': 'application/json' },
