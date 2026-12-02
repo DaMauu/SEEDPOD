@@ -8,6 +8,7 @@ const { CreateSearchService } = require('../src/features/crawl/service');
 const secretbox = require('../src/infra/secretbox');
 const dns = require('dns');
 const makeSiteStore = require('../src/features/sites/store');
+const { SOURCE_FACT_KEYS } = require('../src/features/crawl/source-facts');
 
 const results = [];
 function check(name, fn) {
@@ -84,7 +85,8 @@ const detailHtml = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'nexus
       need(rows.length === 3, '第一轮入库数量不对：' + rows.length);
       need(rows.filter(function (x) { return x.detailAt; }).length === 1, '第一轮应只补 1 条详情');
       const detailed = rows.filter(function (x) { return x.detailAt; })[0] || {};
-      need(!detailed.descrBb && !detailed.descr && !detailed.intro, '抓取阶段不该把简介落库：' + JSON.stringify({ descrBb: detailed.descrBb, descr: detailed.descr, intro: detailed.intro }));
+      const extra = Object.keys(detailed).filter(function (k) { return SOURCE_FACT_KEYS.indexOf(k) < 0; });
+      need(extra.length === 0, '抓取入库出现白名单外字段：' + JSON.stringify(extra));
       need(detailed.medium && detailed.tags, '源站事实字段应保留：' + JSON.stringify({ medium: detailed.medium, tags: detailed.tags }));
 
       resetGaps();

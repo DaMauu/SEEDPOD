@@ -3,6 +3,7 @@
    每次抓取受站点间隔与每日上限约束，失败也记时间戳，避免连续重试。 */
 const adapters = require('../../infra/adapters/index');
 const marksMod = require('../screen/marks');
+const { sourceFactsOf } = require('./source-facts');
 const releaseMeta = require('../media/release-meta');
 const TargetVersion = require('../media/TargetVersion');
 const urlGuard = require('../../infra/url-guard');
@@ -87,7 +88,7 @@ function CreateSearchService(ctx) {
       if (ex) {
         const row = one('SELECT data FROM catalog WHERE id = ?', ex.id);
         const prev = jparse(row && row.data) || {};
-        const next = Object.assign({}, prev, it, { id: ex.id, _key: prev._key || ('s:' + it.site + ':' + it.siteId), updatedAt: nowISO() });
+        const next = sourceFactsOf(Object.assign({}, prev, it, { id: ex.id, _key: prev._key || ('s:' + it.site + ':' + it.siteId), updatedAt: nowISO() }));
         db.prepare('UPDATE catalog SET data = ?, title = ?, infohash = ?, updated_at = ? WHERE id = ?')
           .run(JSON.stringify(next), it.title, it.infohash || prev.infohash || '', nowISO(), ex.id);
         ids[String(it.siteId)] = ex.id;
@@ -95,7 +96,7 @@ function CreateSearchService(ctx) {
         updated++;
       } else {
         const id = 'cat_' + String(++seq).padStart(6, '0');
-        const item = Object.assign({}, it, { id: id, _key: 's:' + it.site + ':' + it.siteId, status: 'new', createdAt: nowISO(), updatedAt: nowISO() });
+        const item = sourceFactsOf(Object.assign({}, it, { id: id, _key: 's:' + it.site + ':' + it.siteId, status: 'new', createdAt: nowISO(), updatedAt: nowISO() }));
         db.prepare('INSERT INTO catalog(id, site, site_id, infohash, title, status, data, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)')
           .run(id, item.site, String(item.siteId), item.infohash || '', item.title, 'new', JSON.stringify(item), item.createdAt, item.updatedAt);
         ids[String(it.siteId)] = id;
@@ -473,7 +474,7 @@ function CreateSearchService(ctx) {
           detail.restricted = (Number(detail.restricted) || 0) + 1;
         }
         db.prepare('UPDATE catalog SET data = ?, status = ?, updated_at = ? WHERE id = ?')
-          .run(JSON.stringify(it), status, nowISO(), pick.id);
+          .run(JSON.stringify(sourceFactsOf(Object.assign({}, it, { status: status }))), status, nowISO(), pick.id);
       }
       if (!picks.length && !detail.stopped) detail.stopped = 'NO_BACKLOG';
     }
