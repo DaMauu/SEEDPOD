@@ -64,8 +64,21 @@ function metaOf(t) {
   const d = t.data || {}
   if (t.type === 'publish') {
     const base = [d.targetHost || t.targetHost, d.sourceSite || t.site].filter(Boolean).join(' · ')
-    const hr = d.hr && d.hr.stats
-    if (t.state === 'hr' && hr) return base + ' · HR ' + Math.round((Number(hr.seedingTime) || 0) / 3600) + 'h · 分享率 ' + (Number(hr.ratio) || 0)
+    if (t.state === 'hr') {
+      const rule = d.hr || {}
+      const stats = rule.stats || {}
+      const hours = (Number(stats.seedingTime) || 0) / 3600
+      const ratio = Number(stats.ratio) || 0
+      const needH = Number(rule.minHours) || 0
+      const needR = Number(rule.minRatio) || 0
+      const who = rule.source && rule.target ? '源+目标 HR' : (rule.target ? '目标站 HR' : '源站 HR')
+      let text = base + ' · ' + who + ' · 做种 ' + hours.toFixed(1) + 'h'
+      if (needH) text += '/' + needH + 'h（还差 ' + Math.max(0, needH - hours).toFixed(1) + 'h）'
+      text += ' · 分享率 ' + ratio.toFixed(2)
+      if (needR) text += '/' + needR + (ratio < needR ? '（还差 ' + (needR - ratio).toFixed(2) + '）' : '')
+      if (!needH && !needR) text += ' · 规则未解析，等待人工'
+      return text
+    }
     return base
   }
   if (t.type === 'crawl') return d.siteHost || t.site || ''
