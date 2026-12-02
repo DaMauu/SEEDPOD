@@ -2,6 +2,7 @@
    上传/回查/HR 由后续执行器接；这里不复制发布逻辑。 */
 const { CreateTaskStore } = require('./task-store');
 const { IsTargetReady } = require('../publish/release-gates');
+const marksMod = require('../screen/marks');
 
 function loadQueue(ctx, id) {
   const row = ctx.one('SELECT id, status, data FROM queue WHERE id = ?', String(id || ''));
@@ -94,6 +95,11 @@ async function ContinuePublishTask(ctx, taskId) {
   if (!allOk) {
     cur = store.updateState(cur.id, 'failed', { code: 'VERIFY_FAILED', message: '目标站回查未通过' });
     return { ok: false, code: 'VERIFY_FAILED', task: cur };
+  }
+  const hr = !!(marksMod.effectiveMarks(it).hr);
+  if (hr) {
+    cur = store.updateState(cur.id, 'hr', { code: 'HR_REQUIRED', message: '来源词条带 HR，保留做种，不自动清理', data: { upload: r.data || null, hr: { source: true, target: false, at: new Date().toISOString() } } });
+    return { ok: true, hr: true, task: cur, upload: r.data || null };
   }
   cur = store.updateState(cur.id, 'done', { code: 'PUBLISH_DONE', data: { upload: r.data || null } });
   return { ok: true, task: cur, upload: r.data || null };

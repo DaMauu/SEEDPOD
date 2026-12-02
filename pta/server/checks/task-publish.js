@@ -49,6 +49,14 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
   check('source_ready 后继续上传并完成', function () {
     need(c2.ok && c2.task.state === 'done', '没有到 done：' + JSON.stringify(c2));
   });
+  q('q_hr', 2, { ok: true, missing: [] });
+  const hrRow = db.prepare('SELECT data FROM queue WHERE id = ?').get('q_hr'); const hd = JSON.parse(hrRow.data); hd.tags = 'HR'; db.prepare('UPDATE queue SET data = ? WHERE id = ?').run(JSON.stringify(hd), 'q_hr');
+  source = { ok: true, complete: true, progress: 1 };
+  const t4 = mk('q_hr'); await StartPublishTask(ctx, t4.id);
+  const c4 = await ContinuePublishTask(ctx, t4.id);
+  check('HR 词条到 hr 状态，不直接 done', function () {
+    need(c4.ok && c4.hr && c4.task.state === 'hr', 'HR 状态不对：' + JSON.stringify(c4));
+  });
   source = { ok: true, complete: false, progress: 0.1 };
   const t3 = mk('q_down');
   await StartPublishTask(ctx, t3.id);
