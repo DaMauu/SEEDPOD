@@ -11,7 +11,8 @@ const LABEL_TO_KEY = {
   'WEBRip': 'webrip',
   'HDTV': 'hdtv',
   'DVD': 'dvd',
-  'Blu-ray': 'bluray'
+  'Blu-ray': 'bluray',
+  'DIY': 'diy'
 };
 
 function LabelOf(row) {

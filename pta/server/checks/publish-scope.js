@@ -24,6 +24,13 @@ check('标题 Blu-ray 就是原盘，WEB-DL 不是', function () {
   need(scope.evaluate({ sel: ['原盘'] }, webdl).ok === false, 'WEB-DL 被当原盘放行');
 });
 
+check('原盘不匹配 BluRay Remux/DIY/x264', function () {
+  need(scope.evaluate({ sel: ['原盘'] }, { title: 'Movie 2024 1080p BluRay Remux' }).ok === false, 'Remux 被当原盘');
+  need(scope.evaluate({ sel: ['原盘'] }, { title: 'Movie 2024 1080p BluRay DIY' }).ok === false, 'DIY 被当原盘');
+  need(scope.evaluate({ sel: ['原盘'] }, { title: 'Movie 2024 2160p BluRay x264' }).ok === false, 'x264 压制被当原盘');
+  need(scope.evaluate({ sel: ['原盘'] }, { title: 'Movie 2024 1080p BluRay AVC' }).ok === true, '纯 BluRay 没当原盘');
+});
+
 check('认不出媒介不自动发', function () {
   const noMedium = { title: 'Movie 2024', SearchCategoryName: '电影' };
   const out = scope.evaluate({ sel: ['Remux'] }, noMedium);

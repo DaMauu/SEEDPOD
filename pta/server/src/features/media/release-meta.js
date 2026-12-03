@@ -41,12 +41,16 @@ function kindOf(cat, title) {
 }
 function mediumOf(title) {
   const s = textOf(title);
+  /* 组合优先级：Remux > WEB 源 > DVD/HDTV > DIY > 压制 > 原盘。
+     同样是 Blu-ray 标题，BluRay Remux / BluRay DIY / BluRay x264 不能被当成原盘。 */
   if (/\bremux\b/i.test(s)) return 'remux';
-  if (/\b(?:full\s*disc|bdmv|iso|原盘)\b/i.test(s)) return 'full_disc';
   if (/\bweb-?dl\b/i.test(s)) return 'webdl';
   if (/\bweb-?rip\b/i.test(s)) return 'webrip';
   if (/\bhdtv\b/i.test(s)) return 'hdtv';
   if (/\b(?:dvdrip|dvd)\b/i.test(s)) return 'dvd';
+  if (/\bdiy\b/i.test(s)) return 'diy';
+  if (/\b(?:encode|x264|x265)\b/i.test(s)) return 'encode';
+  if (/\b(?:full\s*disc|bdmv|iso|原盘)\b/i.test(s)) return 'full_disc';
   if (/\b(?:sacd|vinyl|cassette|soundboard|track|cd)\b/i.test(s)) {
     const m = /\b(sacd|vinyl|cassette|soundboard|track|cd)\b/i.exec(s); return m ? m[1].toLowerCase() : 'other';
   }
@@ -58,7 +62,6 @@ function mediumOf(title) {
   if (/\b(?:m4b|audiobook)\b/i.test(s)) return 'audiobook';
   if (/\bdigital\b/i.test(s)) return 'digital';
   if (/\bblu-?ray\b/i.test(s)) return 'bluray';
-  if (/\b(?:encode|x264|x265|h\.?26[45]|hevc|avc)\b/i.test(s)) return 'encode';
   return 'other';
 }
 function codecOf(title) {

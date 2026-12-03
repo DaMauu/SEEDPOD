@@ -18,8 +18,23 @@ check('ID 从文本提取，ID 不作为版本字段', function () {
   const ids = rm.idsOf('imdb tt1234567 douban.com/subject/1234567/ themoviedb.org/movie/7654321');
   need(ids.imdb === 'tt1234567' && ids.douban === '1234567' && ids.tmdb === '7654321', 'ID 不对：' + JSON.stringify(ids));
   const r = rm.parse('Movie 2024 1080p BluRay x264-GRP', { text: 'tt1234567' });
-  need(r.ids.imdb === 'tt1234567' && r.medium === 'bluray' && r.codec === 'h264', '解析不对：' + JSON.stringify(r));
+  need(r.ids.imdb === 'tt1234567' && r.medium === 'encode' && r.codec === 'h264', '解析不对：' + JSON.stringify(r));
 });
+check('Blu-ray 组合：纯 Blu-ray 原盘，Remux/DIY/x264 分开', function () {
+  need(rm.parse('Movie 2024 1080p BluRay AVC').medium === 'bluray', '纯 BluRay 原盘不对');
+  need(rm.parse('Movie 2024 1080p BluRay Remux').medium === 'remux', 'BluRay Remux 不对');
+  need(rm.parse('Movie 2024 1080p BluRay DIY').medium === 'diy', 'BluRay DIY 不对');
+  need(rm.parse('Movie 2024 2160p BluRay x264').medium === 'encode', 'BluRay x264 应为压制');
+});
+
+check('H.264/AVC/x264 同级，x265 是 HEVC', function () {
+  need(rm.parse('Movie 2024 1080p BluRay H.264-GRP').codec === 'h264', 'H.264 没归一');
+  need(rm.parse('Movie 2024 1080p BluRay AVC-GRP').codec === 'h264', 'AVC 没归一');
+  need(rm.parse('Movie 2024 1080p BluRay x264-GRP').codec === 'h264', 'x264 没归一');
+  need(rm.parse('Movie 2024 1080p BluRay H.265-GRP').codec === 'h265', 'H.265 没归一');
+  need(rm.parse('Movie 2024 1080p BluRay x265-GRP').codec === 'h265', 'x265 没归一');
+});
+
 for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));
 const failed = results.filter(function (r) { return !r[0]; }).length;
 console.log('\n' + (results.length - failed) + '/' + results.length + ' 通过');

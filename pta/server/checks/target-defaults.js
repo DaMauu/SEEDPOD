@@ -75,6 +75,7 @@ check('媒介按标题映射', function () {
   need(td.betterDefault(MEDIA, { title: 'Show 2020 1080p WEB-DL' }) === '5', 'WEB-DL 不对');
   need(td.betterDefault(MEDIA, { title: 'Movie 2026 2160p WEB-DL H.265' }) === '5', '2160p WEB-DL 应为 WEB-DL');
   need(td.betterDefault(MEDIA, { title: 'Movie 2026 2160p' }) === '1', '只有 2160p 应退到 UltraHD');
+  need(td.betterDefault(MEDIA, { title: 'Movie 2026 2160p BluRay x264' }) === '6', 'BluRay x264 应为 Encode');
 });
 
 check('站点自己的写法也能对上', function () {

@@ -299,7 +299,7 @@ function CreateSearchService(ctx) {
         vhs: /vhs/i
       };
       const CODEC = {
-        h264: /\b(h\.?264|avc)\b/i, h265: /\b(h\.?265|hevc)\b/i, mpeg2: /mpeg-?2/i,
+        h264: /\b(h\.?264|avc|x264)\b/i, h265: /\b(h\.?265|hevc|x265)\b/i, mpeg2: /mpeg-?2/i,
         vc1: /vc-?1/i, xvid: /xvid/i, mpeg1: /mpeg-?1/i, av1: /\bav1\b/i
       };
       const AUDIO = {

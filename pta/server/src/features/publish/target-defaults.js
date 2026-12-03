@@ -53,10 +53,11 @@ const MEDIA_HINTS = [
   ['WEBRIP', /web-?rip/i],
   ['HDTV', /hdtv/i],
   ['DVD', /\bdvd/i],
+  /* x264/x265/Encode 明确是压制，即使标题同时写了 Blu-ray；纯 Blu-ray 才算原盘 */
+  ['ENCODE', /encode|x264|x265/i],
   /* 明确写 UHD/4K 的蓝光优先于普通 Blu-ray；2160p WEB-DL 仍应归 WEB-DL */
   ['UHD', /ultra\s*hd|\buhd\b|\b4k\b/i],
-  ['BLURAY', /blu-?ray|bdrip|brrip|bdmv|full\s*disc/i],
-  ['ENCODE', /encode|x264|x265|h\.?26[45]/i]
+  ['BLURAY', /blu-?ray|bdrip|brrip|bdmv|full\s*disc/i]
 ];
 function mediaCodeOf(item) {
   const text = [item.title, item.res, item.medium, item.source].filter(Boolean).join(' ');
