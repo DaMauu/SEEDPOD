@@ -1,5 +1,6 @@
 /* 终审阶段：补齐、查缺、判定 ready/hold，写入 review 状态。 */
 const flowConfig = require('../settings/flow-config');
+const { typeOf } = require('../crawl/category');
 function makeReviewPhase(deps) {
   const siteStore = deps.DATA_DIR ? require('../sites/store')(deps.DATA_DIR) : null;
   const { one, all, jparse, target, targetService, metaFill, release } = deps;
@@ -90,13 +91,15 @@ function makeReviewPhase(deps) {
         if (!subOn || !String(d.cn || d.subtitle || '').trim()) missing.push('副标题');
         if (needIntro && !String(d.intro || d.descrBb || '').trim()) missing.push('简介');
         if (needSub && !String(d.cn || d.subtitle || '').trim() && missing.indexOf('副标题') < 0) missing.push('副标题');
-        if (bdOn && !(p.media && p.media.kind)) missing.push('BDInfo');
-        if (shotOn) {
+        const catType = typeOf(d.SearchCategoryName || d.cat || d.category || '');
+        const video = !catType || ['电影', '剧集', '动漫', '综艺', '纪录片', '体育', '舞台演出', 'MV', '演唱会', '短剧'].indexOf(catType) >= 0;
+        if (bdOn && video && !(p.media && p.media.kind)) missing.push('BDInfo');
+        if (shotOn && video) {
           const srcImgs = Array.isArray(d.sourceImages) ? d.sourceImages : [];
           const text = String(d.descrBb || d.intro || '');
           if (srcImgs.some(function (u) { return text.indexOf(u) < 0; })) missing.push('截图未保留');
         }
-        if (yearOn && d.year && d.meta && d.meta.year && Number(d.meta.year) > Number(d.year) + 2) missing.push('年份不一致');
+        if (yearOn && video && d.year && d.meta && d.meta.year && Number(d.meta.year) > Number(d.year) + 2) missing.push('年份不一致');
         const t0 = (p.targets || [])[0] || null;
         if (!t0 || !t0.target) missing.push('目标站未就绪');
         else {

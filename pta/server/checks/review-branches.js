@@ -53,6 +53,16 @@ function ctxWith(allow) {
       db.prepare("DELETE FROM queue WHERE id = 'q_hold'").run();
     });
 
+    await check('音乐不要求 BDInfo/截图，齐全即 ready', async function () {
+      put(ready({ id: 'q_music', SearchCategoryName: '音乐', sourceImages: [],
+        prepared: { targets: [{ host: 'a.example', target: { fields: { type: '406' }, ready: true } }], media: null, shots: 0 } }));
+      const r = await phase()({ want: function () { return true; }, batch: 5, ctx: ctxWith(true) });
+      need(r.checked === 1 && r.ready === 1 && r.hold === 0, '音乐终审被门槛拦住：' + JSON.stringify(r));
+      const d = read('q_music');
+      need(d.review.ok === true, '音乐 review 没通过：' + JSON.stringify(d.review));
+      db.prepare("DELETE FROM queue WHERE id = 'q_music'").run();
+    });
+
     await check('齐全 + realPublish 开：自动批准', async function () {
       put(ready({ id: 'q_ok' }));
       const r = await phase()({ want: function () { return true; }, batch: 5, ctx: ctxWith(true) });
