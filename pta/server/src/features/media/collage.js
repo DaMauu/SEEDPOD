@@ -97,7 +97,7 @@ function langText(list, suffix) {
 }
 function isFullDisc(item) {
   const it = item || {};
-  const medium = String(ReleaseInfo.mediumOf(it.title || '') || '');
+  const medium = String(ReleaseInfo.mediumOfItem(it) || '');
   return medium === 'full_disc' || medium === 'bluray';
 }
 function zhName(raw) {

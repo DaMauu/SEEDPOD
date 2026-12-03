@@ -30,6 +30,8 @@ check('原盘不匹配 BluRay Remux/DIY/x264', function () {
   need(scope.evaluate({ sel: ['原盘'] }, { title: 'Movie 2024 2160p BluRay x264' }).ok === false, 'x264 压制被当原盘');
   need(scope.evaluate({ sel: ['原盘'] }, { title: 'Movie 2024 1080p BDRip x264' }).ok === false, 'BDRip 被当原盘');
   need(scope.evaluate({ sel: ['原盘'] }, { title: 'Movie 2024 1080p BluRay AVC' }).ok === true, '纯 BluRay 没当原盘');
+  need(scope.evaluate({ sel: ['原盘'] }, { title: 'Movie 2024 1080p BluRay', subtitle: '英版原盘 DIY' }).ok === false, '副标题 DIY 被当原盘');
+  need(scope.evaluate({ sel: ['原盘'] }, { title: 'Movie 2024 1080p BluRay', subtitle: '简繁字幕' }).ok === true, '普通副标题影响原盘');
 });
 
 check('认不出媒介不自动发', function () {

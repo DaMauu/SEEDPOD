@@ -33,6 +33,15 @@ check('BDRip/BRRip/HDRip 是压制，不是原盘', function () {
   need(rm.parse('Movie 2024 1080p HDRip').medium === 'encode', 'HDRip 不对');
 });
 
+check('标题不明确时副标题细化，明确标题不被覆盖', function () {
+  need(rm.mediumOfItem({ title: 'Movie 2024 1080p BluRay', subtitle: '英版原盘 DIY简繁字幕' }) === 'diy', '副标题 DIY 没细化');
+  need(rm.mediumOfItem({ title: 'Movie 2024 1080p BluRay', subtitle: 'BluRay Remux' }) === 'remux', '副标题 Remux 没细化');
+  need(rm.mediumOfItem({ title: 'Movie 2024 1080p BluRay', subtitle: '重编码' }) === 'encode', '副标题压制没细化');
+  need(rm.mediumOfItem({ title: 'Movie 2024 1080p BluRay', subtitle: '简繁字幕' }) === 'bluray', '普通副标题不该改版本');
+  need(rm.mediumOfItem({ title: 'Movie 2024 1080p WEB-DL', subtitle: '原盘' }) === 'webdl', '明确 WEB-DL 被副标题覆盖');
+  need(rm.mediumOfItem({ title: 'Movie 2024', subtitle: '原盘' }) === 'full_disc', '未知标题没吃副标题原盘');
+});
+
 check('H.264/AVC/x264 同级，x265 是 HEVC', function () {
   need(rm.parse('Movie 2024 1080p BluRay H.264-GRP').codec === 'h264', 'H.264 没归一');
   need(rm.parse('Movie 2024 1080p BluRay AVC-GRP').codec === 'h264', 'AVC 没归一');

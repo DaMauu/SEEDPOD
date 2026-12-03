@@ -40,7 +40,7 @@ function CreatePublishPlan(deps) {
     if (/国语|国配|普通话|mandarin/i.test(audioText)) add('国语');
     if (/粤语|粤配|广东话|cantonese/i.test(audioText)) add('粤语');
     if (/\bDIY\b|DIY原盘/i.test(mediaText)) add('DIY');
-    const titleMedium = ReleaseInfo.mediumOf((item && item.title) || '');
+    const titleMedium = ReleaseInfo.mediumOfItem(item || {});
     if (titleMedium === 'full_disc' || titleMedium === 'bluray') add('原盘');
     /* 标题里的 国配/中字 等标签也合并进来；不能因为已有推断就丢掉标题证据 */
     try { (meta.parseRelease(String((item && item.title) || '')).tags || []).forEach(add); } catch (e) { /* 忽略 */ }

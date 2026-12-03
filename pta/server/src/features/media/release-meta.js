@@ -49,8 +49,8 @@ function mediumOf(title) {
   if (/\bhdtv\b/i.test(s)) return 'hdtv';
   if (/\b(?:dvdrip|dvd)\b/i.test(s)) return 'dvd';
   if (/\bdiy\b/i.test(s)) return 'diy';
-  if (/\b(?:encode|x264|x265|bdrip|brrip|hdrip)\b/i.test(s)) return 'encode';
-  if (/\b(?:full\s*disc|bdmv|iso|原盘)\b/i.test(s)) return 'full_disc';
+  if (/\b(?:encode|x264|x265|bdrip|brrip|hdrip)\b/i.test(s) || /重编码|压制/.test(s)) return 'encode';
+  if (/\bfull\s*disc\b|\bbdmv\b|\biso\b|原盘/i.test(s)) return 'full_disc';
   if (/\b(?:sacd|vinyl|cassette|soundboard|track|cd)\b/i.test(s)) {
     const m = /\b(sacd|vinyl|cassette|soundboard|track|cd)\b/i.exec(s); return m ? m[1].toLowerCase() : 'other';
   }
@@ -64,6 +64,20 @@ function mediumOf(title) {
   if (/\bblu-?ray\b/i.test(s)) return 'bluray';
   return 'other';
 }
+/* 标题是主证据；标题只写 BluRay/未知时，用副标题细化 Remux/DIY/压制/原盘。
+   标题已经明确 Remux/WEB-DL/HDTV/DVD/DIY/Encode 时，副标题不覆盖。 */
+function mediumOfItem(item) {
+  const it = item || {};
+  const titleMedium = mediumOf(it.title || '');
+  if (titleMedium && titleMedium !== 'bluray' && titleMedium !== 'other') return titleMedium;
+  const subMedium = mediumOf(it.subtitle || '');
+  if (!subMedium || subMedium === 'other') return titleMedium;
+  if (titleMedium === 'bluray') {
+    return ['full_disc', 'remux', 'diy', 'encode'].indexOf(subMedium) >= 0 ? subMedium : titleMedium;
+  }
+  return subMedium;
+}
+
 function codecOf(title) {
   const t = textOf(title).toLowerCase().replace(/[^a-z0-9]+/g, '');
   if (/h264|avc|x264/.test(t)) return 'h264';
@@ -145,4 +159,4 @@ function parse(title, opts) {
     variantKey: [kind, medium, resolution, codec, region, se.season, se.episode].join('|')
   };
 }
-module.exports = { parse: parse, idsOf: idsOf, cleanTitle: cleanTitle, titleCore: titleCore, kindOf: kindOf, mediumOf: mediumOf, codecOf: codecOf, audioOf: audioOf, regionOf: regionOf, resolutionOf: resolutionOf };
+module.exports = { parse: parse, idsOf: idsOf, cleanTitle: cleanTitle, titleCore: titleCore, kindOf: kindOf, mediumOf: mediumOf, mediumOfItem: mediumOfItem, codecOf: codecOf, audioOf: audioOf, regionOf: regionOf, resolutionOf: resolutionOf };

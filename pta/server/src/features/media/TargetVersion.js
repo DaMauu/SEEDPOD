@@ -42,8 +42,8 @@ function FromSets(sets) {
 }
 function MediumOf(item) {
   const it = item || {};
-  /* 版本只看标题英文媒介；release.medium/详情 fullDisc 都不参与，避免旧值互相覆盖。 */
-  return String(ReleaseInfo.mediumOf(it.title || '') || '');
+  /* 标题英文媒介为主；标题只写 BluRay/未知时，副标题补充 Remux/DIY/压制/原盘。 */
+  return String(ReleaseInfo.mediumOfItem(it) || '');
 }
 function Match(item, target) {
   const t = target || { label: '全部', key: '' };
