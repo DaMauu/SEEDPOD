@@ -1,6 +1,6 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-04 09:20（当前 v0.7.852；新窗口先读「当前交接」）
+最后更新：2026-12-04 09:45（当前 v0.7.852；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
@@ -18,8 +18,9 @@
 - 数据：catalog / queue / published 已清空；站点 306、凭据 205、下载器和设置保留，等待重新抓取。
 - 真实发布：只允许猫测试站；当前目标站是猫测试站，`testOnly=true`，`realPublish=false`。猫测试站可直接真发，测完删除目标站种子和本地测试记录。
 - 2026-12-03 清理：猫测试站测试种 id `2722` 已按详情页删除表单提交，搜索已无结果；qB 测试源种 `a989…`（约 30GB）已删除文件，本地 tasks/queue/catalog 已清空。
-- 续跑修复（2026-12-04）：全链路复验时源种在任务创建时已 100%，任务停在 `source_ready`；下载监视器只处理 `downloading`，没有继续上传。已给监视器加 `source_ready` 扫描和 30 秒退避，发版后让线上卡住的任务自动续跑验证。
-- 全链路复验发现（2026-12-04）：同一条 105MB 候选再次上传时，目标站返回“该种子已存在”，旧逻辑因“种子已”误判成功并抓了侧栏 `details.php?id=422257`，随后回查失败。已修为明确 `TARGET_EXISTS` 跳过；目标结果/任务/队列都标 `skipped`，不注入 qB、不重复建任务。真实站复验待发版后用新候选继续。
+- 续跑修复（2026-12-04）：全链路复验时源种在任务创建时已 100%，任务停在 `source_ready`；下载监视器只处理 `downloading`，没有继续上传。已给监视器加 `source_ready` 扫描和 30 秒退避；发版后线上卡住的任务自动续跑并走到 `skipped`，已真实验证。
+- 全链路复验发现（2026-12-04）：同一条 105MB 候选再次上传时，目标站返回“该种子已存在”，旧逻辑因“种子已”误判成功并抓了侧栏 `details.php?id=422257`，随后回查失败。已修为明确 `TARGET_EXISTS` 跳过；目标结果/任务/队列都标 `skipped`，不注入 qB、不重复建任务。真实站已用同一条候选复验：任务/队列 `skipped`，未新建目标种。
+- 全链路一键调度验收（2026-12-04）：同一轮调度 `dedupe → review → publish` 自动创建 PublishTask；159MB / 18 做种源自动下载 → 上传猫测试站 id `2728` → 回查 `found:true` → 辅种目标 hash `c6921d…` → qB 进度 1、tracker working → 任务 `done`。已删除目标种 `2728`（回查 `found:false`）、qB 源种 `aaed67…` / `b16dac…` 和目标种、本地 queue/tasks/catalog；flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 辅种真实验收（2026-12-04）：猫主站 105MB / 19 做种剧集 → 下载 → 发布猫测试站 id `2727` → 回查 `found:true` → 发布完成后抓权威种 `61479f…` → qB 辅种进度 1、`stalledUP`、tracker working → 任务 `done`。已验证 qB 里目标种存在且源种/目标种 hash 不同，不是同 hash 跳过。已删除目标种 `2727`（回查 `found:false`）、qB 源种和目标种（含文件）、本地 queue/tasks/catalog 和测试站 published 种子缓存；flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 调度任务引擎修复（2026-12-04）：`scheduler/service.js` 创建 RunTask 用了未定义的 `now()`，发布阶段报 `now is not defined`；已改为 `new Date().toISOString()`，并加 scheduler 检查。
 - 流程审查（0.7.848，@flow-review）：通过。上传/回查阶段不再抓权威种；发布完成（回查通过）后由辅种按需抓一次；未回查不抓；抓取失败进 15 分钟重试，不改变发布结果。
