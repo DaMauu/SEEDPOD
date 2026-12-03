@@ -12,6 +12,7 @@ function need(c, m) { if (!c) throw new Error(m); }
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-pubtask-'));
 const db = openDB(path.join(DATA, 'seedpod.db'));
 const store = CreateTaskStore(db);
+const crossseedCalls = [];
 let source = { ok: true, complete: false, progress: 0.2 };
 const ctx = {
   db: db,
@@ -20,7 +21,8 @@ const ctx = {
   all: function (sql) { return db.prepare(sql).all.apply(db.prepare(sql), Array.prototype.slice.call(arguments, 1)); },
   jparse: function (s) { try { return JSON.parse(s || '{}'); } catch (e) { return {}; } },
   publisher: { ensureSource: async function () { return source; } },
-  targetService: { uploadMany: async function () { return { ok: true, data: { allOk: true, targets: [{ ok: true }] } }; } }
+  targetService: { uploadMany: async function () { return { ok: true, data: { allOk: true, targets: [{ ok: true }] } }; } },
+  crossseed: { run: async function (item, host) { crossseedCalls.push(host); return { ok: true }; } }
 };
 function q(id, seeders, review) {
   db.prepare('INSERT INTO queue(id,status,title,data,created_at,updated_at) VALUES(?,?,?,?,?,?)')
@@ -59,6 +61,9 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
   const c2 = await ContinuePublishTask(ctx, t2.id);
   check('source_ready 后继续上传并完成', function () {
     need(c2.ok && c2.task.state === 'done', '没有到 done：' + JSON.stringify(c2));
+  });
+  check('发布成功后先辅种再清理', function () {
+    need(crossseedCalls.length === 1 && crossseedCalls[0] === 'test.example', '辅种没调用：' + JSON.stringify(crossseedCalls));
   });
   check('发布成功后清掉简介/截图/目标种子副本', function () {
     const after = JSON.parse(db.prepare('SELECT data FROM queue WHERE id = ?').get('q_down').data);

@@ -133,7 +133,19 @@ async function ContinuePublishTask(ctx, taskId) {
     cur = store.updateState(cur.id, 'failed', { code: 'VERIFY_FAILED', message: '目标站回查未通过' });
     return { ok: false, code: 'VERIFY_FAILED', task: cur };
   }
-  /* 回查通过后，简介/截图/目标种子副本已经传完，本地不再保留 */
+  /* 回查通过后先辅种：crossseed 需要目标种子副本，必须在清理前跑。
+     辅种失败不改变发布结果，错误落在 targetResults.crossseed，后续可重试。 */
+  try {
+    const latest = loadQueue(ctx, cur.queueId);
+    const data = latest ? latest.data : it;
+    const crossseed = ctx.crossseed || require('../publish/crossseed').CreateCrossSeed(ctx);
+    for (const host of Object.keys(data.targetResults || {})) {
+      const tr = data.targetResults[host] || {};
+      if (!(tr.publishedTorrent || tr.targetTorrent)) continue;
+      try { await crossseed.run({ id: cur.queueId, data: data }, host, {}); } catch (e) { /* 不挡发布 */ }
+    }
+  } catch (e) { /* 辅种服务不可用不挡发布 */ }
+  /* 辅种需要的数据已经用完，简介/截图/目标种子副本本地不再保留 */
   try { ClearPublishPayload(ctx, cur.queueId); } catch (e) { /* 清理失败不影响发布结果 */ }
   const sourceHrRule = it.sourceHrRule || null;
   const sourceHr = !!(marksMod.effectiveMarks(it).hr || (sourceHrRule && sourceHrRule.required));
