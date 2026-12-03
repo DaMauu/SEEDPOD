@@ -87,3 +87,4 @@ Remux
 
 - `pta/server/checks/release-meta.js` 的标题样例
 - `pta/server/checks/publish-scope.js` 的“原盘不匹配”断言
+- `pta/server/checks/title-rules.js` 的分类样例

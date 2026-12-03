@@ -51,8 +51,15 @@ function mediumOf(title) {
   if (/\bdiy\b/i.test(s)) return 'diy';
   if (/\b(?:encode|x264|x265|bdrip|brrip|hdrip)\b/i.test(s) || /重编码|压制/.test(s)) return 'encode';
   if (/\bfull\s*disc\b|\bbdmv\b|\biso\b|原盘/i.test(s)) return 'full_disc';
-  if (/\b(?:sacd|vinyl|cassette|soundboard|track|cd)\b/i.test(s)) {
-    const m = /\b(sacd|vinyl|cassette|soundboard|track|cd)\b/i.exec(s); return m ? m[1].toLowerCase() : 'other';
+  if (/\b(?:sacd|vinyl|cassette|soundboard)\b/i.test(s)) {
+    const m = /\b(sacd|vinyl|cassette|soundboard)\b/i.exec(s); return m ? m[1].toLowerCase() : 'other';
+  }
+  if (/\b(?:flac|alac|wav|dsd\d*|dsf|dff|aiff|ape|wv|mp3|aac|m4a)\b/i.test(s)) {
+    const m = /\b(flac|alac|wav|dsd\d*|dsf|dff|aiff|ape|wv|mp3|aac|m4a)\b/i.exec(s);
+    return m ? (/^dsd/i.test(m[1]) ? 'dsd' : m[1].toLowerCase()) : 'other';
+  }
+  if (/\b(?:track|cd)\b/i.test(s)) {
+    const m = /\b(track|cd)\b/i.exec(s); return m ? m[1].toLowerCase() : 'other';
   }
   if (/\b(?:ps5|ps4|xbox|switch|nintendo)\b/i.test(s)) {
     const m = /\b(ps5|ps4|xbox|switch|nintendo)\b/i.exec(s); return m ? m[1].toLowerCase() : 'other';
