@@ -38,6 +38,9 @@ function q(id, title) {
       need(r.checked === 2, 'checked 不对：' + JSON.stringify(r));
       need(r.skipped === 1 && r.selected === 1, 'selected/skipped 不对：' + JSON.stringify(r));
       need((r.byReason['类型不符 音乐'] || 0) === 1, '没有类型不符原因：' + JSON.stringify(r.byReason));
+      need(r.catalogTotal === 2, 'catalogTotal 不对：' + r.catalogTotal);
+      need(r.version && r.version.label === '全部', 'version 信息不对：' + JSON.stringify(r.version));
+      need(Array.isArray(r.selectedInfo) && r.selectedInfo.length === 1, 'selectedInfo 不对：' + JSON.stringify(r.selectedInfo));
       const qs = all('SELECT data FROM queue').map(function (x) { return jparse(x.data); });
       need(qs.length === 1 && qs[0].SearchCategoryName === '电影', '队列分类不对：' + JSON.stringify(qs));
     });

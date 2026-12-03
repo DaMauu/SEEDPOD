@@ -368,7 +368,8 @@ async function sendOne(r) {
     if (j && j.ok) {
       const d = j.data || {}
       const why = Object.keys(d.byReason || {})[0]
-      toast(d.selected ? '已送进待审核' : ('没送审：' + (why || '条件不符')))
+      const info = (d.selectedInfo || [])[0]
+      toast(d.selected ? ('已送进待审核 · ' + (info ? (info.medium + ' → ' + info.version) : '版本已通过')) : ('没送审：' + (why || '条件不符')))
       loadSources()
       if (window.__ptaLoadOverview) window.__ptaLoadOverview()
       return
@@ -426,7 +427,10 @@ function screenAll() {
       const du = d.dupe || {}
       const duTxt = du.skippedReason === 'no-target' ? ' · 未设目标站，没查目标站'
         : (du.checked ? (' · 目标站查重 ' + du.checked + ' 条，已有 ' + ((du.found || 0) + (du.skipped || 0)) + (du.deferred ? '，剩余 ' + du.deferred + ' 条下轮' : '')) : '')
-      toast((noRule ? '初筛条件为空，按全部通过 · ' : '') + '检查 ' + d.checked + ' 条 · 送审 ' + d.selected + ' · 跳过 ' + d.skipped + (rs ? '（' + rs + '）' : '') + duTxt)
+      const catTxt = '待筛选 ' + (Number(d.catalogTotal) || 0) + ' 条 · 本轮检查 ' + d.checked + ' 条'
+      const verTxt = d.version && d.version.label ? (' · 版本 ' + d.version.label) : ''
+      const picked = (d.selectedInfo || []).slice(0, 2).map(x => x.medium + ' → ' + x.version).join('、')
+      toast((noRule ? '初筛条件为空，按全部通过 · ' : '') + catTxt + verTxt + ' · 送审 ' + d.selected + ' · 跳过 ' + d.skipped + (rs ? '（' + rs + '）' : '') + (picked ? ' · 本次 ' + picked : '') + duTxt)
       loadSources()
       if (window.__ptaLoadOverview) window.__ptaLoadOverview()
     } catch (e) { toast('筛选请求发不出去') }

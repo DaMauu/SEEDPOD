@@ -30,6 +30,12 @@ function ReadFilterRules(sets, rx) {
   return out;
 }
 
+const MEDIUM_LABEL = {
+  full_disc: 'Full Disc', bluray: 'BluRay', remux: 'Remux', diy: 'DIY',
+  encode: '压制', webdl: 'WEB-DL', webrip: 'WEBRip', hdtv: 'HDTV', dvd: 'DVD', other: '未知'
+};
+function mediumLabel(key) { return MEDIUM_LABEL[String(key || '')] || String(key || '未知'); }
+
 function hit(src, text) {
   if (!src) return false;
   try { return new RegExp(src, 'i').test(text); } catch (e) { return NormalizeText(text).indexOf(NormalizeText(src)) >= 0; }
@@ -107,9 +113,17 @@ function FilterAndQueueCatalog(ctx, opts) {
   const rows = host
     ? all("SELECT id, site, data FROM catalog WHERE status = 'new' AND site = ? ORDER BY created_at DESC, rowid DESC LIMIT 500", host)
     : all("SELECT id, site, data FROM catalog WHERE status = 'new' ORDER BY created_at DESC, rowid DESC LIMIT 500");
+  let catalogTotal = 0;
+  try {
+    const totalRow = host
+      ? one("SELECT COUNT(*) AS c FROM catalog WHERE status = 'new' AND site = ?", host)
+      : one("SELECT COUNT(*) AS c FROM catalog WHERE status = 'new'");
+    catalogTotal = Number(totalRow && totalRow.c) || 0;
+  } catch (e) { catalogTotal = 0; }
   let checked = 0, selected = 0, skipped = 0;
   const byReason = {};
   const selectedIds = [];
+  const selectedInfo = [];
   const maxRow = one("SELECT MAX(CAST(SUBSTR(id, 3) AS INTEGER)) AS m FROM queue WHERE id LIKE 'q_%'");
   let seq = Number(maxRow && maxRow.m) || 0;
 
@@ -125,7 +139,8 @@ function FilterAndQueueCatalog(ctx, opts) {
     const res = String(it.res || '').toLowerCase() || match.resOf(title);
     const bytes = Number(it.sizeBytes) || match.sizeBytesOf(it) || 0;
     const tv = TargetVersion.Match(it, target);
-    let reason = !tv.ok ? (tv.unknown ? '版本无法确认' : '版本不符') : marksMod.complianceReason(it, Date.now());
+    const versionMedium = mediumLabel(TargetVersion.MediumOf(it));
+    let reason = !tv.ok ? (tv.unknown ? '版本无法确认' : '版本不符（' + versionMedium + '）') : marksMod.complianceReason(it, Date.now());
     if (!reason && wantTypes.length && ci.type && wantTypes.indexOf(ci.type) < 0) reason = '类型不符 ' + ci.type;
     /* 数字分类又没映射：不能当成未知类型放行，否则 413 之类会绕过闸门 */
     if (!reason && wantTypes.length && !ci.type && /^\d+$/.test(String(it.SearchCategoryName || it.cat || '').trim())) {
@@ -183,9 +198,12 @@ function FilterAndQueueCatalog(ctx, opts) {
     seenTitles.set(norm(title), item.id);
     if (it.infohash) seenHashes.set(String(it.infohash).toLowerCase(), item.id);
     selectedIds.push(item.id);
+    selectedInfo.push({ id: item.id, title: title, medium: versionMedium, version: target.label || '全部' });
     selected++;
   }
-  return { checked: checked, selected: selected, skipped: skipped, byReason: byReason, rules: rules, selectedIds: selectedIds };
+  return { checked: checked, selected: selected, skipped: skipped, byReason: byReason, rules: rules,
+    selectedIds: selectedIds, selectedInfo: selectedInfo, catalogTotal: catalogTotal,
+    version: { label: target.label || '全部', key: target.key || '' } };
 }
 
 module.exports = { ReadFilterRules, hit, FilterAndQueueCatalog };
