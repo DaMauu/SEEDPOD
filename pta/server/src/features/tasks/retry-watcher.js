@@ -39,7 +39,7 @@ function StartRetryWatcher(ctx, opts) {
       const tasks = store.list({ type: 'publish', state: 'failed', limit: 20 });
       out.checked = tasks.length;
       for (const task of tasks) {
-        const ev = store.events(task.id, 1)[0] || {};
+        const ev = ctx.one('SELECT code, message FROM task_events WHERE task_id = ? ORDER BY id DESC LIMIT 1', task.id) || {};
         const code = String(ev.code || '');
         const data = task.data || {};
         const attempts = Number(data.retryAttempts) || 0;
