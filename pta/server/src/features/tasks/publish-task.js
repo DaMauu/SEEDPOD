@@ -137,19 +137,16 @@ async function ContinuePublishTask(ctx, taskId) {
   try { ClearPublishPayload(ctx, cur.queueId); } catch (e) { /* 清理失败不影响发布结果 */ }
   const sourceHrRule = it.sourceHrRule || null;
   const sourceHr = !!(marksMod.effectiveMarks(it).hr || (sourceHrRule && sourceHrRule.required));
-  /* 目标站 HR 从详情页解析出来：required + minHours/minRatio；
-     没解析到规则就保持 hr，不猜站点要求。 */
-  const targetHrRule = targets.map(function (x) { return x && x.data && x.data.hr; }).filter(Boolean)[0] || null;
-  const targetHr = !!(targetHrRule && targetHrRule.required);
-  const hr = sourceHr || targetHr;
-  if (hr) {
+  /* 目标站 HR 只约束下载者，发布者不受限；不拿它把任务卡进 hr。
+     目标详情里的 hr 仍保留在 targetResults 里供审计。 */
+  if (sourceHr) {
     const rule = {
-      source: sourceHr, target: targetHr,
-      minHours: Math.max(Number(targetHrRule && targetHrRule.minHours) || 0, Number(sourceHrRule && sourceHrRule.minHours) || 0),
-      minRatio: Math.max(Number(targetHrRule && targetHrRule.minRatio) || 0, Number(sourceHrRule && sourceHrRule.minRatio) || 0),
+      source: true, target: false,
+      minHours: Number(sourceHrRule && sourceHrRule.minHours) || 0,
+      minRatio: Number(sourceHrRule && sourceHrRule.minRatio) || 0,
       at: new Date().toISOString()
     };
-    cur = store.updateState(cur.id, 'hr', { code: 'HR_REQUIRED', message: '检测到 HR 字段，保留做种，不自动清理', data: { upload: r.data || null, hr: rule } });
+    cur = store.updateState(cur.id, 'hr', { code: 'HR_REQUIRED', message: '源站 HR 要求，保留源种做种', data: { upload: r.data || null, hr: rule } });
     return { ok: true, hr: true, task: cur, upload: r.data || null };
   }
   cur = store.updateState(cur.id, 'done', { code: 'PUBLISH_DONE', data: { upload: r.data || null } });

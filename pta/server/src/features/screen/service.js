@@ -124,7 +124,7 @@ function FilterAndQueueCatalog(ctx, opts) {
     const detailText = [title, it.tags, it.subtitle, it.descr, it.intro].filter(Boolean).join(' ');
     const res = String(it.res || '').toLowerCase() || match.resOf(title);
     const bytes = Number(it.sizeBytes) || match.sizeBytesOf(it) || 0;
-    const tv = TargetVersion.Match(it, target);
+    const tv = TargetVersion.Match(it, target, { allowFullDiscCandidate: true });
     let reason = !tv.ok ? (tv.unknown ? '版本无法确认' : '版本不符') : marksMod.complianceReason(it, Date.now());
     if (!reason && wantTypes.length && ci.type && wantTypes.indexOf(ci.type) < 0) reason = '类型不符 ' + ci.type;
     /* 数字分类又没映射：不能当成未知类型放行，否则 413 之类会绕过闸门 */

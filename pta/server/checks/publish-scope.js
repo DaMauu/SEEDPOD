@@ -1,6 +1,7 @@
 /* 发布版本范围：统一读全局目标版本；缺媒介算无法确认。 */
 const path = require('path');
 const scope = require(path.join(__dirname, '..', 'src', 'features', 'publish', 'scope.js'));
+const TargetVersion = require(path.join(__dirname, '..', 'src', 'features', 'media', 'TargetVersion'));
 const results = [];
 function check(name, fn) { try { fn(); results.push([true, name, '']); } catch (e) { results.push([false, name, e && e.message ? e.message : String(e)]); } }
 function need(c, m) { if (!c) throw new Error(m); }
@@ -17,6 +18,15 @@ check('目标版本只放行同媒介', function () {
   need(scope.evaluate({ sel: ['原盘'] }, full).ok === true, '原盘被拦');
   need(scope.evaluate({ sel: ['原盘'] }, remux).ok === false, '原盘放行了 Remux');
 });
+check('原盘先放 Blu-ray 候选，终审再用 fullDisc 确认', function () {
+  const bluray = { title: 'Movie 2024 1080p Blu-ray AVC DTS-HD', SearchCategoryName: '电影' };
+  const cand = TargetVersion.Match(bluray, { key: 'full_disc', label: '原盘' }, { allowFullDiscCandidate: true });
+  need(cand.ok === true && cand.candidate === true, 'Blu-ray 候选没放行：' + JSON.stringify(cand));
+  need(TargetVersion.Match(bluray, { key: 'full_disc', label: '原盘' }).ok === false, '没确认原盘就严格放行');
+  const confirmed = Object.assign({}, bluray, { fullDisc: true });
+  need(TargetVersion.Match(confirmed, { key: 'full_disc', label: '原盘' }).ok === true, '确认原盘后仍被拦');
+});
+
 check('认不出媒介不自动发', function () {
   const noMedium = { title: 'Movie 2024', SearchCategoryName: '电影' };
   const out = scope.evaluate({ sel: ['Remux'] }, noMedium);

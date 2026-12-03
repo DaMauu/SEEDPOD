@@ -81,9 +81,9 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
   q('q_hr_target', 2, { ok: true, missing: [] });
   const t5 = mk('q_hr_target'); await StartPublishTask(ctx, t5.id);
   const c5 = await ContinuePublishTask(ctx, t5.id);
-  check('目标站 HR 规则写入任务，进入 hr', function () {
-    need(c5.ok && c5.task.state === 'hr', '目标 HR 没进 hr：' + JSON.stringify(c5));
-    need(Number(c5.task.data.hr.minHours) === 2 && Number(c5.task.data.hr.minRatio) === 1.5, '目标 HR 规则没写：' + JSON.stringify(c5.task.data.hr));
+  check('目标站 HR 不限制发布者，任务直接 done', function () {
+    need(c5.ok && c5.task.state === 'done', '目标 HR 把任务卡住了：' + JSON.stringify(c5));
+    need(!c5.task.data.hr, '目标 HR 不该写进任务 hr 规则：' + JSON.stringify(c5.task.data.hr));
   });
   ctx.targetService.uploadMany = async function () { return { ok: true, data: { allOk: true, targets: [{ ok: true }] } }; };
   source = { ok: true, complete: false, progress: 0.1 };

@@ -252,7 +252,7 @@ function CreateSearchService(ctx) {
     /* 目标版本是全局闸门：抓到的条目先按它筛一遍 */
     const target = TargetVersion.FromFlow(flow);
     if (target.key && items.length) {
-      const keep = items.filter(function (it) { return TargetVersion.Match(it, target).ok; });
+      const keep = items.filter(function (it) { return TargetVersion.Match(it, target, { allowFullDiscCandidate: true }).ok; });
       if (keep.length !== items.length) {
         detail.filtered += items.length - keep.length;
         items = keep;

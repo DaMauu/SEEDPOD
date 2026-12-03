@@ -41,15 +41,22 @@ function FromSets(sets) {
 }
 function MediumOf(item) {
   const it = item || {};
+  /* 详情页已确认是原盘时优先用它，别让标题里的 Blu-ray 把 full_disc 盖掉 */
+  if (it.fullDisc === true) return 'full_disc';
   if (it.release && it.release.medium) return String(it.release.medium);
   return String(ReleaseInfo.parse(it.title || '', { catName: it.catName || it.category, tags: it.tags }).medium || '');
 }
-function Match(item, target) {
+function Match(item, target, opts) {
   const t = target || { label: '全部', key: '' };
   if (!t.key) return { ok: true, reason: 'ALL', message: '' };
   const medium = MediumOf(item);
   if (!medium) return { ok: false, unknown: true, reason: 'NO_MEDIUM', message: '词条缺媒介' };
   if (medium === t.key) return { ok: true, reason: 'IN_TARGET', message: '' };
+  /* 抓取/初筛阶段标题只写 Blu-ray 时先放行到终审，由详情 fullDisc 最终确认；
+     真正发布范围（scope.js）不带这个选项，仍严格按确认后的媒介。 */
+  if (opts && opts.allowFullDiscCandidate && t.key === 'full_disc' && medium === 'bluray') {
+    return { ok: true, candidate: true, reason: 'NEEDS_DETAIL', message: 'Blu-ray 候选，终审确认是否原盘' };
+  }
   return { ok: false, reason: 'OUT_OF_TARGET', message: '媒介 ' + medium + ' 不是 ' + t.label };
 }
 
