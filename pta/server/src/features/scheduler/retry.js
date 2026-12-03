@@ -14,7 +14,7 @@ function makeRetryPhases() {
             if (cs.checked >= 10) break;
             const tr = it.targetResults[host] || {};
             if (tr.crossseed && tr.crossseed.ok) continue;
-            if (!tr.publishedTorrent) continue;
+            if (!tr.publishedTorrent && !tr.verified && !(tr.verify && tr.verify.found)) continue;
             const retryAt = Date.parse((tr.crossseed && tr.crossseed.retryAt) || '') || 0;
             if (retryAt > Date.now()) continue;
             cs.checked++;
@@ -65,7 +65,7 @@ function makeRetryPhases() {
             if (done) {
               for (const host of Object.keys(done.targetResults || {})) {
                 const tr = done.targetResults[host] || {};
-                if (tr.publishedTorrent && !tr.crossseed) {
+                if ((tr.verified || (tr.verify && tr.verify.found) || tr.publishedTorrent) && !tr.crossseed) {
                   try { await crossseed.run({ id: row.id, data: done }, host, {}); } catch (e) { /* 重试辅种失败不影响 */ }
                 }
               }

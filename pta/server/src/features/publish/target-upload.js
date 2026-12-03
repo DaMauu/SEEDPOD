@@ -311,37 +311,12 @@ async function uploadInner(host, body) {
       saveQueue(item.data);
       return { ok: false, code: 'VERIFY_FAILED', message: msg, http: 502, data: { host: host, verify: verified || null } };
     }
-    let publishedTorrent = null;
-    let publishedTorrentError = '';
-    let targetHr = (verified && verified.hr) || (prev && prev.hr) || null;
-    const wantPublished = b.fetchPublishedTorrent !== undefined ? b.fetchPublishedTorrent !== false : flowConfig.on(flowCfg, '发布后抓权威种子', true);
-    if (wantPublished && verified && verified.found) {
-      const detailsUrl = (r.data && r.data.detailsUrl) || (verified && verified.url) || '';
-      if (detailsUrl) {
-        const tt = await target.fetchDetailsTorrent(host, detailsUrl);
-        if (tt.ok) {
-          if (tt.data.hr) targetHr = tt.data.hr;
-          try {
-            const dir = path.join(DATA_DIR, 'torrents');
-            fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-            const safeHost = String(host).replace(/[^a-z0-9.-]/gi, '_');
-            const file = path.join(dir, safeHost + '-' + tt.data.meta.hash + '.published.torrent');
-            fs.writeFileSync(file, tt.data.buf, { mode: 0o600 });
-            publishedTorrent = {
-              host: host, infohash: tt.data.meta.hash, size: tt.data.buf.length, path: file,
-              sameInfohash: tt.data.meta.hash === (r.data.infohash || ''), source: 'published'
-            };
-          } catch (e) { publishedTorrentError = '目标站发布种子保存失败'; }
-        } else publishedTorrentError = tt.message || tt.code || '目标站发布种子抓取失败';
-      }
-    }
+    const targetHr = (verified && verified.hr) || (prev && prev.hr) || null;
     const result = {
       stage: 'submitted', infohash: r.data.infohash || '',
       detailsUrl: r.data.detailsUrl || '', status: r.data.status || 0,
       verified: !!(verified && verified.found), sourceTorrent: sourceTorrent,
-      sourceTorrentError: sourceTorrentError, targetTorrent: publishedTorrent,
-      targetTorrentError: publishedTorrentError, publishedTorrent: publishedTorrent,
-      publishedTorrentError: publishedTorrentError, cleaned: cleaned, error: '',
+      sourceTorrentError: sourceTorrentError, cleaned: cleaned, error: '',
       hr: targetHr || null,
       /* 重放后的新周期从 0 次开始；回查快照也一起重建 */
       attempts: 0, verify: verified && verified.found ? verified : null
@@ -349,13 +324,9 @@ async function uploadInner(host, body) {
     setTargetResult(item.data, host, result);
     if (verified && verified.found) setVerify(item.data, host, verified);
     item.data.targetUpload.sourceTorrent = sourceTorrent ? { infohash: sourceTorrent.infohash, size: sourceTorrent.size } : null;
-    item.data.targetUpload.targetTorrent = publishedTorrent ? {
-      infohash: publishedTorrent.infohash, size: publishedTorrent.size, sameInfohash: publishedTorrent.sameInfohash
-    } : null;
     const evidence = {
       host: host, infohash: result.infohash, detailsUrl: result.detailsUrl,
       verified: result.verified, sourceTorrent: result.sourceTorrent,
-      targetTorrent: result.targetTorrent, publishedTorrent: result.publishedTorrent,
       cleaned: cleaned, targets: item.data.targetResults
     };
     if (allDone(item.data)) {

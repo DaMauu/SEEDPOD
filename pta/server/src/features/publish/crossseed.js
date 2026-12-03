@@ -3,6 +3,8 @@
 const fs = require('fs');
 const { makeQb } = require('../downloaders/qb');
 const flowConfig = require('../settings/flow-config');
+const { CreateTargetSite } = require('./target');
+const { makePublishedTorrent } = require('./target-service-common');
 
 // CreateCrossSeed: 创建辅种服务，负责 tracker 替换和辅种校验。
 function CreateCrossSeed(ctx) {
@@ -16,14 +18,19 @@ function CreateCrossSeed(ctx) {
         .run(JSON.stringify(data), now(), data.id);
     } catch (e) { console.warn('[seedpod] crossseed save failed:', e && e.message ? e.message : e); }
   }
+  /* 辅种前才抓权威种：先确认目标站已发布完成，再取目标站种子 */
+  const published = ctx.publishedTorrent || makePublishedTorrent({
+    target: ctx.target || CreateTargetSite(ctx),
+    ctx: ctx, DATA_DIR: ctx.DATA_DIR, now: now, saveQueue: saveQueue
+  });
 
   async function run(item, host, opts) {
     const o = opts || {};
     const h = String(host || '').toLowerCase();
     if (!item || !item.data) return { ok: false, error: 'NO_ITEM' };
     if (!h) return { ok: false, error: 'NO_HOST' };
-    const results = item.data.targetResults || {};
-    const tr = results[h] || {};
+    let results = item.data.targetResults || {};
+    let tr = results[h] || {};
     /* 失败也记一笔，调度会按 retryAt 重试；成功后清掉错误 */
     function markFail(code, extra) {
       const prev = tr.crossseed || {};
@@ -37,8 +44,15 @@ function CreateCrossSeed(ctx) {
       saveQueue(item.data);
       return { ok: false, error: code };
     }
-    const pub = tr.publishedTorrent || tr.targetTorrent;
-    if (!pub || !pub.path || !fs.existsSync(pub.path)) return markFail('NO_PUBLISHED_TORRENT');
+    let pub = tr.publishedTorrent || tr.targetTorrent;
+    if (!pub || !pub.path || !fs.existsSync(pub.path)) {
+      const got = await published.ensure(h, item.data);
+      if (!got.ok) return markFail(got.code || 'NO_PUBLISHED_TORRENT', { message: got.message || '' });
+      pub = got.data;
+      /* ensure 可能新建 targetResults，重新取一次，避免后面把权威种记录覆盖掉 */
+      results = item.data.targetResults || results;
+      tr = results[h] || tr;
+    }
     const sourceHash = (tr.sourceTorrent && tr.sourceTorrent.infohash) || item.data.infohash || '';
     if (!sourceHash) return markFail('NO_SOURCE_HASH');
     const rows = all('SELECT data FROM downloaders').map(function (r) { return jparse(r.data); }).filter(function (x) { return x && (x.kind || 'qb') === 'qb'; });

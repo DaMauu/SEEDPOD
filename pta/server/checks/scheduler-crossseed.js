@@ -11,6 +11,8 @@ function need(cond, msg) { if (!cond) throw new Error(msg); }
 function rowsFor() {
   return [
     { id: 'q_ok', data: JSON.stringify({ id: 'q_ok', targetResults: { 'a.example': { publishedTorrent: { id: 1 } } } }) },
+    { id: 'q_verified', data: JSON.stringify({ id: 'q_verified', targetResults: { 'a.example': { verified: true, detailsUrl: 'https://a.example/details.php?id=9' } } }) },
+    { id: 'q_notverified', data: JSON.stringify({ id: 'q_notverified', targetResults: { 'a.example': { verified: false, detailsUrl: 'https://a.example/details.php?id=8' } } }) },
     { id: 'q_done', data: JSON.stringify({ id: 'q_done', targetResults: { 'a.example': { publishedTorrent: { id: 2 }, crossseed: { ok: true } } } }) },
     { id: 'q_nopub', data: JSON.stringify({ id: 'q_nopub', targetResults: { 'a.example': { stage: 'injected' } } }) },
     { id: 'q_future', data: JSON.stringify({ id: 'q_future', targetResults: { 'a.example': { publishedTorrent: { id: 3 }, crossseed: { retryAt: new Date(Date.now() + 3600000).toISOString() } } } }) }
@@ -25,7 +27,7 @@ function deps(allow, calls) {
     crossseed: {
       run: async function (item, host) {
         calls.push(item.id + '@' + host);
-        if (item.id === 'q_ok') return { ok: true };
+        if (item.id === 'q_ok' || item.id === 'q_verified') return { ok: true };
         return { ok: false, error: 'fixture crossseed fail' };
       }
     }
@@ -39,11 +41,11 @@ function deps(allow, calls) {
     const r = await phases.runCrossseedPhase(deps(false, calls));
     need(r.skipped === 'realPublish off' && calls.length === 0, '没跳过：' + JSON.stringify({ r: r, calls: calls }));
   });
-  await check('只对已发布且有目标站种子的条目辅种', async function () {
+  await check('只对已回查或已有目标种子的条目辅种', async function () {
     const calls = [];
     const r = await phases.runCrossseedPhase(deps(true, calls));
-    need(r.checked === 1 && r.ok === 1 && r.failed === 0, '统计不对：' + JSON.stringify(r));
-    need(calls.length === 1 && calls[0] === 'q_ok@a.example', '调用不对：' + JSON.stringify(calls));
+    need(r.checked === 2 && r.ok === 2 && r.failed === 0, '统计不对：' + JSON.stringify(r));
+    need(calls.length === 2 && calls[0] === 'q_ok@a.example' && calls[1] === 'q_verified@a.example', '调用不对：' + JSON.stringify(calls));
   });
   await check('失败只记录不中断，错误最多 3 条', async function () {
     const calls = [];
@@ -52,9 +54,9 @@ function deps(allow, calls) {
     rows.push({ id: 'q_bad', data: JSON.stringify({ id: 'q_bad', targetResults: { 'a.example': { publishedTorrent: { id: 4 } } } }) });
     o.all = function () { return rows; };
     const r = await phases.runCrossseedPhase(o);
-    need(r.checked === 2 && r.ok === 1 && r.failed === 1, '统计不对：' + JSON.stringify(r));
+    need(r.checked === 3 && r.ok === 2 && r.failed === 1, '统计不对：' + JSON.stringify(r));
     need(r.errors.length === 1 && r.errors[0].id === 'q_bad' && r.errors[0].host === 'a.example', '错误记录不对：' + JSON.stringify(r.errors));
-    need(calls.length === 2, '调用次数不对：' + calls.length);
+    need(calls.length === 3, '调用次数不对：' + calls.length);
   });
 
   const pass = results.filter(function (r) { return r[0]; }).length;

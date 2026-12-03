@@ -11,6 +11,7 @@ const { makeScheduler } = require('../features/scheduler/service');
 const { makeQb } = require('../features/downloaders/qb');
 const watchClient = require('../infra/clients/watch');
 const { CreateTargetSiteService } = require('../features/publish/target-service');
+const { makePublishedTorrent } = require('../features/publish/target-service-common');
 const imagehost = require('../features/media/imagehost');
 const flowConfig = require('../features/settings/flow-config');
 const screen = require('../features/screen/service');
@@ -148,8 +149,7 @@ function createCore(opts) {
     return unwrap(await ctx.targetService.upload(String(b.host), {
       queueId: b.queueId, torrentBase64: b.torrentBase64,
       dryRun: b.dryRun !== false, verify: b.verify,
-      cleanAnnounce: b.cleanAnnounce, autoClean: b.autoClean,
-      fetchPublishedTorrent: b.fetchPublishedTorrent
+      cleanAnnounce: b.cleanAnnounce, autoClean: b.autoClean
     }));
   }
 
@@ -160,10 +160,21 @@ function createCore(opts) {
     if (!host) throw new Error('crossseed 需要 --host <target>');
     const item = ctx.targetService.loadQueue(b.queueId);
     if (!item) throw new Error('队列条目不存在');
-    const results = item.data.targetResults || {};
-    const tr = results[host] || {};
-    const pub = tr.publishedTorrent || tr.targetTorrent;
-    if (!pub || !pub.path || !fs.existsSync(pub.path)) throw new Error('没有发布后的权威种子，先完成目标站发布');
+    let results = item.data.targetResults || {};
+    let tr = results[host] || {};
+    let pub = tr.publishedTorrent || tr.targetTorrent;
+    if (!pub || !pub.path || !fs.existsSync(pub.path)) {
+      /* 发布完成后再取权威种：CLI 也走同一入口 */
+      const published = makePublishedTorrent({
+        target: ctx.target, ctx: ctx, DATA_DIR: DATA_DIR, now: now,
+        saveQueue: ctx.targetService.saveQueue
+      });
+      const got = await published.ensure(host, item.data);
+      if (!got.ok) throw new Error(got.message || got.code || '没有发布后的权威种子，先完成目标站发布');
+      pub = got.data;
+      results = item.data.targetResults || results;
+      tr = results[host] || tr;
+    }
     const sourceHash = (tr.sourceTorrent && tr.sourceTorrent.infohash) || item.data.infohash || '';
     if (!sourceHash) throw new Error('没有源种 infohash');
     const rows = all('SELECT data FROM downloaders').map(function (r) { return jparse(r.data); }).filter(function (x) { return x && (x.kind || 'qb') === 'qb'; });

@@ -526,11 +526,9 @@ async function runUpload(C) {
     need(g.body.data.targetUpload && g.body.data.targetUpload.host === '127.0.0.1', '队列没记 targetUpload');
     need(g.body.data.targetVerify && g.body.data.targetVerify.found === true, '队列没记 targetVerify');
     const tt = g.body.data.targetResults && g.body.data.targetResults['127.0.0.1'] && g.body.data.targetResults['127.0.0.1'].targetTorrent;
-    need(tt && tt.infohash === hash && tt.sameInfohash === true, '没抓目标站生成的种子：' + JSON.stringify(tt));
-    need(tt.path && fs.existsSync(tt.path), '目标站种子文件没落盘：' + (tt.path || ''));
-    need(tt.source === 'published', '目标种不是发布后的权威种子：' + JSON.stringify({ source: tt.source }));
-    need(state.downloadHits === 1, '默认应抓一次目标站发布种子，实际 ' + state.downloadHits + ' 次');
-    need(g.body.data.targetUpload && g.body.data.targetUpload.targetTorrent && g.body.data.targetUpload.targetTorrent.sameInfohash === true, 'targetUpload 没记目标站种子');
+    need(!tt, '上传阶段不该提前抓权威种：' + JSON.stringify(tt));
+    need(state.downloadHits === 0, '上传阶段不该抓目标站权威种子，实际 ' + state.downloadHits + ' 次');
+    need(!(g.body.data.targetUpload && g.body.data.targetUpload.targetTorrent), 'targetUpload 不该在发布前记录权威种');
     need(g.body.data.stage === 'submitted', '状态机不是 submitted：' + g.body.data.stage);
     need(g.body.data.stageEvidence && g.body.data.stageEvidence.infohash, '没有提交证据 infohash');
     const again = await json(BASE + '/api/targets/127.0.0.1/upload', {

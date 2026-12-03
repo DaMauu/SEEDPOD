@@ -14,6 +14,60 @@ function looksLikeTitle(value) {
   return /[\u4e00-\u9fa5]/.test(s) || /\b(19|20)\d{2}\b/.test(s) || /\b(2160p|1080p|1080i|720p|WEB-DL|Blu-ray|Remux)\b/i.test(s);
 }
 
+/* 权威种：只在目标站回查通过、发布完成后抓一次并落盘。
+   上传阶段不抓，避免“还没发布完成就先取种”。 */
+function makePublishedTorrent(deps) {
+  const target = deps.target;
+  const ctx = deps.ctx;
+  const DATA_DIR = deps.DATA_DIR;
+  const now = deps.now;
+  const saveQueue = deps.saveQueue;
+
+  async function ensure(host, itemData, opts) {
+    const o = opts || {};
+    const h = String(host || '').toLowerCase();
+    if (!h) return { ok: false, code: 'NO_HOST', message: '没有目标站' };
+    const results = (itemData && itemData.targetResults) || {};
+    const tr = results[h] || {};
+    const cached = tr.publishedTorrent || tr.targetTorrent;
+    if (cached && cached.path && fs.existsSync(cached.path)) return { ok: true, data: cached, cached: true };
+    if (!o.force && !flowConfig.on(flowConfig.read(ctx), '发布后抓权威种子', true)) {
+      return { ok: false, code: 'PUBLISHED_TORRENT_OFF', message: '发布后抓权威种子已关闭' };
+    }
+    /* 没有回查通过就不算发布完成，先不抓权威种 */
+    const verified = !!(tr.verified || (tr.verify && tr.verify.found));
+    if (!o.force && !verified) {
+      return { ok: false, code: 'NOT_PUBLISHED', message: '目标站还没发布完成（回查未通过）' };
+    }
+    const detailsUrl = tr.detailsUrl || (tr.verify && tr.verify.url) || (itemData.targetUpload && itemData.targetUpload.detailsUrl) || '';
+    if (!detailsUrl) return { ok: false, code: 'NO_DETAILS_URL', message: '没有目标站详情地址' };
+    const tt = await target.fetchDetailsTorrent(h, detailsUrl);
+    if (!tt.ok) return tt;
+    try {
+      const dir = path.join(DATA_DIR, 'torrents');
+      fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+      const safeHost = String(h).replace(/[^a-z0-9.-]/gi, '_');
+      const file = path.join(dir, safeHost + '-' + tt.data.meta.hash + '.published.torrent');
+      fs.writeFileSync(file, tt.data.buf, { mode: 0o600 });
+      const rec = {
+        host: h, infohash: tt.data.meta.hash, size: tt.data.buf.length, path: file,
+        sameInfohash: tt.data.meta.hash === String(tr.infohash || ''), source: 'published'
+      };
+      tr.publishedTorrent = rec;
+      tr.targetTorrent = rec;
+      tr.publishedTorrentError = '';
+      tr.targetTorrentError = '';
+      itemData.targetResults = itemData.targetResults || {};
+      itemData.targetResults[h] = tr;
+      saveQueue(itemData);
+      return { ok: true, data: rec };
+    } catch (e) {
+      return { ok: false, code: 'SAVE_FAILED', message: '目标站发布种子保存失败' };
+    }
+  }
+  return { ensure };
+}
+
 function makeServiceCommon(deps) {
   const target = deps.target;
   const ctx = deps.ctx;
@@ -21,6 +75,7 @@ function makeServiceCommon(deps) {
   const now = deps.now;
   const saveQueue = deps.saveQueue;
   const preparedItem = deps.preparedItem;
+  const published = makePublishedTorrent({ target: target, ctx: ctx, DATA_DIR: DATA_DIR, now: now, saveQueue: saveQueue });
 
   async function fillSourceTitle(itemData) {
     if (!itemData) return { ok: false, error: 'NO_ITEM' };
@@ -46,34 +101,9 @@ function makeServiceCommon(deps) {
     return { ok: false, error: 'NO_TITLE_SOURCE' };
   }
 
+  /* 手动补抓：显式调用时跳过开关和“已回查”检查 */
   async function fetchPublished(host, itemData) {
-    const tr = ((itemData.targetResults || {})[host]) || {};
-    if (tr.publishedTorrent) return { ok: true, data: tr.publishedTorrent, cached: true };
-    const detailsUrl = tr.detailsUrl || (itemData.targetUpload && itemData.targetUpload.detailsUrl) || '';
-    if (!detailsUrl) return { ok: false, code: 'NO_DETAILS_URL', message: '没有目标站详情地址' };
-    const tt = await target.fetchDetailsTorrent(host, detailsUrl);
-    if (!tt.ok) return tt;
-    try {
-      const dir = path.join(DATA_DIR, 'torrents');
-      fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-      const safeHost = String(host).replace(/[^a-z0-9.-]/gi, '_');
-      const file = path.join(dir, safeHost + '-' + tt.data.meta.hash + '.published.torrent');
-      fs.writeFileSync(file, tt.data.buf, { mode: 0o600 });
-      const rec = {
-        host: host, infohash: tt.data.meta.hash, size: tt.data.buf.length, path: file,
-        sameInfohash: tt.data.meta.hash === String(tr.infohash || ''), source: 'published'
-      };
-      tr.publishedTorrent = rec;
-      tr.targetTorrent = rec;
-      tr.publishedTorrentError = '';
-      tr.targetTorrentError = '';
-      itemData.targetResults = itemData.targetResults || {};
-      itemData.targetResults[host] = tr;
-      saveQueue(itemData);
-      return { ok: true, data: rec };
-    } catch (e) {
-      return { ok: false, code: 'SAVE_FAILED', message: '目标站发布种子保存失败' };
-    }
+    return published.ensure(host, itemData, { force: true });
   }
 
   async function checkDupe(host, itemData, buf) {
@@ -102,4 +132,4 @@ function makeServiceCommon(deps) {
   return { fillSourceTitle, fetchPublished, checkDupe };
 }
 
-module.exports = { makeServiceCommon, looksLikeTitle };
+module.exports = { makeServiceCommon, makePublishedTorrent, looksLikeTitle };

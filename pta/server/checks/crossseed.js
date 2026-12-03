@@ -11,6 +11,8 @@ fs.writeFileSync(FILE, 'd4:infod4:name1:x6:lengthi1eeee');
 const SOURCE = 'a'.repeat(40);
 const TARGET = 'b'.repeat(40);
 let mode = 'success';
+let fetchCalls = 0;
+let fetchOk = true;
 const qb = {
   parseTorrent: function () { return { hash: mode === 'same' ? SOURCE : TARGET }; },
   findTorrent: async function (d, hash) {
@@ -34,7 +36,14 @@ const ctx = {
   all: function (s, ...a) { return db.prepare(s).all(...a); },
   jparse: function (s) { try { return JSON.parse(s); } catch (e) { return null; } },
   DATA_DIR: DATA,
-  qb: qb
+  qb: qb,
+  target: {
+    fetchDetailsTorrent: async function () {
+      fetchCalls++;
+      if (!fetchOk) return { ok: false, code: 'TARGET_FETCH_FAILED', message: 'fetch fail' };
+      return { ok: true, data: { meta: { hash: TARGET }, buf: fs.readFileSync(FILE) } };
+    }
+  }
 };
 const crossseed = CreateCrossSeed(ctx);
 const results = [];
@@ -47,6 +56,19 @@ function seed() {
   const data = {
     id: 'q_cs', status: 'published', stage: 'injected', infohash: SOURCE, title: 'Crossseed Row',
     targetResults: { 'a.example': { stage: 'injected', publishedTorrent: { path: FILE }, sourceTorrent: { infohash: SOURCE } } },
+    targetVerify: { found: true, at: '2026-11-01T00:00:00.000Z' },
+    targetVerifyByHost: { 'a.example': { found: true, at: '2026-11-01T00:00:00.000Z' } }
+  };
+  db.prepare('INSERT OR REPLACE INTO queue(id, status, title, data, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?)')
+    .run(data.id, data.status, data.title, JSON.stringify(data), '2026-11-01', '2026-11-01');
+  return { id: data.id, data: data };
+}
+/* 发布已完成（回查通过）但还没抓权威种：辅种应先抓再辅 */
+function seedNoPublished() {
+  const data = {
+    id: 'q_cs', status: 'published', stage: 'submitted', infohash: SOURCE, title: 'Crossseed Fetch',
+    targetResults: { 'a.example': { stage: 'submitted', infohash: 'target-old', verified: true,
+      detailsUrl: 'https://a.example/details.php?id=1', sourceTorrent: { infohash: SOURCE } } },
     targetVerify: { found: true, at: '2026-11-01T00:00:00.000Z' },
     targetVerifyByHost: { 'a.example': { found: true, at: '2026-11-01T00:00:00.000Z' } }
   };
@@ -105,6 +127,40 @@ function read() {
       const c = read().targetResults['a.example'].crossseed;
       need(c.ok === false && c.error === 'SOURCE_NOT_IN_QB', '错误码不对：' + JSON.stringify(c));
       need(c.attempts === 2, 'attempts 没累加：' + c.attempts);
+    });
+
+    await check('发布完成后缺权威种：先抓目标站种子再辅种', async function () {
+      mode = 'success'; fetchCalls = 0; fetchOk = true;
+      const item = seedNoPublished();
+      const r = await crossseed.run(item, 'a.example');
+      need(r.ok && r.targetHash === TARGET, '辅种结果不对：' + JSON.stringify(r));
+      need(fetchCalls === 1, '没有抓一次权威种：' + fetchCalls);
+      const tr = read().targetResults['a.example'];
+      need(tr.publishedTorrent && tr.publishedTorrent.path, '权威种没落盘：' + JSON.stringify(tr.publishedTorrent));
+      need(tr.publishedTorrent.source === 'published', '权威种来源不对：' + JSON.stringify(tr.publishedTorrent));
+      need(tr.crossseed && tr.crossseed.ok === true, '辅种没写成功：' + JSON.stringify(tr.crossseed));
+    });
+
+    await check('未回查通过：不抓权威种，也不辅种', async function () {
+      mode = 'success'; fetchCalls = 0; fetchOk = true;
+      const item = seedNoPublished();
+      item.data.targetResults['a.example'].verified = false;
+      const r = await crossseed.run(item, 'a.example');
+      need(r.ok === false && r.error === 'NOT_PUBLISHED', '错误码不对：' + JSON.stringify(r));
+      need(fetchCalls === 0, '发布没完成就抓了权威种：' + fetchCalls);
+      const c = read().targetResults['a.example'].crossseed;
+      need(c && c.ok === false && c.error === 'NOT_PUBLISHED', '失败没写回：' + JSON.stringify(c));
+    });
+
+    await check('抓权威种失败：写回错误和 retryAt', async function () {
+      mode = 'success'; fetchCalls = 0; fetchOk = false;
+      const item = seedNoPublished();
+      const r = await crossseed.run(item, 'a.example');
+      need(r.ok === false && r.error === 'TARGET_FETCH_FAILED', '错误码不对：' + JSON.stringify(r));
+      need(fetchCalls === 1, '抓权威种次数不对：' + fetchCalls);
+      const c = read().targetResults['a.example'].crossseed;
+      need(c && c.ok === false && c.error === 'TARGET_FETCH_FAILED', '失败没写回：' + JSON.stringify(c));
+      need(c.retryAt && Date.parse(c.retryAt) > Date.now(), 'retryAt 不对：' + JSON.stringify(c));
     });
   } finally {
     db.close();

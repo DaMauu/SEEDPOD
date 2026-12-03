@@ -141,7 +141,7 @@ async function ContinuePublishTask(ctx, taskId) {
     const crossseed = ctx.crossseed || require('../publish/crossseed').CreateCrossSeed(ctx);
     for (const host of Object.keys(data.targetResults || {})) {
       const tr = data.targetResults[host] || {};
-      if (!(tr.publishedTorrent || tr.targetTorrent)) continue;
+      if (!(tr.verified || (tr.verify && tr.verify.found) || tr.publishedTorrent || tr.targetTorrent)) continue;
       try { await crossseed.run({ id: cur.queueId, data: data }, host, {}); } catch (e) { /* 不挡发布 */ }
     }
   } catch (e) { /* 辅种服务不可用不挡发布 */ }

@@ -81,7 +81,7 @@ function CreatePublishStep(deps) {
               for (const host of hosts) {
                 const tr = (it.targetResults && it.targetResults[host]) || {};
                 /* 已经传过并回查到的，不重复上传 */
-                if (tr.publishedTorrent || (tr.verified && tr.detailsUrl)) continue;
+                if (tr.publishedTorrent || tr.verified || (tr.verify && tr.verify.found)) continue;
                 let up;
                 try { up = await targetService.uploadMany({ queueId: row.id, targets: [host], dryRun: false }); }
                 catch (e) { up = { ok: false, code: 'UPLOAD_EXCEPTION', message: String(e && e.message || e).slice(0, 160) }; }
@@ -97,15 +97,6 @@ function CreatePublishStep(deps) {
                 resetSiteFail(host);
               }
               if (!uploadOk) { failed++; continue; }
-              /* 上传过但权威种子没保存成功的，发布前补抓一次 */
-              const afterRow = one('SELECT data FROM queue WHERE id = ?', row.id);
-              const after = afterRow ? (jparse(afterRow.data) || it) : it;
-              for (const host of hosts) {
-                const tr = (after.targetResults && after.targetResults[host]) || {};
-                if (tr.verified && tr.detailsUrl && !tr.publishedTorrent) {
-                  try { await targetService.fetchPublished(host, after); } catch (e) { /* 补抓失败不挡发布 */ }
-                }
-              }
               const r = await pubDeps.publish.publishItem(row.id, { dryRun: false });
               if (r.ok) {
                 ok++;
@@ -115,7 +106,8 @@ function CreatePublishStep(deps) {
                 if (done) {
                   for (const host of Object.keys(done.targetResults || {})) {
                     const tr = done.targetResults[host] || {};
-                    if (tr.publishedTorrent && !tr.crossseed) {
+                    /* 发布完成后才辅种；权威种由辅种自己按需补抓 */
+                    if ((tr.verified || (tr.verify && tr.verify.found) || tr.publishedTorrent) && !tr.crossseed) {
                       try { await crossseed.run({ id: row.id, data: done }, host, {}); } catch (e) { /* 辅种失败不影响发布 */ }
                     }
                   }

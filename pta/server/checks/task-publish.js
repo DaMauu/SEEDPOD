@@ -71,6 +71,20 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
     need(after.targetResults && after.targetResults['test.example'] && after.targetResults['test.example'].publishedTorrent.infohash === 'abc', '审计 hash 丢了');
     need(!fs.existsSync(tmpTorrent), '目标种子副本没删');
   });
+  /* 发布完成但还没抓权威种：任务不能跳过辅种，辅种会自己先抓再辅 */
+  q('q_cs_fetch', 2, { ok: true, missing: [] });
+  const t6 = mk('q_cs_fetch');
+  await StartPublishTask(ctx, t6.id);
+  const csRow = db.prepare('SELECT data FROM queue WHERE id = ?').get('q_cs_fetch');
+  const csData = JSON.parse(csRow.data);
+  csData.targetResults = { 'test.example': { verified: true, detailsUrl: 'https://test.example/details.php?id=1' } };
+  db.prepare('UPDATE queue SET data = ? WHERE id = ?').run(JSON.stringify(csData), 'q_cs_fetch');
+  const beforeCalls = crossseedCalls.length;
+  const c6 = await ContinuePublishTask(ctx, t6.id);
+  check('没有权威种也调用辅种，由辅种自己补抓', function () {
+    need(c6.ok && c6.task.state === 'done', '任务没完成：' + JSON.stringify(c6));
+    need(crossseedCalls.length === beforeCalls + 1 && crossseedCalls[crossseedCalls.length - 1] === 'test.example', '缺权威种时没调用辅种：' + JSON.stringify(crossseedCalls));
+  });
   q('q_hr', 2, { ok: true, missing: [] });
   const hrRow = db.prepare('SELECT data FROM queue WHERE id = ?').get('q_hr'); const hd = JSON.parse(hrRow.data); hd.tags = 'HR'; hd.sourceHrRule = { required: true, minHours: 2, minRatio: 1.2 }; db.prepare('UPDATE queue SET data = ? WHERE id = ?').run(JSON.stringify(hd), 'q_hr');
   source = { ok: true, complete: true, progress: 1 };
