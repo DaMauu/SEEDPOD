@@ -1,0 +1,54 @@
+/* 种子保留清理集成检查：到期 done 真删，活动/HR/未到期不动。 */
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { openDB } = require('../src/infra/db');
+const { runCleanup } = require('../src/features/tasks/torrent-retention');
+const results = [];
+function check(name, fn) { return Promise.resolve().then(fn).then(() => results.push([true, name, ''])).catch(e => results.push([false, name, e && e.message ? e.message : String(e)])); }
+function need(c, m) { if (!c) throw new Error(m); }
+const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-retention-'));
+const db = openDB(path.join(DATA, 'seedpod.db'));
+const one = (sql, ...a) => db.prepare(sql).get(...a);
+const all = (sql, ...a) => db.prepare(sql).all(...a);
+const jparse = (s) => { try { return JSON.parse(s); } catch (e) { return {}; } };
+const now = Date.now();
+const day = 86400000;
+function task(id, state, ageDays, hash) {
+  const d = { source: { hash: hash } };
+  db.prepare('INSERT INTO tasks(id,type,parent_id,queue_id,catalog_id,site,target_host,state,data,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+    .run(id, 'publish', '', '', '', 'source.example', 'target.example', state, JSON.stringify(d), new Date(now - ageDays * day).toISOString(), new Date(now - ageDays * day).toISOString());
+}
+const hDone = 'a'.repeat(40), hHr = 'b'.repeat(40), hFresh = 'c'.repeat(40);
+const dir = path.join(DATA, 'torrents');
+fs.mkdirSync(dir, { recursive: true });
+for (const h of [hDone, hHr, hFresh]) fs.writeFileSync(path.join(dir, 'source-' + h + '.torrent'), 'x');
+const calls = [];
+const qb = { removeTorrent: async function (d, hash, opts) { calls.push({ hash: hash, opts: opts }); return { ok: true }; } };
+const ctx = { db: db, DATA_DIR: DATA, one: one, all: all, jparse: jparse, logEvent: function () {} };
+
+(async function () {
+  try {
+    task('t_done', 'done', 8, hDone);
+    task('t_hr', 'hr', 8, hHr);
+    task('t_fresh', 'done', 2, hFresh);
+    await check('到期 done 删除 qB 和本地种子', async function () {
+      const r = await runCleanup(ctx, { nowMs: now, ttlDays: 7, qb: qb, downloaders: [{}] });
+      need(r.hashes === 1 && calls.length === 1 && calls[0].hash === hDone, '只该删完成 8 天的：' + JSON.stringify({ r: r, calls: calls }));
+      need(calls[0].opts && calls[0].opts.deleteFiles === true, '没带 deleteFiles');
+      need(!fs.existsSync(path.join(dir, 'source-' + hDone + '.torrent')), '到期本地文件没删');
+    });
+    await check('HR 和未到期任务保留', function () {
+      need(fs.existsSync(path.join(dir, 'source-' + hHr + '.torrent')), 'HR 文件被删');
+      need(fs.existsSync(path.join(dir, 'source-' + hFresh + '.torrent')), '未到期文件被删');
+      need(calls.every(function (x) { return x.hash !== hHr && x.hash !== hFresh; }), 'HR/未到期被 qB 删除');
+    });
+  } finally {
+    try { db.close(); } catch (e) { /* 已关 */ }
+    try { fs.rmSync(DATA, { recursive: true, force: true }); } catch (e) { /* 忽略 */ }
+  }
+  const pass = results.filter(function (r) { return r[0]; }).length;
+  results.forEach(function (r) { console.log((r[0] ? 'PASS  ' : 'FAIL  ') + r[1] + (r[2] ? '  → ' + r[2] : '')); });
+  console.log('\n' + pass + '/' + results.length + ' 通过');
+  process.exit(pass === results.length ? 0 : 1);
+})();

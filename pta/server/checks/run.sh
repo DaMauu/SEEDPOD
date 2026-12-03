@@ -123,6 +123,7 @@ run detect detect.js
 run torrent-clean torrent-clean.js
 run fetch-page fetch-page.js
 run torrent-retention torrent-retention.js
+run torrent-retention-live torrent-retention-live.js
 run target target.js
 run target-pages-dns target-pages-dns.js
 run target-upload-many target-upload-many.js
