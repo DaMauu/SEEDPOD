@@ -75,10 +75,14 @@ function startMock(hash, torrentBuf, state, hits, root) {
           else fields[nm[1]] = valBuf.toString('utf8');
         });
         hits.push({ fields: fields, file: file, cookie: req.headers.cookie || '' });
-        state.published = true;
         const delay = Number(state.uploadDelayMs) || 0;
         setTimeout(function () {
           res.writeHead(200, { 'content-type': 'text/html' });
+          if (state.uploadExists) {
+            res.end('<html><body><a href="details.php?id=999">推荐</a> 该种子已存在！</body></html>');
+            return;
+          }
+          state.published = true;
           res.end('<html><body><a href="details.php?id=999">推荐</a> 上传成功 <a href="details.php?id=42&uploaded=1">详情</a></body></html>');
         }, delay);
       });

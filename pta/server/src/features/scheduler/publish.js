@@ -18,7 +18,7 @@ function CreatePublishStep(deps) {
           const db = o.db;
           const now = function () { return new Date().toISOString(); };
           const heldAlertIds = [];
-          let ok = 0, failed = 0, held = 0, heldOld = 0, scopeSkipped = 0, scopeUnknown = 0;
+          let ok = 0, failed = 0, held = 0, heldOld = 0, scopeSkipped = 0, scopeUnknown = 0, targetSkipped = 0;
           const scopeReasons = {};
           const errors = [];
           const queueRows = rows.slice();
@@ -78,6 +78,8 @@ function CreatePublishStep(deps) {
                 if (h && hosts.indexOf(h) < 0) hosts.push(h);
               });
               let uploadOk = true;
+              let uploadedAny = false;
+              let skippedAny = false;
               for (const host of hosts) {
                 const tr = (it.targetResults && it.targetResults[host]) || {};
                 /* 已经传过并回查到的，不重复上传 */
@@ -95,8 +97,18 @@ function CreatePublishStep(deps) {
                   continue;
                 }
                 resetSiteFail(host);
+                if (first.skipped) skippedAny = true; else uploadedAny = true;
               }
               if (!uploadOk) { failed++; continue; }
+              /* 所有目标都明确“已有这个种子”：不注入 qB，也不标发布成功 */
+              if (!uploadedAny && skippedAny) {
+                targetSkipped++;
+                try {
+                  const qrow = one('SELECT data FROM queue WHERE id = ?', row.id);
+                  if (qrow && db) { const qd = jparse(qrow.data) || {}; qd.status = 'skipped'; db.prepare('UPDATE queue SET status = ?, data = ?, updated_at = ? WHERE id = ?').run('skipped', JSON.stringify(qd), now(), row.id); }
+                } catch (e) { /* 状态写失败不影响跳过 */ }
+                continue;
+              }
               const r = await pubDeps.publish.publishItem(row.id, { dryRun: false });
               if (r.ok) {
                 ok++;
@@ -122,7 +134,7 @@ function CreatePublishStep(deps) {
           const workers = [];
           for (let i = 0; i < Math.min(conc, rows.length); i++) workers.push(worker());
           await Promise.all(workers);
-          return { checked: rows.length, ok: ok, failed: failed, held: held, heldOld: heldOld, heldAlertIds: heldAlertIds, errors: errors, concurrency: conc, scope: scope, scopeSkipped: scopeSkipped, scopeUnknown: scopeUnknown, scopeReasons: scopeReasons };
+          return { checked: rows.length, ok: ok, failed: failed, held: held, heldOld: heldOld, targetSkipped: targetSkipped, heldAlertIds: heldAlertIds, errors: errors, concurrency: conc, scope: scope, scopeSkipped: scopeSkipped, scopeUnknown: scopeUnknown, scopeReasons: scopeReasons };
   };
 }
 

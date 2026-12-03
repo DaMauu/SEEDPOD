@@ -48,6 +48,37 @@ db.prepare('INSERT INTO queue(id, status, title, data, created_at, updated_at) V
       need(called.indexOf('a.example') >= 0 && called.indexOf('b.example') >= 0, '失败后没继续尝试下一个：' + JSON.stringify(called));
       need(out.failed === 1 && out.checked === 1, '发布计数不对：' + JSON.stringify(out));
     });
+
+    await check('所有目标都提示已存在：不注入 qB，队列标 skipped', async function () {
+      db.prepare("UPDATE queue SET status = 'failed' WHERE id = ?").run(item.id);
+      const it2 = Object.assign({}, item, { id: 'q_0002', title: 'Target Exists 2024', targetSite: 'a.example', targets: [] });
+      db.prepare('INSERT INTO queue(id, status, title, data, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?)')
+        .run(it2.id, 'approved', it2.title, JSON.stringify(it2), now, now);
+      let publishedCalls = 0;
+      const phase = CreatePublishStep({});
+      const out = await phase({
+        one: one, all: all, jparse: jparse, db: db,
+        deps: {
+          publish: {
+            ensureSource: async function () { return { ok: true, complete: true }; },
+            publishItem: async function () { publishedCalls++; return { ok: true }; }
+          }
+        },
+        targetService: {
+          uploadMany: async function (b) {
+            const h = (b.targets || [])[0];
+            return { ok: true, data: { targets: [{ host: h, ok: false, skipped: true, code: 'TARGET_EXISTS', message: '目标站已有这个种子' }] } };
+          }
+        },
+        crossseed: { run: async function () { return { ok: true }; } },
+        bumpSiteFail: function () {}, resetSiteFail: function () {}, publishLimit: 5
+      });
+      need(out.targetSkipped === 1, '跳过计数不对：' + JSON.stringify(out));
+      need(publishedCalls === 0, '已有种子还注入 qB 了：' + publishedCalls);
+      const q = db.prepare('SELECT status FROM queue WHERE id = ?').get('q_0002');
+      need(q && q.status === 'skipped', '队列没标 skipped：' + JSON.stringify(q));
+      db.prepare('DELETE FROM queue WHERE id = ?').run('q_0002');
+    });
   } finally {
     db.close();
     fs.rmSync(DATA, { recursive: true, force: true });

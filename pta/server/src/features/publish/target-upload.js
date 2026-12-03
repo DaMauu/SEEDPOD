@@ -260,8 +260,13 @@ async function uploadInner(host, body) {
       r = await target.submit(host, uploadItem, t.buf, { dryRun: dryRun, plan: plan || undefined });
       if (!r.ok) {
         if (!dryRun) {
-          setTargetResult(item.data, host, { stage: 'failed', error: r.message || r.code, nextRetryAt: new Date(Date.now() + 15 * 60000).toISOString() });
-          if (targetHosts(item.data).length <= 1) stage.fail(item.data, item.data.stage || 'previewed', r.message || r.code);
+          if (r.skipped) {
+            setTargetResult(item.data, host, { stage: 'skipped', error: r.message || r.code });
+            if (targetHosts(item.data).length <= 1) stage.set(item.data, 'submitted', { evidence: { host: host, skipped: r.code || 'target_exists' } });
+          } else {
+            setTargetResult(item.data, host, { stage: 'failed', error: r.message || r.code, nextRetryAt: new Date(Date.now() + 15 * 60000).toISOString() });
+            if (targetHosts(item.data).length <= 1) stage.fail(item.data, item.data.stage || 'previewed', r.message || r.code);
+          }
           saveQueue(item.data);
         }
         return r;

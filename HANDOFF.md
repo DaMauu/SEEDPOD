@@ -1,16 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-04 08:10（当前 v0.7.849；新窗口先读「当前交接」）
+最后更新：2026-12-04 08:45（当前 v0.7.850；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.849`，已推送并部署；修复调度任务引擎 `now` 未定义；辅种前才抓权威种。
+- 版本：`0.7.850`，已推送并部署；目标站提示种子已存在时明确跳过；修复调度任务引擎 `now` 未定义。
 - 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`；任务结构：`pta/docs/AUTO-PUBLISH-TASKS.md`。
-- 线上：`0.7.849`；catalog / queue / tasks 已清空，sites 306、credentials 205。
+- 线上：`0.7.850`；catalog 100 条待复验，queue / tasks 待清理。
 - 主循环演练（2026-12-02）：来源站抓 1 页 100 条 → 目标版本全部时入库 5 条 → 初筛 2 条 → 目标测试站查重 2 条（1 次请求，均保留）→ 终审 2 条 ready → 预览字段正常 → 注入演练“会通过 qB 加种”，未真发布。BDInfo 临时关闭后已恢复；测试词条已清空。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.849）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.850）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -18,6 +18,7 @@
 - 数据：catalog / queue / published 已清空；站点 306、凭据 205、下载器和设置保留，等待重新抓取。
 - 真实发布：只允许猫测试站；当前目标站是猫测试站，`testOnly=true`，`realPublish=false`。猫测试站可直接真发，测完删除目标站种子和本地测试记录。
 - 2026-12-03 清理：猫测试站测试种 id `2722` 已按详情页删除表单提交，搜索已无结果；qB 测试源种 `a989…`（约 30GB）已删除文件，本地 tasks/queue/catalog 已清空。
+- 全链路复验发现（2026-12-04）：同一条 105MB 候选再次上传时，目标站返回“该种子已存在”，旧逻辑因“种子已”误判成功并抓了侧栏 `details.php?id=422257`，随后回查失败。已修为明确 `TARGET_EXISTS` 跳过；目标结果/任务/队列都标 `skipped`，不注入 qB、不重复建任务。真实站复验待发版后用新候选继续。
 - 辅种真实验收（2026-12-04）：猫主站 105MB / 19 做种剧集 → 下载 → 发布猫测试站 id `2727` → 回查 `found:true` → 发布完成后抓权威种 `61479f…` → qB 辅种进度 1、`stalledUP`、tracker working → 任务 `done`。已验证 qB 里目标种存在且源种/目标种 hash 不同，不是同 hash 跳过。已删除目标种 `2727`（回查 `found:false`）、qB 源种和目标种（含文件）、本地 queue/tasks/catalog 和测试站 published 种子缓存；flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 调度任务引擎修复（2026-12-04）：`scheduler/service.js` 创建 RunTask 用了未定义的 `now()`，发布阶段报 `now is not defined`；已改为 `new Date().toISOString()`，并加 scheduler 检查。
 - 流程审查（0.7.848，@flow-review）：通过。上传/回查阶段不再抓权威种；发布完成（回查通过）后由辅种按需抓一次；未回查不抓；抓取失败进 15 分钟重试，不改变发布结果。

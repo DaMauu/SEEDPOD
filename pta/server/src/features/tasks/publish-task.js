@@ -133,6 +133,22 @@ async function ContinuePublishTask(ctx, taskId) {
     cur = store.updateState(cur.id, 'failed', { code: 'VERIFY_FAILED', message: '目标站回查未通过' });
     return { ok: false, code: 'VERIFY_FAILED', task: cur };
   }
+  /* 所有目标都明确说“已有这个种子”：任务跳过，不能当发布成功，也不能再建任务 */
+  if (targets.length && targets.every(function (x) { return x && x.skipped && !x.ok; })) {
+    const first = targets[0] || {};
+    try {
+      const row = ctx.one('SELECT data FROM queue WHERE id = ?', String(cur.queueId || ''));
+      if (row) {
+        const qd = ctx.jparse(row.data) || {};
+        qd.status = 'skipped';
+        ctx.db.prepare('UPDATE queue SET status = ?, data = ?, updated_at = ? WHERE id = ?')
+          .run('skipped', JSON.stringify(qd), new Date().toISOString(), cur.queueId);
+      }
+    } catch (e) { /* 队列状态写失败不挡任务收尾 */ }
+    try { ClearPublishPayload(ctx, cur.queueId); } catch (e) { /* 清理失败不影响跳过结果 */ }
+    cur = store.updateState(cur.id, 'skipped', { code: first.code || 'TARGET_EXISTS', message: first.message || '目标站已有这个种子，跳过' });
+    return { ok: true, skipped: true, task: cur };
+  }
   /* 回查通过后先辅种：crossseed 需要目标种子副本，必须在清理前跑。
      辅种失败不改变发布结果，错误落在 targetResults.crossseed，后续可重试。 */
   try {

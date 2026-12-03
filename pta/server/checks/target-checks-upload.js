@@ -539,6 +539,28 @@ async function runUpload(C) {
     need(hits.length === 1, '重复提交又发了请求：' + hits.length);
   });
 
+  await check('目标站提示种子已存在：跳过且不抓侧栏详情', async function () {
+    state.uploadExists = true;
+    try {
+      const add = await json(BASE + '/api/queue', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ title: 'Exists 2024 1080p Blu-ray', targetSite: '127.0.0.1', status: 'approved',
+          sourceState: { ok: true, hash: hash, progress: 1, complete: true } })
+      });
+      need(add.status === 200 && add.body.ok, '建 exists 条目失败');
+      const up = await json(BASE + '/api/targets/127.0.0.1/upload', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ queueId: add.body.data.id, torrentBase64: torrent.toString('base64'), dryRun: false, verify: false, preCheckDupe: false })
+      });
+      need(up.status === 200 && up.body.ok === false, 'exists 没当失败返回：' + JSON.stringify(up.body));
+      need(up.body.error && up.body.error.code === 'TARGET_EXISTS', '错误码不对：' + JSON.stringify(up.body.error));
+      const q = await json(BASE + '/api/queue/' + add.body.data.id);
+      const tr = q.body.data.targetResults && q.body.data.targetResults['127.0.0.1'];
+      need(tr && tr.stage === 'skipped', '目标结果没标 skipped：' + JSON.stringify(tr));
+      need(!tr.detailsUrl, 'exists 不该记侧栏详情：' + JSON.stringify(tr.detailsUrl));
+    } finally { state.uploadExists = false; }
+  });
+
   await check('同一目标站并发提交只放行一个', async function () {
     const add = await json(BASE + '/api/queue', {
       method: 'POST', headers: { 'content-type': 'application/json' },

@@ -190,7 +190,17 @@ function makeSubmit(deps) {
     const text = await res.text().catch(function () { return ''; });
     const location = res.headers.get('location') || '';
     const origin = (function () { try { return new URL(submitUrl).origin; } catch (e) { return submitUrl; } })();
-    const successText = /上传成功|发布成功|种子已|success|torrent.{0,20}(uploaded|created)/i.test(text);
+    /* 目标站明确说“种子已存在”时，不能当成功；也不能去抓页面侧栏的详情链接 */
+    const existsText = /该种子已存在|种子已存在|种子已发布过|duplicate\s+torrent|torrent\s+already\s+exists/i.test(text);
+    if (existsText) {
+      const hintText = textOf(text);
+      return {
+        ok: false, skipped: true, code: 'TARGET_EXISTS',
+        message: '目标站已有同 infohash 的种子（可能在回收站），跳过重复上传',
+        http: 200, data: { status: res.status, responseHint: hintText.slice(0, 300) }
+      };
+    }
+    const successText = /上传成功|发布成功|种子已(?:成功)?(?:发布|上传)|发布完成|success(?:fully)?\s+(?:uploaded|posted)|torrent\s+(?:uploaded|created)/i.test(text);
     const whereRaw = location || (successText ? detailsFrom(text, origin) : '') || '';
     const where = /^https?:\/\//i.test(whereRaw) ? whereRaw
       : (function () { try { return new URL(whereRaw, origin + '/').toString(); } catch (e) { return ''; } })();

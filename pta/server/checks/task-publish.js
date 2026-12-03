@@ -85,6 +85,20 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
     need(c6.ok && c6.task.state === 'done', '任务没完成：' + JSON.stringify(c6));
     need(crossseedCalls.length === beforeCalls + 1 && crossseedCalls[crossseedCalls.length - 1] === 'test.example', '缺权威种时没调用辅种：' + JSON.stringify(crossseedCalls));
   });
+  q('q_skip', 2, { ok: true, missing: [] });
+  const t7 = mk('q_skip');
+  await StartPublishTask(ctx, t7.id);
+  ctx.targetService.uploadMany = async function () {
+    return { ok: true, data: { allOk: true, targets: [{ host: 'test.example', ok: false, skipped: true, code: 'TARGET_EXISTS', message: '目标站已有这个种子' }] } };
+  };
+  const c7 = await ContinuePublishTask(ctx, t7.id);
+  check('所有目标都提示已存在：任务 skipped，队列 skipped', function () {
+    need(c7.ok && c7.skipped && c7.task.state === 'skipped', '任务状态不对：' + JSON.stringify(c7));
+    const q7 = db.prepare('SELECT status FROM queue WHERE id = ?').get('q_skip').status;
+    need(q7 === 'skipped', '队列状态不对：' + JSON.stringify(q7));
+  });
+  ctx.targetService.uploadMany = async function () { return { ok: true, data: { allOk: true, targets: [{ ok: true }] } }; };
+
   q('q_hr', 2, { ok: true, missing: [] });
   const hrRow = db.prepare('SELECT data FROM queue WHERE id = ?').get('q_hr'); const hd = JSON.parse(hrRow.data); hd.tags = 'HR'; hd.sourceHrRule = { required: true, minHours: 2, minRatio: 1.2 }; db.prepare('UPDATE queue SET data = ? WHERE id = ?').run(JSON.stringify(hd), 'q_hr');
   source = { ok: true, complete: true, progress: 1 };
