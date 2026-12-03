@@ -63,6 +63,16 @@ function ctxWith(allow) {
       db.prepare("DELETE FROM queue WHERE id = 'q_music'").run();
     });
 
+    await check('软件不要求副标题，齐全即 ready', async function () {
+      put(ready({ id: 'q_soft', SearchCategoryName: '软件', cn: '', subtitle: '', sourceImages: [],
+        prepared: { targets: [{ host: 'a.example', target: { fields: { type: '410' }, ready: true } }], media: null, shots: 0 } }));
+      const r = await phase()({ want: function () { return true; }, batch: 5, ctx: ctxWith(true) });
+      need(r.checked === 1 && r.ready === 1 && r.hold === 0, '软件终审被副标题拦住：' + JSON.stringify(r));
+      const d = read('q_soft');
+      need(d.review.ok === true, '软件 review 没通过：' + JSON.stringify(d.review));
+      db.prepare("DELETE FROM queue WHERE id = 'q_soft'").run();
+    });
+
     await check('齐全 + realPublish 开：自动批准', async function () {
       put(ready({ id: 'q_ok' }));
       const r = await phase()({ want: function () { return true; }, batch: 5, ctx: ctxWith(true) });

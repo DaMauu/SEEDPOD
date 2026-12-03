@@ -85,14 +85,14 @@ function makeReviewPhase(deps) {
         const cur = one('SELECT status, data FROM queue WHERE id = ?', row.id);
         const d = jparse(cur ? cur.data : row.data) || {};
         const p = (d.prepared) || {};
+        const catType = typeOf(d.SearchCategoryName || d.cat || d.category || '');
+        const video = !catType || ['电影', '剧集', '动漫', '综艺', '纪录片', '体育', '舞台演出', 'MV', '演唱会', '短剧'].indexOf(catType) >= 0;
         const missing = [];
         if (!d.dupePassedAt) missing.push('查重未完成');
         if (!titleOn || !String(d.title || '').trim()) missing.push('标题');
-        if (!subOn || !String(d.cn || d.subtitle || '').trim()) missing.push('副标题');
+        if (video && (!subOn || !String(d.cn || d.subtitle || '').trim())) missing.push('副标题');
         if (needIntro && !String(d.intro || d.descrBb || '').trim()) missing.push('简介');
-        if (needSub && !String(d.cn || d.subtitle || '').trim() && missing.indexOf('副标题') < 0) missing.push('副标题');
-        const catType = typeOf(d.SearchCategoryName || d.cat || d.category || '');
-        const video = !catType || ['电影', '剧集', '动漫', '综艺', '纪录片', '体育', '舞台演出', 'MV', '演唱会', '短剧'].indexOf(catType) >= 0;
+        if (needSub && video && !String(d.cn || d.subtitle || '').trim() && missing.indexOf('副标题') < 0) missing.push('副标题');
         if (bdOn && video && !(p.media && p.media.kind)) missing.push('BDInfo');
         if (shotOn && video) {
           const srcImgs = Array.isArray(d.sourceImages) ? d.sourceImages : [];
