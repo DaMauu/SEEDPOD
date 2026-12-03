@@ -115,6 +115,13 @@ function CreatePublishPlan(deps) {
       /* 数字源分类不能直通目标站：必须经过目标站 SearchCategoryMap/类型映射，否则会把源站 413 当目标站 413 */
       if (mapped != null) v.SearchCategoryId = String(mapped);
     }
+    let categoryUnsupported = '';
+    const typeOpts = t.form && t.form.selects && t.form.selects.type;
+    if (v.SearchCategoryId && Array.isArray(typeOpts) && typeOpts.length
+      && !typeOpts.some(function (o) { return String(o.value) === String(v.SearchCategoryId); })) {
+      categoryUnsupported = v.SearchCategoryId;
+      v.SearchCategoryId = '';
+    }
     const fields = {};
     Object.keys(t.upload.fields || {}).forEach(function (k) {
       const val = expand(t.upload.fields[k], v);
@@ -142,6 +149,7 @@ function CreatePublishPlan(deps) {
     });
     const warnings = [];
     const notes = [];
+    if (categoryUnsupported) warnings.push('目标站上传表单没有这个分类（' + categoryUnsupported + '），先补映射或换站');
     /* 源站单独的 BDInfo/MediaInfo 框，或简介里的 [hide=bdinfo]/[hide=mediainfo]：
        目标站有专用字段就填字段，并把简介里的重复块去掉。 */
     const bdKey = infoFieldKey(t.upload.fields, 'bdinfo');
@@ -190,6 +198,7 @@ function CreatePublishPlan(deps) {
     const defaults = (t.form && t.form.defaults) || {};
     const selects = (t.form && t.form.selects) || {};
     REQUIRED.forEach(function (k) {
+      if (k === 'type' && categoryUnsupported) { delete fields.type; return; }
       const opts = selects[k];
       const current = fields[k];
       const valid = current !== undefined && (!Array.isArray(opts) || !opts.length
