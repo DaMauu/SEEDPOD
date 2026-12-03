@@ -2,6 +2,7 @@
 const flowConfig = require('../settings/flow-config');
 const meta = require('../media/meta');
 const ReleaseInfo = require('../media/release-meta');
+const { typeOf } = require('../crawl/category');
 const targetDefaults = require('./target-defaults');
 const mediainfo = require('../media/mediainfo');
 const { composeSubtitle, expand, hideContent, stripHide, infoFieldKey, descrFieldKey } = require('./target-html');
@@ -196,6 +197,13 @@ function CreatePublishPlan(deps) {
       if (valid) return;
       let auto = '';
       if (Array.isArray(opts) && opts.length) auto = targetDefaults.betterDefault(opts, item);
+      /* 音乐/电子书/软件/游戏没有视频媒介默认值：格式不明时选 Other，不能落回 UltraHD */
+      const catType = typeOf(item.SearchCategoryName || item.cat || item.category || '');
+      const video = !catType || ['电影', '剧集', '动漫', '综艺', '纪录片', '体育', '舞台演出', 'MV', '演唱会', '短剧'].indexOf(catType) >= 0;
+      if (!auto && !video && (k === 'source_sel' || k === 'team_sel') && Array.isArray(opts) && opts.length) {
+        const other = opts.filter(function (o) { return /^(?:other|其它|其他)$/i.test(String(o && o.label || '').trim()); })[0];
+        if (other) auto = String(other.value);
+      }
       if (auto) {
         fields[k] = auto;
         notes.push(k);
