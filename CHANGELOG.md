@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.7.849 · 2026-12-04
+
+### 修复调度器任务引擎未定义的 now
+- `service.js` 创建 RunTask 时用了未定义的 `now()`，发布阶段会报 `now is not defined`。
+- 改为 `new Date().toISOString()`，任务引擎能从调度正常创建 RunTask/PublishTask。
+- 加检查：发布阶段走任务引擎且不报 `now` 未定义。
+
 ## v0.7.848 · 2026-12-04
 
 ### 辅种前才抓权威种

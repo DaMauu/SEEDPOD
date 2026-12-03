@@ -132,6 +132,30 @@ async function main() {
     need(cur.data.status === 'pending', '缺简介不该自动通过：' + cur.data.status);
   });
 
+  await check('任务引擎：发布阶段能创建 RunTask，不报 now 未定义', async () => {
+    /* 直接改临时库配置，避免给任务引擎单开 HTTP 写入口 */
+    const { DatabaseSync } = require('node:sqlite');
+    const db = new DatabaseSync(path.join(DATA, 'seedpod.db'));
+    const row = db.prepare("SELECT v FROM meta WHERE k = 'config'").get();
+    const cfg = JSON.parse(row ? row.v : 'null') || {};
+    cfg.taskEngine = true; cfg.realPublish = true; cfg.testOnly = true; cfg.targetHost = 'test.example';
+    db.prepare("INSERT INTO meta(k,v) VALUES('config',?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(JSON.stringify(cfg));
+    db.close();
+    await fetchA(BASE + '/api/queue', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Task Engine 2024 1080p', site: 'demo-a.example', targetSite: 'test.example',
+        status: 'approved', review: { ok: true, missing: [] }, prepared: { targets: [] } })
+    });
+    const j = await (await fetchA(BASE + '/api/scheduler/run', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ steps: ['publish'] })
+    })).json();
+    need(j.ok, '跑失败：' + JSON.stringify(j));
+    need(j.data.publish && j.data.publish.skipped === 'task-engine', '没走任务引擎：' + JSON.stringify(j.data.publish));
+    need(Number(j.data.publish.created) >= 1, '没创建 RunTask/PublishTask：' + JSON.stringify(j.data.publish));
+    need(!(j.data.errors || []).some(function (e) { return /now is not defined/.test(String(e.message || '')); }), '仍报 now 未定义：' + JSON.stringify(j.data.errors));
+  });
+
   await check('可以暂停', async () => {
     const j = await (await fetchA(BASE + '/api/scheduler', {
       method: 'PATCH', headers: { 'content-type': 'application/json' },

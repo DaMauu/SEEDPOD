@@ -98,7 +98,7 @@ function makeScheduler(ctx, deps) {
         try { const cr = one("SELECT v FROM meta WHERE k = 'config'"); engine = !!(JSON.parse(cr ? cr.v : 'null') || {}).taskEngine; } catch (e) { engine = false; }
         if (engine) {
           const taskStore = CreateTaskStore(ctx.db);
-          const run = taskStore.create({ type: 'run', data: { source: 'scheduler', at: now() } });
+          const run = taskStore.create({ type: 'run', data: { source: 'scheduler', at: new Date().toISOString() } });
           taskStore.updateState(run.id, 'running', { code: 'SCHEDULER_RUN' });
           const made = CreatePublishTasksFromQueue(ctx, { limit: batch, parentId: run.id });
           let started = 0;
