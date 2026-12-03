@@ -279,11 +279,13 @@ function parse(html) {
     || /<img\b[^>]*src=["']([^"']+)["'][^>]*class=["'][^"']*poster[^"']*["']/i.exec(s);
   if (poster) out.poster = poster[1];
 
-  /* 原盘判定：原盘/Full Disc/BDMV 才算；Blu-ray 只有没写 Remux/Encode 时才按原盘处理 */
-  const disc = [out.medium, out.tags].filter(Boolean).join(' ');
+  /* 原盘判定：原盘/Full Disc/BDMV 才算；Blu-ray 只有没写 Remux/Encode 时才按原盘处理。
+     副标题/标题里的“英版原盘 DIY”也算证据，但 Remux/Encode/WEB-DL 优先排除。 */
+  const disc = [out.medium, out.tags, out.subtitle, out.title].filter(Boolean).join(' ');
   if (disc) {
-    out.fullDisc = /(原盘|full\s*disc|bdmv|\biso\b)/i.test(disc)
-      || (/blu-?ray/i.test(disc) && !/remux|encode|web-?dl|hdtv/i.test(disc));
+    const remuxish = /remux|encode|web-?dl|hdtv/i.test(disc);
+    out.fullDisc = (!remuxish && /(原盘|full\s*disc|bdmv|\biso\b)/i.test(disc))
+      || (/blu-?ray/i.test(disc) && !remuxish);
   }
 
   const title = /<title>([\s\S]{1,200}?)<\/title>/i.exec(s);

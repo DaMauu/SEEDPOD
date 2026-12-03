@@ -325,6 +325,14 @@ check('详情页基本信息行解析类型/媒介/编码/音频/分辨率/制�
   need(d.fullDisc === false, 'Blu-ray Remux 不该判成原盘');
 });
 
+check('原盘判定认副标题里的“原盘”，Remux 优先排除', () => {
+  const adapters = require(path.join(ROOT, 'server', 'src', 'infra', 'adapters'));
+  const full = adapters.parseDetail('<html><body><table><tr><td class="rowhead">副标题</td><td>英版原盘 DIY简繁字幕</td></tr></table></body></html>');
+  need(full.fullDisc === true, '副标题里的原盘没识别：' + JSON.stringify(full.fullDisc));
+  const remux = adapters.parseDetail('<html><body><table><tr><td class="rowhead">媒介</td><td>Blu-ray Remux</td></tr><tr><td class="rowhead">副标题</td><td>原盘 DIY</td></tr></table></body></html>');
+  need(remux.fullDisc === false, 'Remux 被副标题误判成原盘：' + JSON.stringify(remux.fullDisc));
+});
+
 check('简介遇到未闭合 div 时在表格单元格边界停止', () => {
   const adapters = require(path.join(ROOT, 'server', 'src', 'infra', 'adapters'));
   const html = '<html><body><table><tr><td><div id="kdescr">简介正文<div class="quote">引用</div>'
