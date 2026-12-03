@@ -27,6 +27,12 @@ check('Blu-ray 组合：纯 Blu-ray 原盘，Remux/DIY/x264 分开', function ()
   need(rm.parse('Movie 2024 2160p BluRay x264').medium === 'encode', 'BluRay x264 应为压制');
 });
 
+check('BDRip/BRRip/HDRip 是压制，不是原盘', function () {
+  need(rm.parse('Movie 2024 1080p BDRip x264').medium === 'encode', 'BDRip 不对');
+  need(rm.parse('Movie 2024 1080p BRRip').medium === 'encode', 'BRRip 不对');
+  need(rm.parse('Movie 2024 1080p HDRip').medium === 'encode', 'HDRip 不对');
+});
+
 check('H.264/AVC/x264 同级，x265 是 HEVC', function () {
   need(rm.parse('Movie 2024 1080p BluRay H.264-GRP').codec === 'h264', 'H.264 没归一');
   need(rm.parse('Movie 2024 1080p BluRay AVC-GRP').codec === 'h264', 'AVC 没归一');

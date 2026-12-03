@@ -49,7 +49,7 @@ function mediumOf(title) {
   if (/\bhdtv\b/i.test(s)) return 'hdtv';
   if (/\b(?:dvdrip|dvd)\b/i.test(s)) return 'dvd';
   if (/\bdiy\b/i.test(s)) return 'diy';
-  if (/\b(?:encode|x264|x265)\b/i.test(s)) return 'encode';
+  if (/\b(?:encode|x264|x265|bdrip|brrip|hdrip)\b/i.test(s)) return 'encode';
   if (/\b(?:full\s*disc|bdmv|iso|原盘)\b/i.test(s)) return 'full_disc';
   if (/\b(?:sacd|vinyl|cassette|soundboard|track|cd)\b/i.test(s)) {
     const m = /\b(sacd|vinyl|cassette|soundboard|track|cd)\b/i.exec(s); return m ? m[1].toLowerCase() : 'other';
