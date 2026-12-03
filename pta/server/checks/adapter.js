@@ -257,7 +257,6 @@ check('解析详情页（大小/分类/媒介/标签/简介/海报/原盘）', (
   need(/夹具/.test(d.descr) && /DTS-HD/.test(d.descr), '简介不对：' + d.descr);
   need(/夹具/.test(d.descrBb || '') && !/<img|<br/i.test(d.descrBb || ''), '简介 BBCode 不对：' + String(d.descrBb).slice(0, 120));
   need(/\/p\/1001\.jpg/.test(d.poster), '海报不对：' + d.poster);
-  need(d.fullDisc === true, '原盘判定不对');
   need(/Fixture Movie/.test(d.pageTitle), '页面标题不对：' + d.pageTitle);
   const empty = adapters.parseDetail('<html><body><p>nothing</p></body></html>');
   need(empty.sizeBytes === undefined && empty.medium === undefined, '空页面不该编出字段：' + JSON.stringify(empty));
@@ -322,15 +321,6 @@ check('详情页基本信息行解析类型/媒介/编码/音频/分辨率/制�
   need(d.audio === 'DTS.HDMA', '音频编码没解析：' + d.audio);
   need(d.resolution === '1080p', '分辨率没归一：' + d.resolution);
   need(d.team === '52PT REMUX/重编码小组', '制作组没解析：' + d.team);
-  need(d.fullDisc === false, 'Blu-ray Remux 不该判成原盘');
-});
-
-check('原盘判定认副标题里的“原盘”，Remux 优先排除', () => {
-  const adapters = require(path.join(ROOT, 'server', 'src', 'infra', 'adapters'));
-  const full = adapters.parseDetail('<html><body><table><tr><td class="rowhead">副标题</td><td>英版原盘 DIY简繁字幕</td></tr></table></body></html>');
-  need(full.fullDisc === true, '副标题里的原盘没识别：' + JSON.stringify(full.fullDisc));
-  const remux = adapters.parseDetail('<html><body><table><tr><td class="rowhead">媒介</td><td>Blu-ray Remux</td></tr><tr><td class="rowhead">副标题</td><td>原盘 DIY</td></tr></table></body></html>');
-  need(remux.fullDisc === false, 'Remux 被副标题误判成原盘：' + JSON.stringify(remux.fullDisc));
 });
 
 check('简介遇到未闭合 div 时在表格单元格边界停止', () => {

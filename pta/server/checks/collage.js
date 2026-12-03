@@ -25,7 +25,7 @@ check('MediaInfo 分段 Language 也能读', () => {
 });
 
 check('拼贴：原盘加地区、主演优先中文、最多 3 个', () => {
-  const item = { title: 'Foo 2024 1080p Blu-ray AVC', medium: 'Blu-ray', fullDisc: true, region: '美国', bdinfo: 'Audio: English\nSubtitle: Chinese' };
+  const item = { title: 'Foo 2024 1080p Blu-ray AVC', medium: 'Blu-ray', region: '美国', bdinfo: 'Audio: English\nSubtitle: Chinese' };
   const meta = { title: ' foo ', directors: ['Christopher Nolan / 克里斯托弗·诺兰'], cast: ['Matt Damon / 马特·达蒙', 'Tom Holland / 汤姆·霍兰德', 'Anne Hathaway / 安妮·海瑟薇', 'Fourth / 第四个'] };
   const s = collage.composeSubtitle(item, meta);
   need(s.indexOf('foo') >= 0, '片名不对：' + s);

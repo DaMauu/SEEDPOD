@@ -279,15 +279,6 @@ function parse(html) {
     || /<img\b[^>]*src=["']([^"']+)["'][^>]*class=["'][^"']*poster[^"']*["']/i.exec(s);
   if (poster) out.poster = poster[1];
 
-  /* 原盘判定：原盘/Full Disc/BDMV 才算；Blu-ray 只有没写 Remux/Encode 时才按原盘处理。
-     副标题/标题里的“英版原盘 DIY”也算证据，但 Remux/Encode/WEB-DL 优先排除。 */
-  const disc = [out.medium, out.tags, out.subtitle, out.title].filter(Boolean).join(' ');
-  if (disc) {
-    const remuxish = /remux|encode|web-?dl|hdtv/i.test(disc);
-    out.fullDisc = (!remuxish && /(原盘|full\s*disc|bdmv|\biso\b)/i.test(disc))
-      || (/blu-?ray/i.test(disc) && !remuxish);
-  }
-
   const title = /<title>([\s\S]{1,200}?)<\/title>/i.exec(s);
   if (title) out.pageTitle = text(title[1]);
   /* 标题以详情页 h1 为准；torrent 里的 info.name 是文件名/目录名，不能拿来当标题 */

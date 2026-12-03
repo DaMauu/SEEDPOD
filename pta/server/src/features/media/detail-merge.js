@@ -37,7 +37,6 @@ function mergeDetail(it, d, html) {
     item.tags = merged.filter(function (x, i, a) { return a.indexOf(x) === i; }).join(',');
   }
   if (det.poster) item.poster = det.poster;
-  if (typeof det.fullDisc === 'boolean') item.fullDisc = det.fullDisc;
   item.detailAt = new Date().toISOString();
   delete item.detailAttempts; delete item.detailFailedAt; delete item.detailNextRetryAt;
   return hasId(item);

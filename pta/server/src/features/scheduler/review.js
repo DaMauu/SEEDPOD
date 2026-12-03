@@ -1,6 +1,5 @@
 /* 终审阶段：补齐、查缺、判定 ready/hold，写入 review 状态。 */
 const flowConfig = require('../settings/flow-config');
-const TargetVersion = require('../media/TargetVersion');
 function makeReviewPhase(deps) {
   const siteStore = deps.DATA_DIR ? require('../sites/store')(deps.DATA_DIR) : null;
   const { one, all, jparse, target, targetService, metaFill, release } = deps;
@@ -43,7 +42,6 @@ function makeReviewPhase(deps) {
               if (dd.audio && !pre.audio) pre.audio = dd.audio;
               if (dd.team && !pre.team) pre.team = dd.team;
               if (dd.resolution && !pre.res) pre.res = dd.resolution;
-              if (typeof dd.fullDisc === 'boolean') pre.fullDisc = dd.fullDisc;
               if (dd.bdinfo) pre.bdinfo = dd.bdinfo;
               if (dd.mediainfo) pre.mediainfo = dd.mediainfo;
               if (dd.sizeBytes && !pre.sizeBytes) { pre.sizeBytes = dd.sizeBytes; pre.size = dd.sizeText || pre.size; }
@@ -88,8 +86,6 @@ function makeReviewPhase(deps) {
         const p = (d.prepared) || {};
         const missing = [];
         if (!d.dupePassedAt) missing.push('查重未完成');
-        const targetVersion = TargetVersion.FromFlow(flow);
-        if (targetVersion.key === 'full_disc' && d.fullDisc !== true) missing.push('原盘未确认');
         if (!titleOn || !String(d.title || '').trim()) missing.push('标题');
         if (!subOn || !String(d.cn || d.subtitle || '').trim()) missing.push('副标题');
         if (needIntro && !String(d.intro || d.descrBb || '').trim()) missing.push('简介');

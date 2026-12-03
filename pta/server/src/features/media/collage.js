@@ -1,5 +1,6 @@
 /* 副标题拼贴：影片名 | 地区+原盘 | 导演:… | 主演:… | [音频] [字幕]
    数据优先用豆影返回；音频/字幕语言从 BDInfo/MediaInfo 的 Audio/Subtitle 字段归一。 */
+const ReleaseInfo = require('./release-meta');
 const LANG = {
   english: '英语', en: '英语', eng: '英语',
   chinese: '国语', mandarin: '国语', chi: '国语', zho: '国语', zh: '国语',
@@ -96,9 +97,8 @@ function langText(list, suffix) {
 }
 function isFullDisc(item) {
   const it = item || {};
-  if (it.fullDisc === true) return true;
-  const text = [it.medium, it.title, it.res].filter(Boolean).join(' ');
-  return /原盘|full\s*disc|bdmv|\biso\b/i.test(text) && !/remux|diy/i.test(text);
+  const medium = String(ReleaseInfo.mediumOf(it.title || '') || '');
+  return medium === 'full_disc' || medium === 'bluray';
 }
 function zhName(raw) {
   const s = String(raw || '').replace(/\([^)]*\)/g, '').trim();

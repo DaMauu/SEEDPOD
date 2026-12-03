@@ -6,7 +6,7 @@ const SOURCE_FACT_KEYS = [
   'cat', 'SearchCategoryName', 'SearchCategoryId', 'category',
   'res', 'size', 'sizeBytes', 'seeders',
   'subtitle', 'cn', 'year', 'region', 'language', 'medium', 'codec', 'audio', 'team',
-  'fullDisc', 'tags', 'marks', 'poster', 'sourceHrRule',
+  'tags', 'marks', 'poster', 'sourceHrRule',
   'imdb', 'tmdb', 'douban', 'release',
   'detailAt', 'detailNote', 'detailAttempts', 'detailFailedAt', 'detailNextRetryAt',
   'skipReason', 'sourceTitle'
