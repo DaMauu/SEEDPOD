@@ -48,6 +48,22 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
     need(tick.ready.indexOf(t2.id) >= 0, '没唤醒：' + JSON.stringify(tick));
     need(store.get(t2.id).state === 'source_ready', '任务状态不是 source_ready');
   });
+  /* 源种在任务创建时已经下完：任务直接 source_ready，监视器也要续跑 */
+  q('q_ready', 2, { ok: true, missing: [] });
+  const tReady = mk('q_ready');
+  source = { ok: true, complete: true, progress: 1 };
+  const rReady = await StartPublishTask(ctx, tReady.id);
+  const continued = [];
+  ctx.taskContinue = async function (id) { continued.push(id); return { ok: true, task: { state: 'done' } }; };
+  const tickReady = await w.tick();
+  delete ctx.taskContinue;
+  check('源种已下完的任务停在 source_ready 时监视器会续跑', function () {
+    need(rReady.ok && rReady.task.state === 'source_ready', '起步状态不对：' + JSON.stringify(rReady.task && rReady.task.state));
+    need(continued.indexOf(tReady.id) >= 0, 'source_ready 没续跑：' + JSON.stringify({ continued: continued, tick: tickReady }));
+    need((tickReady.resumed || []).some(function (x) { return x.id === tReady.id; }), 'tick 没记续跑：' + JSON.stringify(tickReady.resumed));
+  });
+  db.prepare("DELETE FROM tasks WHERE id = ?").run(tReady.id);
+
   const tmpTorrent = path.join(DATA, 'torrents', 'test.published.torrent');
   fs.mkdirSync(path.dirname(tmpTorrent), { recursive: true });
   fs.writeFileSync(tmpTorrent, 'torrent-body');

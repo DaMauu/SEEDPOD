@@ -9,11 +9,25 @@ function StartDownloadWatcher(ctx, opts) {
   const maxDownloadMs = Math.max(3600000, Number(o.maxDownloadHours || 168) * 3600000);
   let running = false;
   let timer = null;
+  /* 源种在任务创建时就已下完的，状态会直接是 source_ready；
+     这里主动续跑，避免只盯 downloading 时任务永远停住 */
+  const lastResume = new Map();
   async function tick() {
     if (running) return { skipped: true };
     running = true;
-    const out = { checked: 0, ready: [], failed: [] };
+    const out = { checked: 0, ready: [], resumed: [], failed: [] };
     try {
+      const readyTasks = store.list({ type: 'publish', state: 'source_ready', limit: 50 });
+      for (const task of readyTasks) {
+        if (typeof ctx.taskContinue !== 'function') break;
+        const last = lastResume.get(task.id) || 0;
+        if (last && Date.now() - last < 30000) continue;
+        lastResume.set(task.id, Date.now());
+        try {
+          const r = await ctx.taskContinue(task.id);
+          out.resumed.push({ id: task.id, ok: !!(r && r.ok), state: r && r.task && r.task.state });
+        } catch (e) { /* 下次 tick 再试，避免异常把监视器拖死 */ }
+      }
       const tasks = store.list({ type: 'publish', state: 'downloading', limit: 50 });
       out.checked = tasks.length;
       for (const task of tasks) {
