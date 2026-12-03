@@ -12,7 +12,7 @@ const REGION_HINTS = [
   ['ENG', /美国|美國|英国|英國|欧美|歐美|英美|英语|英語|english|usa|uk|eng|加拿大|澳大利亚|澳洲|新西兰|瑞典|挪威|丹麦|芬兰|冰岛|法国|德国|意大利|西班牙|荷兰|比利时|奥地利|瑞士|波兰|俄罗斯/i]
 ];
 const REGION_SET = ['CHN', 'HKG', 'TWN', 'ENG', 'KOR', 'JPN', 'IND'];
-const MEDIA_SET = ['UHD', 'BLURAY', 'REMUX', 'HDTV', 'WEBDL', 'WEBRIP', 'ENCODE', 'DVD', 'HDDVD'];
+const MEDIA_SET = ['UHD', 'BLURAY', 'REMUX', 'HDTV', 'WEBDL', 'WEBRIP', 'ENCODE', 'DVD', 'HDDVD', 'FLAC', 'WAV', 'ISO', 'PDF', 'PUB', 'AZW', 'MOBI'];
 function languageHints(item) {
   const out = [];
   const med = (item.prepared && item.prepared.media) || item.media || null;
@@ -57,7 +57,14 @@ const MEDIA_HINTS = [
   ['ENCODE', /encode|x264|x265|bdrip|brrip|hdrip/i],
   /* 明确写 UHD/4K 的蓝光优先于普通 Blu-ray；2160p WEB-DL 仍应归 WEB-DL */
   ['UHD', /ultra\s*hd|\buhd\b|\b4k\b/i],
-  ['BLURAY', /blu-?ray|bdrip|brrip|bdmv|full\s*disc/i]
+  ['BLURAY', /blu-?ray|bdrip|brrip|bdmv|full\s*disc/i],
+  ['FLAC', /\bflac\b/i],
+  ['WAV', /\bwav\b/i],
+  ['ISO', /\biso\b/i],
+  ['PDF', /\bpdf\b/i],
+  ['PUB', /\bpub\b/i],
+  ['AZW', /\bazw3?\b/i],
+  ['MOBI', /\bmobi\b/i]
 ];
 function mediaCodeOf(item) {
   const text = [item.title, item.res, item.medium, item.source].filter(Boolean).join(' ');
@@ -75,7 +82,14 @@ const OPTION_HINTS = [
   ['HDTV', /hdtv/i],
   ['DVD', /\bdvd/i],
   ['BLURAY', /blu-?ray|\bbd\s*discs?\b/i],
-  ['ENCODE', /encode/i]
+  ['ENCODE', /encode/i],
+  ['FLAC', /\bflac\b/i],
+  ['WAV', /\bwav\b/i],
+  ['ISO', /\biso\b/i],
+  ['PDF', /\bpdf\b/i],
+  ['PUB', /\bpub\b/i],
+  ['AZW', /\bazw3?\b/i],
+  ['MOBI', /\bmobi\b/i]
 ];
 /* 站点写法不同：Mainland→CHN、Western→ENG、BD Discs→BLURAY */
 const CODE_ALIAS = {

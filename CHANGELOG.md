@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.7.842 · 2026-12-04
+
+### 音乐/文档格式映射到目标质量
+- 目标 `source_sel` 支持 FLAC / WAV / ISO / PDF / PUB / AZW / MOBI。
+- 音乐标题 `FLAC 16bit` 不再被填成 UltraHD(4K)。
+- 加音乐/文档格式的 `betterDefault` 检查。
+
 ## v0.7.841 · 2026-12-04
 
 ### 7 天种子清理集成检查

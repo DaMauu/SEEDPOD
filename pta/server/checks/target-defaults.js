@@ -78,6 +78,16 @@ check('媒介按标题映射', function () {
   need(td.betterDefault(MEDIA, { title: 'Movie 2026 2160p BluRay x264' }) === '6', 'BluRay x264 应为 Encode');
 });
 
+check('音乐/文档格式对目标 source_sel', function () {
+  const AUDIO = [
+    { value: '8', label: 'FLAC' },
+    { value: '9', label: 'WAV' },
+    { value: '15', label: 'Other' }
+  ];
+  need(td.betterDefault(AUDIO, { title: 'Album 2024 FLAC 16bit' }) === '8', 'FLAC 没映射到 8');
+  need(td.betterDefault(AUDIO, { title: 'Album 2024 WAV' }) === '9', 'WAV 没映射到 9');
+});
+
 check('站点自己的写法也能对上', function () {
   need(td.betterDefault(REGION_PTC, { region: '大陆' }) === '1', 'Mainland 应识别为 CHN');
   need(td.betterDefault(REGION_PTC, { region: '美国' }) === '4', 'Western 应识别为 ENG');
