@@ -80,7 +80,7 @@ async function uploadInner(host, body) {
     }
     if (!dryRun && ctx.logEvent) ctx.logEvent('warn', '目标站', '真实提交开始 · ' + host + ' · queue ' + item.id);
     const tr = targetResults(item.data)[String(host).toLowerCase()];
-    if (!dryRun && tr && (tr.stage === 'submitted' || tr.stage === 'injected')) {
+    if (!dryRun && tr && (tr.stage === 'submitted' || tr.stage === 'injected') && tr.verified !== false) {
       return { ok: false, code: 'ALREADY_SUBMITTED', message: '这个目标站已经提交过，不能重复提交', http: 409 };
     }
     const flow = flowMap();
