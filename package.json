@@ -1,6 +1,6 @@
 {
   "name": "seedpods-panel",
-  "version": "0.7.831",
+  "version": "0.7.832",
   "private": true,
   "description": "PT 原盘转载面板：抓取、查重、准备、发布",
   "engines": {
