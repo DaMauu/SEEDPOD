@@ -172,15 +172,7 @@ async function main() {
     need(j.ok && j.data && typeof j.data.total === 'number' && Array.isArray(j.data.counts) && Array.isArray(j.data.items), '错误统计结构不对：' + JSON.stringify(j));
   });
 
-  await check('config 有 sys/user/limits', async () => {
-    const j = await (await fetchA(BASE + '/api/config')).json();
-    need(j.ok && j.data.sys && j.data.user && j.data.limits, '结构不完整');
-    need(j.data.sys.audit === true, 'sys.audit 不为 true');
-    const schema = require('../src/features/settings/config-schema');
-    Object.keys(schema.DEFAULTS).forEach(function (k) {
-      need(j.data.user[k] === schema.DEFAULTS[k], '默认值漂移：' + k + '=' + JSON.stringify(j.data.user[k]));
-    });
-  });
+  await require('./api-v2/config')({ BASE, fetchA, check, need });
 
   await check('flow 能写能读', async () => {
     const body = { sets: { pub: [[{ t: '分辨率要求', v: '2160p 及以上' }]] }, rx: { deny: 'CAM' } };

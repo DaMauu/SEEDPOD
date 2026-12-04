@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.7.871 · 2026-12-04
+
+### 额外测试目标站
+- 新增配置 `testTargets`：除 `test.`/本机外，可把指定 host 当作测试站；`testOnly=true` 时仍显示在目标列表并允许测试。
+- `/api/config/user` 支持保存 `testTargets`，自动去协议/路径、转小写、去重，最多 20 个。
+- 目标列表、提交门禁、测试站判定共用同一个 `isTestHost`，不再各写正则。
+- 加 `test-hosts` 检查 3/3，config-migration 9/9；api-v2 配置检查拆到 `api-v2/config.js`，主文件 788 行。
+
 ## v0.7.870 · 2026-12-04
 
 ### Unit3D 成功跳转规范化

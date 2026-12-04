@@ -114,6 +114,7 @@ run replay-scheduler replay-scheduler.js
 run dedupe-errors dedupe-errors.js
 run rules-registry rules-registry.js
 run config-migration config-migration.js
+run test-hosts test-hosts.js
 run transactions transactions.js
 run db-concurrency db-concurrency.js
 run fault-injection fault-injection.js

@@ -8,8 +8,24 @@ const BOOL_KEYS = ['realCrawl', 'realPublish', 'realImages', 'autoDupe', 'detail
 const DEFAULTS = {
   runMode: 'test', listInterval: 10, interval: 60, windowMinutes: 60, maxPerWindow: 20,
   dailySite: 20, dailyAll: 100, breaker: 3, autoDupe: true, realCrawl: false, realPublish: false, realImages: false,
-  detail: true, testOnly: true, taskEngine: true, allowMainTarget: false, retryMax: 2, retryBackoffMin: 15, targetHost: '', concurrency: 1
+  detail: true, testOnly: true, taskEngine: true, allowMainTarget: false, testTargets: [], retryMax: 2, retryBackoffMin: 15, targetHost: '', concurrency: 1
 };
+
+/* 额外测试站：去协议/路径、小写、去重；只接受 host 形状，最多 20 个 */
+function normalizeTargets(input) {
+  let raw = input;
+  if (typeof raw === 'string') raw = raw.split(/[,\s]+/);
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  raw.slice(0, 50).forEach(function (x) {
+    let s = String(x == null ? '' : x).trim().toLowerCase();
+    if (!s) return;
+    s = s.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!/^[a-z0-9][a-z0-9.-]*$/.test(s)) return;
+    if (out.indexOf(s) < 0) out.push(s);
+  });
+  return out.slice(0, 20);
+}
 
 function truthy(v) {
   if (typeof v === 'boolean') return v;
@@ -30,6 +46,9 @@ function migrate(raw) {
       out.targetHost = String(out.targetHost).trim().toLowerCase().slice(0, 200);
     }
     out.schemaVersion = 1;
+  }
+  if (out.testTargets !== undefined) {
+    out.testTargets = normalizeTargets(out.testTargets);
   }
   out.schemaVersion = SCHEMA_VERSION;
   return out;
@@ -102,4 +121,4 @@ function ensureAll(ctx) {
   };
 }
 
-module.exports = { DEFAULTS: DEFAULTS, SCHEMA_VERSION, FLOW_VERSION, SCHEDULER_VERSION, migrate, migrateFlow, migrateScheduler, read, readWithDefaults, write, ensure, ensureAll };
+module.exports = { DEFAULTS: DEFAULTS, SCHEMA_VERSION, FLOW_VERSION, SCHEDULER_VERSION, normalizeTargets, migrate, migrateFlow, migrateScheduler, read, readWithDefaults, write, ensure, ensureAll };

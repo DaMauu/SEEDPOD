@@ -327,6 +327,7 @@ const catalogSync = require('../features/catalog/sync');
     if (b.testOnly !== undefined) next.testOnly = !!b.testOnly;
     if (b.taskEngine !== undefined) next.taskEngine = !!b.taskEngine;
     if (b.allowMainTarget !== undefined) next.allowMainTarget = !!b.allowMainTarget;
+    if (b.testTargets !== undefined) next.testTargets = configSchema.normalizeTargets(b.testTargets);
     if (b.detail !== undefined) next.detail = !!b.detail;
     if (b.targetHost !== undefined) next.targetHost = String(b.targetHost || '').trim().toLowerCase().slice(0, 200);
     if (b.retryMax !== undefined) {

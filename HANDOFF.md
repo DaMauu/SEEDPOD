@@ -1,16 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-04 20:35（当前 v0.7.870；新窗口先读「当前交接」）
+最后更新：2026-12-04 20:55（当前 v0.7.871；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.870`，已推送并部署；真实多目标上传成功（猫测试站 + darkland）。
+- 版本：`0.7.871`，已推送并部署；新增额外测试目标站配置 `testTargets`。
 - 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`；任务结构：`pta/docs/AUTO-PUBLISH-TASKS.md`。
 - 线上：`0.7.851`；catalog 100 条，queue 1 条重复候选待复验，tasks 有历史记录待清理。
 - 主循环演练（2026-12-02）：来源站抓 1 页 100 条 → 目标版本全部时入库 5 条 → 初筛 2 条 → 目标测试站查重 2 条（1 次请求，均保留）→ 终审 2 条 ready → 预览字段正常 → 注入演练“会通过 qB 加种”，未真发布。BDInfo 临时关闭后已恢复；测试词条已清空。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.870）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.871）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -24,6 +24,7 @@
 - HR 探测（2026-12-04）：按单站 5 次预算，1 次列表 + 4 条近期详情（`917944`、`917507`、`917513`、`917508`）均未发现 HR，列表 tags 也没有 HR。按规则停手，没有继续翻页或换账号。源站 HR 真实长跑仍缺一条 HR 种；需要指定候选或允许后续再探测。catalog/queue/tasks 已清空，flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 调度配置（2026-12-04）：调度保持 `on=false`（不擅自无人值守），间隔改回 60 分钟；`test.pterclub.net` 停用为抓取来源，但仍保留为目标站；启用来源只剩 `52pt.site`、`pterclub.net`。
 - Docker 0.7.860 最终验收（2026-12-04）：额外测试机重建含多目标/非视频代码的镜像成功；health 200、登录成功、`/api/dev` 版本 0.7.860；测试容器/镜像/数据已清理，临时 SSH key 已删除。
+- 额外测试站（2026-12-04）：新增 `testTargets` 配置，darkland 作为测试站保留；`testOnly=true` 时也能出现在目标列表，任务引擎和手动上传按测试站放行。配置 API 已支持保存，run.sh 加 `test-hosts` 检查。
 - 真实多目标验收（2026-12-04）：106MB 剧集源上传到猫测试站（id `2732`）和 darkland（id `7306`）；两边回查 `verified:true`，辅种 hash 分别为 `31cb…`、`78bd…`，均 `stalledUP`；队列 `published`、published 历史、catalog 正常。验证了 Unit3D CSRF、cookie 轮换、字段校验错误、分辨率从标题兜底、分类映射。测试后两个目标种都已删除并回查 404；qB 源种/两个辅种种已删，队列/词条/任务/发布历史清零，flow 恢复电影/剧集 + 原盘，`realPublish=false`、`testOnly=true`、`allowMainTarget=false`。darkland 的上传映射/分类保留，启用状态保留；因 `testOnly=true` 暂不显示在目标列表，需要时切 `testOnly=false` 并逐站确认。
 - 最终 DB 状态（2026-12-04）：catalog/queue/tasks/published 均为 0；qB 只剩正常保种的 `斩神之凡尘神域`（`c020a923…`）。
 - 第二目标站适配（2026-12-04）：darkland（Unit3D）上传表单识别成功，POST `/torrents`、文件字段 `torrent`，分类 `movie→27`、`tv→28`，分辨率按文本自动映射数字 ID；回查 `/torrents?name={title}`。target 检查 52/52。真实多目标上传仍需在测试前确认并清理。

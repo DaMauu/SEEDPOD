@@ -119,7 +119,8 @@
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/api/config` | 系统与用户配置 |
-| PATCH | `/api/config/user` | 改用户配置 |
+| PATCH | `/api/config/user` | 改用户配置；`testTargets` 可加额外测试目标站 host 数组 |
+
 | GET/PUT | `/api/flow` | 流程规则 |
 | GET | `/api/downloaders` | 下载器列表 |
 | POST | `/api/downloaders` | 新增下载器 |

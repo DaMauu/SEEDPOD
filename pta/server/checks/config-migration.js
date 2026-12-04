@@ -27,6 +27,11 @@ check('新装默认：任务引擎/自动查重/每日上限', () => {
   need(schema.DEFAULTS.dailySite === 20 && schema.DEFAULTS.dailyAll === 100, '每日上限默认不对');
 });
 
+check('testTargets 迁移归一', () => {
+  const out = schema.migrate({ testTargets: 'https://Darkland.top/path, a.example', schemaVersion: 0 });
+  need(Array.isArray(out.testTargets) && out.testTargets.length === 2 && out.testTargets[0] === 'darkland.top', 'testTargets 没归一：' + JSON.stringify(out.testTargets));
+});
+
 check('迁移幂等', () => {
   const once = schema.migrate({ realCrawl: '1', targetHost: ' A.Example ' });
   const twice = schema.migrate(once);

@@ -11,6 +11,7 @@ const stage = require('../features/queue/stage');
 const { CreateTargetSiteService } = require('../features/publish/target-service');
 const { setVerify } = require('../features/publish/target-upload');
 const { CreateCrossSeed } = require('../features/publish/crossseed');
+const { isTestHost } = require('../features/publish/test-hosts');
 const uploadLock = require('../infra/upload-lock');
 
 module.exports = function (app, ctx) {
@@ -67,7 +68,7 @@ module.exports = function (app, ctx) {
     const cfgRow = one("SELECT v FROM meta WHERE k = 'config'");
     const cfg = JSON.parse(cfgRow ? cfgRow.v : 'null') || {};
     const confirmed = Array.isArray(body.confirmHosts) ? body.confirmHosts.map(function (h) { return String(h).toLowerCase(); }) : [];
-    const nonTest = (hosts || []).map(function (h) { return String(h || '').toLowerCase(); }).filter(function (h) { return h && !/^(test[.-]|127\.0\.0\.1$|localhost$)/i.test(h); });
+    const nonTest = (hosts || []).map(function (h) { return String(h || '').toLowerCase(); }).filter(function (h) { return h && !isTestHost(h, cfg); });
     if (cfg.testOnly !== false && nonTest.length) {
       return { code: 'TEST_ONLY', message: '当前只允许提交到测试站：' + nonTest.join('、'), http: 403 };
     }
@@ -125,7 +126,7 @@ module.exports = function (app, ctx) {
     const cfg = JSON.parse(row ? row.v : 'null') || {};
     const targetHost = String(cfg.targetHost || '').toLowerCase();
     const list = target.list().filter(function (t) {
-      if (cfg.testOnly !== false && !/^(test[.-]|127\.0\.0\.1$|localhost$)/i.test(String(t.host || ''))) return false;
+      if (cfg.testOnly !== false && !isTestHost(t.host, cfg)) return false;
       return t.hidden !== true;
     });
     return ok(list);

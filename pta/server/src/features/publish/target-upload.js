@@ -1,5 +1,6 @@
 /* 单目标站上传编排：门禁、截图/BDInfo、图床、禁转、提交与回查。 */
 const fs = require('fs');
+const { isTestHost } = require('./test-hosts');
 const path = require('path');
 const stage = require('../queue/stage');
 const torrentClean = require('./torrent-clean');
@@ -67,9 +68,9 @@ async function uploadInner(host, body) {
       if (/(^|[\s._-])(sample|test|probe|fixture)([\s._-]|$)/i.test(title)) {
         return { ok: false, code: 'TEST_ITEM_BLOCKED', message: '标题像测试种子，禁止真实提交', http: 403 };
       }
-      const testHost = /^(test[.-]|127\.0\.0\.1$|localhost$)/i.test(host);
       const cfgRow = ctx.one("SELECT v FROM meta WHERE k = 'config'");
       const cfg = JSON.parse(cfgRow ? cfgRow.v : 'null') || {};
+      const testHost = isTestHost(host, cfg);
       if (!testHost && cfg.testOnly !== false) {
         return { ok: false, code: 'TEST_ONLY', message: '当前只允许提交到测试站', http: 403 };
       }
