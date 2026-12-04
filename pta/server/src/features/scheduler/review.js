@@ -105,7 +105,10 @@ function makeReviewPhase(deps) {
         else {
           preparedTargets.forEach(function (t) {
             if (!t || !t.target) { missing.push('目标站未就绪'); return; }
-            if (!t.target.fields || !t.target.fields.type) missing.push('分类映射');
+            /* 分类字段各引擎不同：NexusPHP 用 type，Unit3D 用 category_id，Gazelle 用 category */
+            const f = t.target.fields || {};
+            const hasCat = ['type', 'category_id', 'category', 'cat'].some(function (k) { return f[k] !== undefined && f[k] !== ''; });
+            if (!hasCat) missing.push('分类映射');
             if (t.target.ready === false) missing.push('目标站未就绪');
           });
         }

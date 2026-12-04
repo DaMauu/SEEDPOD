@@ -85,6 +85,30 @@ function ctxWith(allow) {
       db.prepare("DELETE FROM queue WHERE id = 'q_multi_hold'").run();
     });
 
+    await check('Unit3D 多目标：category_id 也算分类映射', async function () {
+      put(ready({ id: 'q_unit3d_ok', prepared: { targets: [
+        { host: 'a.example', target: { fields: { type: '401' }, ready: true } },
+        { host: 'b.example', target: { fields: { category_id: '28' }, ready: true } }
+      ], media: { kind: 'bdinfo' }, shots: 1 } }));
+      const r = await phase()({ want: function () { return true; }, batch: 5, ctx: ctxWith(true) });
+      need(r.checked === 1 && r.ready === 1 && r.hold === 0, 'Unit3D 分类没被认：' + JSON.stringify(r));
+      const d = read('q_unit3d_ok');
+      need(d.review.ok === true, 'Unit3D review 没通过：' + JSON.stringify(d.review));
+      db.prepare("DELETE FROM queue WHERE id = 'q_unit3d_ok'").run();
+    });
+
+    await check('Unit3D 多目标：完全没有分类字段仍 hold', async function () {
+      put(ready({ id: 'q_unit3d_no_cat', prepared: { targets: [
+        { host: 'a.example', target: { fields: { type: '401' }, ready: true } },
+        { host: 'b.example', target: { fields: { name: 'No Cat' }, ready: true } }
+      ], media: { kind: 'bdinfo' }, shots: 1 } }));
+      const r = await phase()({ want: function () { return true; }, batch: 5, ctx: ctxWith(true) });
+      need(r.checked === 1 && r.hold === 1 && r.ready === 0, '缺分类没拦住：' + JSON.stringify(r));
+      const d = read('q_unit3d_no_cat');
+      need(d.review.missing.indexOf('分类映射') >= 0, '缺分类没记录：' + JSON.stringify(d.review));
+      db.prepare("DELETE FROM queue WHERE id = 'q_unit3d_no_cat'").run();
+    });
+
     await check('多目标任务：全部就绪可批准', async function () {
       put(ready({ id: 'q_multi_ok', prepared: { targets: [
         { host: 'a.example', target: { fields: { type: '401' }, ready: true } },
