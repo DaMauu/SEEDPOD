@@ -3,16 +3,18 @@
     <section class="sites-list">
       <div class="st-head">
         <span class="st-all"><input type="checkbox" id="site-all" aria-label="全选本站点" :checked="allPicked" :indeterminate.prop="somePicked" @change="emit('toggle-all', $event.target.checked)"></span>
-        <span>架构</span><span>站点</span>
+        <span>站点</span>
       </div>
       <div class="sites-rows" id="sites-list">
         <div v-for="s in pageRows" :key="s.name" class="site-item" :class="{ on: sel === s.name }" @click="emit('open', s.name)">
           <input type="checkbox" class="site-pick" :checked="picks.includes(s.name)" @click.stop @change="emit('pick', s.name)">
-          <span class="si-arch"><em class="chip" :class="archCls(s)">{{ archLabel(s) }}</em></span>
           <span class="si-txt">
             <b>{{ s.title }}</b>
-            <span v-if="s.ready" class="si-ready">
-              <em v-for="r in readyChips(s.ready)" :key="r.short" class="rd" :class="r.state" :title="r.label">{{ r.short }}</em>
+            <span class="si-sub">
+              <span class="si-arch-inline"><i class="arch-dot" :class="archCls(s)"></i>{{ archShort(s) }}</span>
+              <span v-if="s.ready" class="si-ready">
+                <em v-for="r in readyChips(s.ready)" :key="r.short" class="rd" :class="r.state" :title="r.label">{{ r.short }}</em>
+              </span>
             </span>
           </span>
           <span class="si-mode">{{ modeTxt(s) }}</span>
@@ -37,7 +39,7 @@
 
 
 <script setup>
-import { ARCH, fmtWhen, archOf, archCls, archLabel, modeTxt } from '../utils/siteFormat'
+import { fmtWhen, archCls, archShort, modeTxt } from '../utils/siteFormat'
 const ENG_CODE = { nexusphp: 'NP', unit3d: 'U3D', gazelle: 'GZ' }
 
 const props = defineProps({
@@ -129,7 +131,15 @@ function go(n) {
 .si-ready .rd.ok::before { background: #12b76a; }
 .si-ready .rd.warn::before { background: #f79009; }
 .si-ready .rd.bad::before, .si-ready .rd.missing::before { background: #f04438; }
-.si-arch .chip { font-size: 10px; }
+.si-arch-inline { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--muted-2); white-space: nowrap; }
+.arch-dot { width: 6px; height: 6px; border-radius: 50%; background: #c9cedb; }
+.arch-dot.np { background: #4f46e5; }
+.arch-dot.u3d { background: #7c3aed; }
+.arch-dot.gz { background: #0891b2; }
+.arch-dot.oth { background: #64748b; }
+.arch-dot.unk { background: #c9cedb; }
+.si-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.si-sub .si-ready { display: flex; gap: 7px; margin-top: 0; line-height: 1; }
 .si-login { font-size: 11.5px; color: var(--muted); }
 .si-login.ok { color: var(--green); }
 .si-login.bad { color: var(--red); }
@@ -177,8 +187,8 @@ function go(n) {
 /* ===== 站点列 + 右侧详情：布满卡片 ===== */
 .sites-work { flex: 1; min-height: 0; display: flex; background: #fff; border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
 .sites-work .sites-list { width: clamp(280px, 30%, 400px); flex: 0 0 clamp(280px, 30%, 400px); min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; }
-.sites-work .st-head { grid-template-columns: 24px 64px minmax(0, 1fr); gap: 10px; padding: 0 16px; height: 34px; }
-.sites-work .site-item { grid-template-columns: 24px 64px minmax(0, 1fr); gap: 10px; padding: 4px 16px; height: auto; min-height: 42px; }
+.sites-work .st-head { grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 0 16px; height: 34px; }
+.sites-work .site-item { grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 4px 16px; height: auto; min-height: 42px; }
 .sites-work .si-txt b { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.3; }
 .sites-work .si-mode, .sites-work .si-last { display: none; }
 .sites-work .sites-rows { flex: 1; min-height: 0; max-height: none; overflow: hidden; }

@@ -80,7 +80,7 @@
             </template>
             <template v-else>
               <button class="link-btn" type="button" @click="checkOne(r)">查重</button>
-              <button class="link-btn" type="button" @click="sendOne(r)">送审</button>
+              <button class="link-btn" :class="{ danger: dupeWarn(r) }" type="button" :title="dupeWarn(r) ? '查重命中，确认后再送审' : ''" @click="sendOne(r)">送审</button>
               <button class="link-btn" type="button" @click="setStatus(r, 'archived')">归档</button>
             </template>
           </span>
@@ -348,6 +348,9 @@ async function setStatus(r, next) {
     toast((j && j.error && j.error.message) || '操作失败')
   } catch (e) { toast('请求发不出去') } finally { delete rowBusy[lock] }
 }
+function dupeWarn(r) {
+  return !!(r && (r.existing || ['dupe', 'same', 'other'].indexOf(String(r.dupe || '')) >= 0))
+}
 async function checkOne(r) {
   const hosts = activeTargets()
   if (!hosts.length) { toast('先在流程页设置目标站'); return }
@@ -516,9 +519,10 @@ onUnmounted(() => {
 .dl-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .dl-bar .spacer { flex: 1; }
 .dl-panel { flex: 1; min-height: 0; background: #fff; border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
-.dl-head, .dl-row { display: grid; grid-template-columns: minmax(0,1fr) 96px 90px 96px 96px 92px 104px; align-items: center; gap: 14px; padding: 0 22px; }
+.dl-head, .dl-row { display: grid; grid-template-columns: minmax(0,1fr) max-content max-content max-content max-content max-content max-content; align-items: center; gap: 14px; padding: 0 22px; }
 .dl-head { height: 40px; background: #fcfcfd; border-bottom: 1px solid var(--line); font-size: 11px; color: var(--muted-2); }
 .dl-row { min-height: 44px; border-bottom: 1px solid var(--line); align-items: start; padding: 8px 22px; }
+.dl-row > span:not(.dl-title):not(.dl-ops) { white-space: nowrap; }
 .dl-row:last-child { border-bottom: 0; }
 .dl-row:hover { background: #fafbfd; }
 .dl-title { min-width: 0; }
@@ -534,6 +538,7 @@ onUnmounted(() => {
 .cat-site{font-style:normal;font-size:10.5px;color:#9aa0b0;margin-right:2px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mark-btn{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid #d8dbe6;background:#fff;color:#8b90a0}
 .mark-btn.on{background:#eef0ff;border-color:#b9bdf0;color:#4f46e5}
+.link-btn.danger{color:var(--red,#d92d20)}
 @media (max-width: 900px) {
 .dl-head { display: none; }
 }

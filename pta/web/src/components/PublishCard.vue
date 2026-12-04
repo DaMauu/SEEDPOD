@@ -216,4 +216,38 @@ defineEmits(['maps', 'save', 'change'])
 .pub-card .flow-group .set-fields .set-field.pair .pair-item { width: auto !important; flex: 0 0 auto !important; }
 .pub-card .flow-group .set-fields .set-field.pair .pair-item.grow { flex: 1 1 100% !important; min-width: 0; }
 }
+
+@media (max-width: 700px) {
+  .pub-card .flow-group {
+    background: #f8fafc;
+    border: 1px solid #edf0f4;
+    border-radius: 10px;
+    padding: 10px 12px 6px;
+    margin: 0 0 10px;
+  }
+  .pub-card .flow-group:last-child { margin-bottom: 0; }
+  .pub-card .flow-group .flow-ttl { margin-bottom: 6px; }
+  .pub-card .flow-group .set-fields { padding-left: 0; gap: 0; }
+  .pub-card .flow-group .set-fields .set-field {
+    display: flex; flex-direction: column; align-items: stretch;
+    gap: 5px; padding: 7px 0; border-bottom: 1px dashed #e8ecf1;
+  }
+  .pub-card .flow-group .set-fields .set-field:last-child { border-bottom: 0; }
+  .pub-card .flow-group .set-fields .set-field.pair { display: flex; flex-direction: column; gap: 0; padding: 0; }
+  .pub-card .flow-group .set-fields .set-field.pair .pair-item {
+    width: 100% !important; flex: 1 1 100% !important;
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 7px 0; border-bottom: 1px dashed #e8ecf1;
+  }
+  .pub-card .flow-group .set-fields .set-field.pair .pair-item:last-child { border-bottom: 0; }
+  .pub-card .flow-group .set-fields .set-field.pair .pair-item.target,
+  .pub-card .flow-group .set-fields .set-field.pair .pair-item.grow { flex-direction: column; align-items: stretch; }
+  .pub-card .flow-group .set-fields .set-field.pair .pair-item.grow .ctl { width: 100%; }
+  .pub-card .flow-group .set-fields .set-field.pair .pair-item .pair-lbl { flex: 1 1 auto; white-space: normal; }
+  .pub-card .flow-group .set-fields .set-field.pair .pair-item .switch { flex: 0 0 auto; margin-left: auto; }
+  .pub-card .flow-group .set-fields .set-field .lbl { margin: 0; }
+  .pub-card .flow-group .set-fields .set-field .ctl { justify-content: flex-start; width: 100%; }
+  .pub-card .flow-group .set-fields .set-field .ctl > .input,
+  .pub-card .flow-group .set-fields .set-field .ctl > .select { max-width: none; width: 100%; }
+}
 </style>

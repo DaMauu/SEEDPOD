@@ -16,6 +16,8 @@ export function fmtWhen(raw) {
 export function archOf(site) { return ARCH[site.arch] || ARCH['?']; }
 export function archCls(site) { return archOf(site)[0]; }
 export function archLabel(site) { return archOf(site)[1]; }
+const ARCH_SHORT = { np: 'NP', u3d: 'u3d', gz: 'GZ', oth: '其它', unk: '未识别架构' };
+export function archShort(site) { return ARCH_SHORT[archOf(site)[0]] || '未识别架构'; }
 export function dotCls(site) { return site.login === 'ok' ? 'ok' : site.login === 'fail' ? 'bad' : 'idle'; }
 export function loginTxt(site) { return site.login === 'ok' ? '可用' : site.login === 'fail' ? '失效' : '未自检'; }
 export function modeTxt(site) {

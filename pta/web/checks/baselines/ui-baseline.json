@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-04T17:50:40.176Z",
+  "at": "2026-12-04T18:33:25.196Z",
   "files": {
     "App.vue": "a18ba73648de01f0",
     "components/CrawlCard.vue": "9b855b3cf6814038",
     "components/FlowGates.vue": "3f44c71518d518ff",
-    "components/PublishCard.vue": "7b2983f1eee4192c",
+    "components/PublishCard.vue": "2cd179ac92209929",
     "components/QueueFailures.vue": "f442fe6c125a5eb8",
     "components/QueuePreflight.vue": "a2137f2ecbc327b8",
     "components/RuleControl.vue": "9523401e72267cac",
@@ -12,7 +12,7 @@
     "components/ScreenDedupeCard.vue": "252b64d5b1dcd102",
     "components/SiteDetail.vue": "e2f799b0a54e83fe",
     "components/SiteMapModal.vue": "f40fcd6586728036",
-    "components/SitesList.vue": "39ead7aa6311c71a",
+    "components/SitesList.vue": "fbd166deebbae21f",
     "components/SitesModals.vue": "edb19f29bcccb0ff",
     "components/SitesStats.vue": "c414b8fa9052cfed",
     "components/SitesToolbar.vue": "244c88048a074386",
@@ -40,6 +40,6 @@
     "views/Queue.vue": "71d84e6d2552e909",
     "views/Settings.vue": "c1255b0efff8747f",
     "views/Sites.vue": "42472c9bc5639b73",
-    "views/Sources.vue": "fb15d14302ab9403"
+    "views/Sources.vue": "688b90b1e5777a6a"
   }
 }
