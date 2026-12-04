@@ -1,6 +1,6 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-04 15:30（当前 v0.7.857；新窗口先读「当前交接」）
+最后更新：2026-12-04 15:55（当前 v0.7.857；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
@@ -22,6 +22,7 @@
 - 全链路复验发现（2026-12-04）：同一条 105MB 候选再次上传时，目标站返回“该种子已存在”，旧逻辑因“种子已”误判成功并抓了侧栏 `details.php?id=422257`，随后回查失败。已修为明确 `TARGET_EXISTS` 跳过；目标结果/任务/队列都标 `skipped`，不注入 qB、不重复建任务。真实站已用同一条候选复验：任务/队列 `skipped`，未新建目标种。
 - HR 模拟验收（2026-12-04）：不下载真实 HR 种，用模拟 qB 统计验证 1 小时 HR：3599 秒不达标、3600 秒达标；30 分钟保持 `hr`，60 分钟转 `done`。1 小时只存在检查夹具，生产仍按源站解析的 minHours/minRatio。
 - HR 探测（2026-12-04）：按单站 5 次预算，1 次列表 + 4 条近期详情（`917944`、`917507`、`917513`、`917508`）均未发现 HR，列表 tags 也没有 HR。按规则停手，没有继续翻页或换账号。源站 HR 真实长跑仍缺一条 HR 种；需要指定候选或允许后续再探测。catalog/queue/tasks 已清空，flow 恢复电影/剧集 + 原盘，`realPublish=false`。
+- P0-1 真实验收（2026-12-04）：137MB / 25 做种源 → 上传猫测试站 id `2730` → 回查 → 辅种 hash `783f…` → 任务 `done`；队列 `published`、`published` 历史表有记录、catalog `published`；下一轮 publish `created:0`，不再重复建任务。已删除目标种 `2730`、qB 源种/目标种和本地 queue/tasks/catalog/published；flow 恢复电影/剧集 + 原盘，`realPublish=false`，DB 空闲页已回收。
 - P0–P2 批量修复（2026-12-04）：任务引擎发布落账（queue/published/catalog）；全跳过区分已发布与目标站已有；手动发布 `fullPublish` 统一到上传→回查→辅种→落账；任务工厂阻塞 failed/needs_review/done；重试/恢复/needs_review 操作修正；保留清理回收 target/crossseed 和 failed/needs_review；历史表清理；每日上限、并发、taskEngine/autoDupe 默认和配置接口；RunTask 创建即启动；CLI 入口和文档路径修正；DB VACUUM。检查覆盖 task-publish/task-actions/task-factory/torrent-retention/torrent-retention-live/crawl-paging/scheduler/queue-bulk-publish/target/task-run。
 - Docker 真实验收（2026-12-04）：额外 Debian 12 测试机，新建非 root 用户 `dockertest`（docker 组），成功 `docker pull/run hello-world`、`docker pull node:22-alpine`。按原样构建面板镜像在 `COPY pta/web` 失败；修复 `.dockerignore` 后构建成功，但容器启动缺 `web/shared/rule-registry.json`；补 `COPY --from=build .../web/shared` 后重建成功，`/api/health` 200、登录成功、`/api/dev` 正常。测试面板容器/镜像/数据已清理，基础镜像和 `dockertest` 用户保留；测试机保留 Docker。
 - 默认整轮真实验收（2026-12-04）：只让猫主站到期，`/api/scheduler/run` 默认步骤 102 秒返回；crawl 1 页 added 5 → screen 5 选 1 → dedupe 1 → review ready 1 → publish `realPublish off` 跳过。catalog/queue/tasks 已清空，crawl-state 已恢复。
