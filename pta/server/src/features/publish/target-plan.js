@@ -197,6 +197,15 @@ function CreatePublishPlan(deps) {
     const REQUIRED = ['type', 'source_sel', 'team_sel', 'standard_sel', 'codec_sel', 'audiocodec_sel', 'medium_sel'];
     const defaults = (t.form && t.form.defaults) || {};
     const selects = (t.form && t.form.selects) || {};
+    /* Unit3D 的数字分辨率下拉：源没有 resolutionId 时按分辨率文本匹配选项标签 */
+    Object.keys(t.upload.fields || {}).forEach(function (k) {
+      if (fields[k] !== undefined) return;
+      if (String(t.upload.fields[k] || '').indexOf('{resolutionId}') < 0 || !v.resolution) return;
+      const opts = selects[k] || [];
+      const want = String(v.resolution).trim().toLowerCase();
+      const hit = opts.filter(function (o) { return String(o.label || '').trim().toLowerCase().indexOf(want) === 0; })[0];
+      if (hit) { fields[k] = String(hit.value); notes.push(k); }
+    });
     REQUIRED.forEach(function (k) {
       if (k === 'type' && categoryUnsupported) { delete fields.type; return; }
       const opts = selects[k];

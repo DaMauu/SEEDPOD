@@ -375,6 +375,20 @@ async function runUpload(C) {
     need((gp.body.data.warnings || []).includes('目标站没有 cookie'), 'Gazelle 无 cookie 没提示');
   });
 
+  await check('UNIT3D resolution_id 按分辨率标签补数字 ID', async function () {
+    const add = await json(BASE + '/api/queue', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'UNIT3D Res 2024 2160p', targetSite: 'unit3d-fields.example', status: 'approved', cat: 'movie', res: '2160p', size: '20 GB' })
+    });
+    need(add.status === 200 && add.body.ok, '建分辨率测试队列失败');
+    const p = await json(BASE + '/api/targets/unit3d-fields.example/plan', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ queueId: add.body.data.id })
+    });
+    need(p.status === 200 && p.body.ok, '分辨率计划失败：' + JSON.stringify(p.body && p.body.error));
+    need(p.body.data.fields.resolution_id === '2', 'resolution_id 没补成 2：' + JSON.stringify(p.body.data.fields));
+    await json(BASE + '/api/queue/' + encodeURIComponent(add.body.data.id), { method: 'DELETE' });
+  });
+
   await check('UNIT3D 多种字段名识别 BDInfo/MediaInfo', async function () {
     const add = await json(BASE + '/api/queue', {
       method: 'POST', headers: { 'content-type': 'application/json' },
