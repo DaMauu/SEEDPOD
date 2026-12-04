@@ -49,9 +49,10 @@ function CreatePublishPlan(deps) {
   }
 
   function vars(item) {
-    const res = String(item.res || '');
-    const size = String(item.size || '');
     const title = String(item.title || '');
+    const resTitle = /\b(4320p|2160p|1080p|1080i|720p|576p|576i|480p|480i)\b/i.exec(title);
+    const res = String(item.res || (resTitle ? resTitle[1] : ''));
+    const size = String(item.size || '');
     const se = /(?:^|[\s._-])S(\d{1,2})[\s._-]*E(\d{1,3})(?:[\s._-]|$)/i.exec(title);
     const season = item.season !== undefined && item.season !== '' ? String(item.season) : (se ? String(Number(se[1])) : '');
     const episode = item.episode !== undefined && item.episode !== '' ? String(item.episode) : (se ? String(Number(se[2])) : '');
