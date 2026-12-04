@@ -1,5 +1,11 @@
 # 更新日志
 
+## v0.7.870 · 2026-12-04
+
+### Unit3D 成功跳转规范化
+- 上传成功跳转 `/torrents/download_check/<id>` 时，详情地址规范成 `/torrents/<id>`，队列和 UI 不再显示检查页地址。
+- target-submit 检查 9/9，新增 download_check 跳转用例。
+
 ## v0.7.869 · 2026-12-04
 
 ### 分辨率从标题兜底

@@ -38,6 +38,7 @@ const server = http.createServer(function (req, res) {
       res.writeHead(302, { location: '/upload.php' }); res.end(); return;
     }
     if (req.url === '/takeupload-evil') { res.writeHead(302, { location: 'http://evil.example/details.php?id=1' }); res.end(); return; }
+    if (req.url === '/takeupload-check') { res.writeHead(302, { location: '/torrents/download_check/7306' }); res.end(); return; }
     if (req.url === '/details.php?id=1') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(detailHtml); return; }
     if (req.url === '/details-redirect') { res.writeHead(302, { location: 'http://evil.example/details.php?id=1' }); res.end(); return; }
     res.writeHead(404); res.end('missing');
@@ -108,6 +109,14 @@ function makeClient() {
       need(body.indexOf('form-name') < 0, '现场文本字段覆盖了计划字段');
       need(calls[0].referer === base + '/upload.php', '提交没带上传页 Referer：' + calls[0].referer);
       need(calls[0].origin === base, '提交没带目标站 Origin：' + calls[0].origin);
+    });
+
+    await check('Unit3D download_check 跳转规范成详情地址', async function () {
+      planUrl = base + '/takeupload-check';
+      calls.length = 0;
+      const r = await submit.submit('127.0.0.1', item, torrent, { dryRun: false });
+      need(r.ok && r.data.sent === true, '提交失败：' + JSON.stringify(r));
+      need(new URL(r.data.detailsUrl).pathname === '/torrents/7306', '详情地址没规范化：' + r.data.detailsUrl);
     });
 
     await check('退回上传页时读取字段级校验错误', async function () {

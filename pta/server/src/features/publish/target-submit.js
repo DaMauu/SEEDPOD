@@ -285,8 +285,13 @@ function makeSubmit(deps) {
     }
     const successText = /上传成功|发布成功|种子已(?:成功)?(?:发布|上传)|发布完成|success(?:fully)?\s+(?:uploaded|posted)|torrent\s+(?:uploaded|created)/i.test(text);
     const whereRaw = location || (successText ? detailsFrom(text, origin) : '') || '';
-    const where = /^https?:\/\//i.test(whereRaw) ? whereRaw
+    let where = /^https?:\/\//i.test(whereRaw) ? whereRaw
       : (function () { try { return new URL(whereRaw, origin + '/').toString(); } catch (e) { return ''; } })();
+    /* Unit3D 成功后会跳到 /torrents/download_check/<id>，规范化成详情地址 */
+    const checkId = /\/torrents\/download_check\/(\d+)/i.exec(where || '');
+    if (checkId) {
+      try { where = new URL('/torrents/' + checkId[1], origin + '/').toString(); } catch (e) { /* 保留原地址 */ }
+    }
     const wherePath = (function () { try { return new URL(where).pathname; } catch (e) { return ''; } })();
     /* 校验失败时 Laravel 会 302 回上传页；这不是成功 */
     if (res.status >= 300 && res.status < 400 && formPath && wherePath && wherePath === formPath) {
