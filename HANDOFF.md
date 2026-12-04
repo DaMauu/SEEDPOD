@@ -1,6 +1,6 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-04 21:15（当前 v0.7.872；新窗口先读「当前交接」）
+最后更新：2026-12-04 21:35（当前 v0.7.872；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
@@ -24,7 +24,8 @@
 - HR 探测（2026-12-04）：按单站 5 次预算，1 次列表 + 4 条近期详情（`917944`、`917507`、`917513`、`917508`）均未发现 HR，列表 tags 也没有 HR。按规则停手，没有继续翻页或换账号。源站 HR 真实长跑仍缺一条 HR 种；需要指定候选或允许后续再探测。catalog/queue/tasks 已清空，flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 调度配置（2026-12-04）：调度保持 `on=false`（不擅自无人值守），间隔改回 60 分钟；`test.pterclub.net` 停用为抓取来源，但仍保留为目标站；启用来源只剩 `52pt.site`、`pterclub.net`。
 - Docker 0.7.860 最终验收（2026-12-04）：额外测试机重建含多目标/非视频代码的镜像成功；health 200、登录成功、`/api/dev` 版本 0.7.860；测试容器/镜像/数据已清理，临时 SSH key 已删除。
-- 自动发布目标（2026-12-04）：新增 `publishTargets`，送审自动写入 `targetSite` + `targets`，任务引擎按多目标发布；为空回退 `targetHost`。加 `publish-targets` 检查 2/2。
+- 自动发布目标（2026-12-04）：新增 `publishTargets`，送审自动写入 `targetSite` + `targets`，任务引擎按多目标发布；为空回退 `targetHost`。加 `publish-targets` 检查 2/2。线上已设 `publishTargets=["test.pterclub.net","darkland.top"]`、`targetHost=test.pterclub.net`；现有 23 条 pending 队列已回填为这两个目标，原 `targetSite` 保留在 `targetSiteBeforeAuto`。
+- 自动发布开关（2026-12-04）：`realPublish=false`、调度 `on=false`；目标已自动带两个测试站，真正无人值守发布还需打开这两个开关。
 - 额外测试站（2026-12-04）：新增 `testTargets` 配置，darkland 作为测试站保留；`testOnly=true` 时也能出现在目标列表，任务引擎和手动上传按测试站放行。配置 API 已支持保存，run.sh 加 `test-hosts` 检查。
 - 真实多目标验收（2026-12-04）：106MB 剧集源上传到猫测试站（id `2732`）和 darkland（id `7306`）；两边回查 `verified:true`，辅种 hash 分别为 `31cb…`、`78bd…`，均 `stalledUP`；队列 `published`、published 历史、catalog 正常。验证了 Unit3D CSRF、cookie 轮换、字段校验错误、分辨率从标题兜底、分类映射。测试后两个目标种都已删除并回查 404；qB 源种/两个辅种种已删，队列/词条/任务/发布历史清零，flow 恢复电影/剧集 + 原盘，`realPublish=false`、`testOnly=true`、`allowMainTarget=false`。
 - 额外测试站（2026-12-04）：`testTargets=[darkland.top]`；`testOnly=true` 时目标列表只显示 darkland 和猫测试站，darkland `ready:true`。真实上传仍受 `realPublish=false` 和调度关闭约束；确认它是测试站后按测试站放行。
