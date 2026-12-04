@@ -119,7 +119,7 @@
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/api/config` | 系统与用户配置 |
-| PATCH | `/api/config/user` | 改用户配置；`testTargets` 可加额外测试目标站 host 数组 |
+| PATCH | `/api/config/user` | 改用户配置；`testTargets` 加额外测试站，`publishTargets` 设自动发布目标列表 |
 
 | GET/PUT | `/api/flow` | 流程规则 |
 | GET | `/api/downloaders` | 下载器列表 |

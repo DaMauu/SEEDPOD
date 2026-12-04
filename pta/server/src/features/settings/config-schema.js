@@ -8,7 +8,7 @@ const BOOL_KEYS = ['realCrawl', 'realPublish', 'realImages', 'autoDupe', 'detail
 const DEFAULTS = {
   runMode: 'test', listInterval: 10, interval: 60, windowMinutes: 60, maxPerWindow: 20,
   dailySite: 20, dailyAll: 100, breaker: 3, autoDupe: true, realCrawl: false, realPublish: false, realImages: false,
-  detail: true, testOnly: true, taskEngine: true, allowMainTarget: false, testTargets: [], retryMax: 2, retryBackoffMin: 15, targetHost: '', concurrency: 1
+  detail: true, testOnly: true, taskEngine: true, allowMainTarget: false, testTargets: [], publishTargets: [], retryMax: 2, retryBackoffMin: 15, targetHost: '', concurrency: 1
 };
 
 /* 额外测试站：去协议/路径、小写、去重；只接受 host 形状，最多 20 个 */
@@ -49,6 +49,9 @@ function migrate(raw) {
   }
   if (out.testTargets !== undefined) {
     out.testTargets = normalizeTargets(out.testTargets);
+  }
+  if (out.publishTargets !== undefined) {
+    out.publishTargets = normalizeTargets(out.publishTargets);
   }
   out.schemaVersion = SCHEMA_VERSION;
   return out;

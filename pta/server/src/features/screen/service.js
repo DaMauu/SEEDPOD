@@ -165,14 +165,20 @@ function FilterAndQueueCatalog(ctx, opts) {
       skipped++;
       continue;
     }
-    let defaultTarget = '';
+    let defaultTargets = [];
     try {
       const cfgRow = one("SELECT v FROM meta WHERE k = 'config'");
       const cfg = JSON.parse(cfgRow ? cfgRow.v : 'null') || {};
-      defaultTarget = String(cfg.targetHost || '').toLowerCase();
-    } catch (e) { defaultTarget = ''; }
+      const list = Array.isArray(cfg.publishTargets) && cfg.publishTargets.length
+        ? cfg.publishTargets
+        : (cfg.targetHost ? [cfg.targetHost] : []);
+      list.forEach(function (h) {
+        const v = String(h || '').trim().toLowerCase();
+        if (v && defaultTargets.indexOf(v) < 0) defaultTargets.push(v);
+      });
+    } catch (e) { defaultTargets = []; }
     const item = { id: 'q_' + String(++seq).padStart(4, '0'), status: 'pending', createdAt: now(), title: title,
-      targetSite: defaultTarget,
+      targetSite: defaultTargets[0] || '', targets: defaultTargets.slice(),
       cat: String(ci.label || it.SearchCategoryName || parsed.SearchCategoryName || it.category || parsed.category || '').slice(0, 60),
       SearchCategoryName: String(ci.label || it.SearchCategoryName || parsed.SearchCategoryName || '').slice(0, 60),
       SearchCategoryId: String(it.cat || '').slice(0, 20),
