@@ -90,7 +90,7 @@ async function main() {
         verify: { path: '/torrents.php?search={title}' }, SearchCategoryMap: { '电影': '401' } },
       'unit3d.example': { engine: 'unit3d', base: 'http://127.0.0.1:' + mockPort },
       'unit3d-fields.example': { engine: 'unit3d', base: 'http://127.0.0.1:' + mockPort,
-        upload: { path: '/torrents/create', fields: { name: '{title}', description: '{description}', disc_info: '', media_info: '', resolution_id: '{resolutionId}' } },
+        upload: { path: '/torrents/create', fields: { name: '{title}', description: '{description}', disc_info: '', media_info: '', resolution_id: '{resolutionId}', season_number: '{season}', episode_number: '{episode}' } },
         form: { selects: { resolution_id: [{ value: '2', label: '2160p' }, { value: '3', label: '1080p' }] } },
         verify: { path: '/torrents?search={title}' }, SearchCategoryMap: { 'movie': '1' } },
       'gazelle.example': { engine: 'gazelle', base: 'http://127.0.0.1:' + mockPort },

@@ -375,6 +375,21 @@ async function runUpload(C) {
     need((gp.body.data.warnings || []).includes('目标站没有 cookie'), 'Gazelle 无 cookie 没提示');
   });
 
+  await check('UNIT3D 从标题补季/集号', async function () {
+    const add = await json(BASE + '/api/queue', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'UNIT3D Season 2024 S02E07 1080p', targetSite: 'unit3d-fields.example', status: 'approved', cat: 'tv', res: '1080p', size: '2 GB' })
+    });
+    need(add.status === 200 && add.body.ok, '建季集测试队列失败');
+    const p = await json(BASE + '/api/targets/unit3d-fields.example/plan', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ queueId: add.body.data.id })
+    });
+    need(p.status === 200 && p.body.ok, '季集计划失败：' + JSON.stringify(p.body && p.body.error));
+    const f = p.body.data.fields;
+    need(f.season_number === '2' && f.episode_number === '7', '季集号没补对：' + JSON.stringify({ season: f.season_number, episode: f.episode_number }));
+    await json(BASE + '/api/queue/' + encodeURIComponent(add.body.data.id), { method: 'DELETE' });
+  });
+
   await check('UNIT3D resolution_id 按分辨率标签补数字 ID', async function () {
     const add = await json(BASE + '/api/queue', {
       method: 'POST', headers: { 'content-type': 'application/json' },

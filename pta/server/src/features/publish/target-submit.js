@@ -136,6 +136,23 @@ function makeSubmit(deps) {
     try { return new URL(u, base + '/').toString(); } catch (e) { return ''; }
   }
 
+  /* 从退回的上传页里提取一句可读错误；不打印整页。 */
+  function uploadErrorOf(html) {
+    const block = /<(?:div|span|p)[^>]*class=["'][^"']*(?:alert-danger|invalid-feedback|text-danger|error)[^"']*["'][^>]*>([\s\S]{1,500}?)<\/(?:div|span|p)>/i.exec(String(html || ''));
+    if (block) return textOf(block[1]).slice(0, 220);
+    const text = textOf(html);
+    const m = /(The\s+[^<]{1,120}\s+(?:field is required|must be|is invalid)[^<]{0,100}|[^<]{0,100}(?:必填|无效|不能为空)[^<]{0,100})/i.exec(text);
+    return m ? String(m[1]).trim().slice(0, 220) : '';
+  }
+  async function readFormErrors(url, cookie) {
+    if (!url) return '';
+    try {
+      const g = await fetch(url, { method: 'GET', headers: { cookie: cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' }, redirect: 'manual', signal: AbortSignal.timeout(15000) });
+      const html = await g.text().catch(function () { return ''; });
+      return uploadErrorOf(html);
+    } catch (e) { return ''; }
+  }
+
   async function submit(host, item, buf, opts) {
 
     const gate = await throttle(host, 'write');
@@ -161,6 +178,10 @@ function makeSubmit(deps) {
     let csrf = '';
     let freshCookies = [];
     let freshOk = false;
+    let formPath = String((p.data && p.data.formPath) || '');
+    let mergedCookie = c.cookie;
+    const dynamicKey = function (k) { return /^(?:hash|token|csrf|authenticity|torrent|nfo|action|submit|form|_token)$/i.test(String(k)) || /token|csrf|authenticity/i.test(String(k)); };
+    const planFields = p.data.fields || {};
     if (typeof detectUploadForm === 'function') {
       try {
         const fresh = await detectUploadForm(host);
@@ -172,14 +193,21 @@ function makeSubmit(deps) {
             try { submitUrl = new URL(fresh.data.path, p.data.url).toString(); } catch (e) { /* 保留计划地址 */ }
           }
           if (fresh.data.formPath) {
+            formPath = String(fresh.data.formPath);
             try { refererUrl = new URL(fresh.data.formPath, p.data.url).toString(); } catch (e) { refererUrl = ''; }
           }
           (fresh.data.fields || []).forEach(function (f) {
             if (!f || !f.name || f.type === 'file' || f.name === p.data.fileField) return;
             const type = String(f.type || '').toLowerCase();
+            const planned = planFields[f.name] !== undefined;
             if (type === 'checkbox' || type === 'radio') {
+              /* 标签类勾选项照旧带上；外部 ID/存在标记没有真实 ID 时不带 0 值 */
               if (f.checked !== true) return;
-            } else if (type !== 'hidden') {
+              if (!planned && /exists_on_|^(?:tmdb|imdb|tvdb|mal|igdb)(?:_|$)/i.test(f.name)) return;
+            } else if (type === 'hidden') {
+              /* 隐藏字段只保留 CSRF/token 类，或计划自己提供了值；其它 0 值外部 ID 不带 */
+              if (!dynamicKey(f.name) && !planned) return;
+            } else {
               return;
             }
             if (f.value !== undefined && f.value !== '') fields[f.name] = f.value;
@@ -187,7 +215,6 @@ function makeSubmit(deps) {
         }
       } catch (e) { freshOk = false; }
     }
-    const dynamicKey = function (k) { return /^(?:hash|token|csrf|authenticity|torrent|nfo|action|submit|form)$/i.test(String(k)) || /token|csrf|authenticity/i.test(String(k)); };
     Object.keys(p.data.fields || {}).forEach(function (k) {
       if (freshOk && dynamicKey(k) && fields[k] !== undefined) return;
       fields[k] = p.data.fields[k];
@@ -203,7 +230,7 @@ function makeSubmit(deps) {
     if (!submitGate.ok) return { ok: false, code: 'DNS_BLOCKED', message: submitGate.err, http: 422 };
     let res;
     try {
-      const mergedCookie = mergeCookies(c.cookie, freshCookies);
+      mergedCookie = mergeCookies(c.cookie, freshCookies);
       const headers = { cookie: mergedCookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' };
       if (refererUrl) headers.referer = refererUrl;
       /* Laravel/Unit3D 有的版本同时校验 meta CSRF 头；隐藏 _token 已在字段里。
@@ -237,6 +264,23 @@ function makeSubmit(deps) {
     const whereRaw = location || (successText ? detailsFrom(text, origin) : '') || '';
     const where = /^https?:\/\//i.test(whereRaw) ? whereRaw
       : (function () { try { return new URL(whereRaw, origin + '/').toString(); } catch (e) { return ''; } })();
+    const wherePath = (function () { try { return new URL(where).pathname; } catch (e) { return ''; } })();
+    /* 校验失败时 Laravel 会 302 回上传页；这不是成功 */
+    if (res.status >= 300 && res.status < 400 && formPath && wherePath && wherePath === formPath) {
+      const hint = await readFormErrors(where, mergedCookie);
+      return { ok: false, code: 'UPLOAD_REJECTED',
+        message: '目标站退回上传页：' + (hint || '表单校验失败，检查必填分类/季集/外部 ID'),
+        http: 502, data: { status: res.status, locationPath: wherePath, responseHint: hint } };
+    }
+    /* 200 但页面还是上传表单，也说明没接受 */
+    const hasUploadForm = /<input[^>]+type=["']file["'][^>]*name=["']torrent["']/i.test(text) ||
+      /<form[^>]+action=["'][^"']*(?:\/torrents\/create|\/upload\/\d+)/i.test(text);
+    if (res.status === 200 && hasUploadForm) {
+      const hint = uploadErrorOf(text);
+      return { ok: false, code: 'UPLOAD_REJECTED',
+        message: '目标站没接受上传：' + (hint || '上传页仍在，通常是表单校验失败'),
+        http: 502, data: { status: res.status, responseHint: hint } };
+    }
     if (where && !sameSiteUrl(host, submitUrl, where)) {
       return { ok: false, code: 'UPLOAD_REDIRECTED', message: '提交跳转到外部域名，停止', http: 502, data: { status: res.status } };
     }

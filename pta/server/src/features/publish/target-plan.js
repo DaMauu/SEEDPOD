@@ -51,7 +51,13 @@ function CreatePublishPlan(deps) {
   function vars(item) {
     const res = String(item.res || '');
     const size = String(item.size || '');
+    const title = String(item.title || '');
+    const se = /(?:^|[\s._-])S(\d{1,2})[\s._-]*E(\d{1,3})(?:[\s._-]|$)/i.exec(title);
+    const season = item.season !== undefined && item.season !== '' ? String(item.season) : (se ? String(Number(se[1])) : '');
+    const episode = item.episode !== undefined && item.episode !== '' ? String(item.episode) : (se ? String(Number(se[2])) : '');
     return {
+      season: season,
+      episode: episode,
       tags: tagList(item).join(','),
       title: String(item.title || '').replace(/\s+/g, ' ').trim(),
       subtitle: composeSubtitle(item),
@@ -274,6 +280,7 @@ function CreatePublishPlan(deps) {
     if (!t.verify.path) warnings.push('目标站没有回查地址');
     return { ok: true, data: {
       host: t.host, engine: t.engine, url: t.base + t.upload.path, method: 'POST',
+      formPath: t.upload.formPath || t.upload.path,
       fileField: t.upload.fileField, fields: fields,
       tags: tags, tagFields: tagFields, labels: labels,
       autoActions: (function () {
