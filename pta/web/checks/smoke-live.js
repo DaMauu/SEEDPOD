@@ -514,7 +514,11 @@ async function main() {
       body: JSON.stringify({ ok: true, data: { ok: true, provider: 'smoke', cnSubtitle: '冒烟中文名 | 导演:测试', data: { title: '冒烟中文名', overview: '冒烟简介' } } })
     }));
     await page.getByRole('button', { name: '查资料' }).click();
-    await page.waitForTimeout(350);
+    /* 输入框先填、metaMsg 在保存后才更新；固定 350ms 在负载高时会漏，改成等提示 */
+    await page.waitForFunction(() => {
+      const el = document.querySelector('.qd-meta-msg')
+      return !!el && /已更新 副标题 \/ 简介/.test(el.textContent || '')
+    }, null, { timeout: 3000 });
     need((await page.locator('.qd-pubinfo input.input').nth(1).inputValue()) === '冒烟中文名 | 导演:测试', '查资料没拼副标题');
     need((await page.locator('.qd-pubinfo textarea').inputValue()) === '冒烟简介', '查资料没填简介');
     need(/已更新 副标题 \/ 简介/.test(await page.locator('.qd-meta-msg').innerText()), '查资料没显示结果');
