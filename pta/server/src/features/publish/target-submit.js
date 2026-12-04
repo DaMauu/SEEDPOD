@@ -5,6 +5,28 @@ const urlGuard = require('../../infra/url-guard');
 const { fetchPage } = require('../../infra/fetch-page');
 
 /* 来源种子下载地址必须落在来源站（含子域）或其 base 域，避免把 cookie 带到外部 host */
+/* 把 GET 上传页下发的新 cookie 合并进提交请求；Laravel 会轮换 session/XSRF。 */
+function mergeCookies(base, setCookies) {
+  const jar = {};
+  const add = function (pair) {
+    const s = String(pair || '').trim();
+    const i = s.indexOf('=');
+    if (i <= 0) return;
+    const k = s.slice(0, i).trim();
+    const v = s.slice(i + 1).trim();
+    if (k) jar[k] = v;
+  };
+  String(base || '').split(';').forEach(add);
+  (Array.isArray(setCookies) ? setCookies : []).forEach(function (line) {
+    add(String(line || '').split(';')[0]);
+  });
+  return Object.keys(jar).map(function (k) { return k + '=' + jar[k]; }).join('; ');
+}
+function cookieValue(cookie, name) {
+  const m = new RegExp('(?:^|;\\s*)' + name + '=([^;]*)').exec(String(cookie || ''));
+  return m ? m[1] : '';
+}
+
 function sameSiteUrl(site, base, raw) {
   let u;
   try { u = new URL(String(raw || ''), base ? String(base).replace(/\/+$/, '') + '/' : undefined); }
@@ -137,6 +159,7 @@ function makeSubmit(deps) {
     let submitUrl = p.data.url;
     let refererUrl = '';
     let csrf = '';
+    let freshCookies = [];
     let freshOk = false;
     if (typeof detectUploadForm === 'function') {
       try {
@@ -144,6 +167,7 @@ function makeSubmit(deps) {
         if (fresh && fresh.ok && fresh.data) {
           freshOk = true;
           if (fresh.data.csrf) csrf = String(fresh.data.csrf);
+          if (Array.isArray(fresh.data.setCookies)) freshCookies = fresh.data.setCookies;
           if (fresh.data.path) {
             try { submitUrl = new URL(fresh.data.path, p.data.url).toString(); } catch (e) { /* 保留计划地址 */ }
           }
@@ -179,10 +203,15 @@ function makeSubmit(deps) {
     if (!submitGate.ok) return { ok: false, code: 'DNS_BLOCKED', message: submitGate.err, http: 422 };
     let res;
     try {
-      const headers = { cookie: c.cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' };
+      const mergedCookie = mergeCookies(c.cookie, freshCookies);
+      const headers = { cookie: mergedCookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' };
       if (refererUrl) headers.referer = refererUrl;
-      /* Laravel/Unit3D 有的版本同时校验 meta CSRF 头；隐藏 _token 已在字段里 */
-      if (csrf) { headers['x-csrf-token'] = csrf; headers['x-xsrf-token'] = csrf; }
+      /* Laravel/Unit3D 有的版本同时校验 meta CSRF 头；隐藏 _token 已在字段里。
+         XSRF cookie 是新下发的，优先用它的解码值，避免和旧 session 对不上。 */
+      const xsrf = (function () { try { return decodeURIComponent(cookieValue(mergedCookie, 'XSRF-TOKEN')); } catch (e) { return cookieValue(mergedCookie, 'XSRF-TOKEN'); } })();
+      if (xsrf) headers['x-xsrf-token'] = xsrf;
+      else if (csrf) headers['x-xsrf-token'] = csrf;
+      if (csrf) headers['x-csrf-token'] = csrf;
       try { headers.origin = new URL(submitUrl).origin; } catch (e) { /* 没有 origin 也不挡提交 */ }
       res = await fetch(submitUrl, {
         method: 'POST', headers: headers,

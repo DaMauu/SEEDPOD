@@ -271,6 +271,7 @@ function CreateTargetSitePages(deps) {
         return { ok: false, code: 'LOGIN_REQUIRED', message: '上传页看起来是登录页，cookie 可能已失效', http: 401 };
       }
       const csrfMeta = /<meta[^>]+name=["']csrf-token["'][^>]*content=["']([^"']+)["']/i.exec(html);
+      const setCookies = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : (res.headers.get('set-cookie') ? [res.headers.get('set-cookie')] : []);
       const forms = form.parse(html);
       if (!forms.length) {
         return { ok: false, code: 'NO_FORM', message: '上传页正常返回但没有表单：账号可能没有上传权限，或站点暂未开放上传；引擎默认字段仍可用', http: 422 };
@@ -278,7 +279,7 @@ function CreateTargetSitePages(deps) {
       const withFile = forms.filter(function (x) { return !!x.fileField; })
         .sort(function (a, b) { return (b.fields || []).length - (a.fields || []).length; });
       const f = withFile[0] || forms.slice().sort(function (a, b) { return (b.fields || []).length - (a.fields || []).length; })[0];
-      return { ok: true, data: { url: url, path: formActionPath(f.action, t.base, formPath), formPath: formPath, formCount: forms.length, fileField: f.fileField || '', fields: f.fields, forms: forms, csrf: csrfMeta ? csrfMeta[1] : '' } };
+      return { ok: true, data: { url: url, path: formActionPath(f.action, t.base, formPath), formPath: formPath, formCount: forms.length, fileField: f.fileField || '', fields: f.fields, forms: forms, csrf: csrfMeta ? csrfMeta[1] : '', setCookies: setCookies } };
     }
     return { ok: false, code: 'NO_FORM', message: '默认和备用上传页路径都没找到表单；先确认站点上传页路径', http: 422 };
   }

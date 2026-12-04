@@ -190,7 +190,10 @@ module.exports = function (app, ctx) {
     const r = await target.detectUploadForm(host);
     if (r.code !== 'NO_COOKIE' && r.code !== 'NO_TARGET_DEF') DETECT_AT.set(host, Date.now());
     if (!r.ok) return bad(reply, r.code, r.message, r.http || 400);
-    return ok(reply, r.data);
+    /* setCookies 是上传页下发的会话 cookie，只给提交流程用，不回给前端 */
+    const data = Object.assign({}, r.data || {});
+    delete data.setCookies;
+    return ok(reply, data);
   });
 
   /* 源资源标题：发布 name 用源种原名；这里提供回填接口（规则：源资源标题） */

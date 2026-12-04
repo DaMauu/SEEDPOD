@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.7.866 · 2026-12-04
+
+### Unit3D 提交沿用上传页新会话
+- 上传页 GET 下发的 `Set-Cookie` 会合并进 POST，使用新的 session/XSRF cookie，修复 Laravel 419。
+- `X-XSRF-TOKEN` 优先用新 cookie 的解码值，`X-CSRF-TOKEN` 仍用 meta token。
+- 上传页识别接口不回传会话 cookie；mock 夹具强制校验新 cookie，target 检查 52/52。
+
 ## v0.7.865 · 2026-12-04
 
 ### Unit3D CSRF 提交与多目标部分失败

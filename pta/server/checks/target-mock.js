@@ -52,7 +52,7 @@ function startMock(hash, torrentBuf, state, hits, root) {
     const u = new URL(req.url, 'http://127.0.0.1');
     if (req.method === 'POST' && u.pathname === '/takeupload.php') {
       /* 模拟 Laravel/Unit3D：meta CSRF 头缺失就 419，防止提交代码回退成裸字段 */
-      if (req.headers['x-csrf-token'] !== 'fixture-csrf-token') {
+      if (req.headers['x-csrf-token'] !== 'fixture-csrf-token' || !/fixture_session=new/.test(String(req.headers.cookie || ''))) {
         res.writeHead(419, { 'content-type': 'text/html' });
         res.end('<html><body>Page Expired</body></html>');
         return;
@@ -138,6 +138,8 @@ function startMock(hash, torrentBuf, state, hits, root) {
     }
     if (req.method === 'GET' && u.pathname === '/upload-form') {
       const html = fs.readFileSync(path.join(root, 'server', 'fixtures', 'upload-form.html'), 'utf8');
+      /* 模拟 Laravel 轮换 session：POST 必须带上这次 GET 下发的 cookie */
+      res.setHeader('set-cookie', 'fixture_session=new; Path=/');
       res.writeHead(200, { 'content-type': 'text/html' });
       res.end(html);
       return;
