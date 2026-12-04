@@ -63,7 +63,8 @@ function titleOf(t) {
 function metaOf(t) {
   const d = t.data || {}
   if (t.type === 'publish') {
-    const base = [d.targetHost || t.targetHost, d.sourceSite || t.site].filter(Boolean).join(' · ')
+    const hosts = (Array.isArray(d.targetHosts) && d.targetHosts.length ? d.targetHosts : [d.targetHost || t.targetHost]).filter(Boolean)
+    const base = [hosts.join('、'), d.sourceSite || t.site].filter(Boolean).join(' · ')
     if (t.state === 'hr') {
       const rule = d.hr || {}
       const stats = rule.stats || {}

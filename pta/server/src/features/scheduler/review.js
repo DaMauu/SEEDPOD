@@ -100,11 +100,14 @@ function makeReviewPhase(deps) {
           if (srcImgs.some(function (u) { return text.indexOf(u) < 0; })) missing.push('截图未保留');
         }
         if (yearOn && video && d.year && d.meta && d.meta.year && Number(d.meta.year) > Number(d.year) + 2) missing.push('年份不一致');
-        const t0 = (p.targets || [])[0] || null;
-        if (!t0 || !t0.target) missing.push('目标站未就绪');
+        const preparedTargets = Array.isArray(p.targets) ? p.targets : [];
+        if (!preparedTargets.length) missing.push('目标站未就绪');
         else {
-          if (!t0.target.fields || !t0.target.fields.type) missing.push('分类映射');
-          if (t0.target.ready === false) missing.push('目标站未就绪');
+          preparedTargets.forEach(function (t) {
+            if (!t || !t.target) { missing.push('目标站未就绪'); return; }
+            if (!t.target.fields || !t.target.fields.type) missing.push('分类映射');
+            if (t.target.ready === false) missing.push('目标站未就绪');
+          });
         }
         d.review = { at: new Date().toISOString(), ok: missing.length === 0, missing: missing };
         let status = cur ? cur.status : row.status;

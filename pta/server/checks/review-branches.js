@@ -73,6 +73,30 @@ function ctxWith(allow) {
       db.prepare("DELETE FROM queue WHERE id = 'q_soft'").run();
     });
 
+    await check('多目标任务：任一目标未就绪就 hold', async function () {
+      put(ready({ id: 'q_multi_hold', prepared: { targets: [
+        { host: 'a.example', target: { fields: { type: '401' }, ready: true } },
+        { host: 'b.example', target: null }
+      ], media: { kind: 'bdinfo' }, shots: 1 } }));
+      const r = await phase()({ want: function () { return true; }, batch: 5, ctx: ctxWith(true) });
+      need(r.checked === 1 && r.hold === 1 && r.ready === 0, '多目标缺项没拦住：' + JSON.stringify(r));
+      const d = read('q_multi_hold');
+      need(d.review && d.review.ok === false && d.review.missing.indexOf('目标站未就绪') >= 0, '多目标缺项没记录：' + JSON.stringify(d.review));
+      db.prepare("DELETE FROM queue WHERE id = 'q_multi_hold'").run();
+    });
+
+    await check('多目标任务：全部就绪可批准', async function () {
+      put(ready({ id: 'q_multi_ok', prepared: { targets: [
+        { host: 'a.example', target: { fields: { type: '401' }, ready: true } },
+        { host: 'b.example', target: { fields: { type: '404' }, ready: true } }
+      ], media: { kind: 'bdinfo' }, shots: 1 } }));
+      const r = await phase()({ want: function () { return true; }, batch: 5, ctx: ctxWith(true) });
+      need(r.checked === 1 && r.ready === 1 && r.hold === 0, '多目标齐全没批准：' + JSON.stringify(r));
+      const d = read('q_multi_ok');
+      need(d.review.ok === true, '多目标 review 没通过：' + JSON.stringify(d.review));
+      db.prepare("DELETE FROM queue WHERE id = 'q_multi_ok'").run();
+    });
+
     await check('齐全 + realPublish 开：自动批准', async function () {
       put(ready({ id: 'q_ok' }));
       const r = await phase()({ want: function () { return true; }, batch: 5, ctx: ctxWith(true) });

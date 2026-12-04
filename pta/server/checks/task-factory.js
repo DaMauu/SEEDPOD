@@ -48,6 +48,15 @@ check('failed/needs_review/done 任务阻塞重复创建', function () {
   need(out.created.length === 0 && out.reasons.DUPLICATE_TASK === 1, 'failed 任务没阻塞：' + JSON.stringify(out));
 });
 
+check('多目标队列只建一个任务，data 带全部 targetHosts', function () {
+  row('q_multi', 'pending', { title: 'Multi Target 2024', targetSite: 'a.example', targets: ['b.example'], review: { ok: true, missing: [] },
+    prepared: { targets: [{ host: 'a.example', target: { ready: true, fields: { type: '401' } } }, { host: 'b.example', target: { ready: true, fields: { type: '404' } } }] } });
+  const out = CreatePublishTasksFromQueue(ctx, { limit: 10 });
+  need(out.created.length === 1, '多目标创建数量不对：' + JSON.stringify(out));
+  const t = CreateTaskStore(db).list({ type: 'publish', queueId: 'q_multi', limit: 10 })[0];
+  need(t && Array.isArray(t.data.targetHosts) && t.data.targetHosts.indexOf('a.example') >= 0 && t.data.targetHosts.indexOf('b.example') >= 0, 'targetHosts 没写全：' + JSON.stringify(t && t.data));
+});
+
 check('skipped/cancelled 任务不阻塞重新创建', function () {
   row('q_skip_create', 'pending', { title: 'Skip Again 2024', targetSite: 'test.example', review: { ok: true, missing: [] } });
   const store = CreateTaskStore(db);

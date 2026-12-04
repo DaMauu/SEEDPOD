@@ -1,5 +1,13 @@
 # 更新日志
 
+## v0.7.859 · 2026-12-04
+
+### 任务引擎支持多目标
+- 一个队列条目只建一个 PublishTask，但任务 `data.targetHosts` 覆盖 `targetSite` + `targets`。
+- 终审检查 prepared 里的每个目标；任一目标未就绪就 hold。
+- 上传、回查、辅种、落账按全部 targetHosts 执行；任务面板显示多个目标站。
+- 加检查：多目标任务只建一个、全部上传、全部就绪才批准。
+
 ## v0.7.858 · 2026-12-04
 
 ### 多目标 fullPublish 检查与最终 Docker 验收

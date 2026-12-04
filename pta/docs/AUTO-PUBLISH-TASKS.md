@@ -23,9 +23,9 @@ RunTask（一次自动运行 / 一批）
 
 - `RunTask` 只负责创建/汇总，不直接抓取或上传。
 - `CrawlTask` 负责来源站列表、详情、入库和本地版本筛选。
-- `TaskFactory` 从队列条目生成 `PublishTask`；一个队列条目 + 一个目标站最多一个 active 任务。
+- `TaskFactory` 从队列条目生成一个 `PublishTask`，任务 `data.targetHosts` 覆盖 `targetSite` + `targets`；同一队列不重复 active 任务。
 - `PublishTask` 不重新抓来源站；资料不齐停在 `needs_review`。
-- `PublishTask` 默认发布队列主目标站 `targetSite`；`targets` 里的额外目标仍走手动多目标上传，任务引擎暂不并行发多目标。
+- 终审会检查 prepared 里每个目标；任一目标未就绪就 hold。上传、回查、辅种、落账按全部 targetHosts 执行。
 
 
 ## 顺序

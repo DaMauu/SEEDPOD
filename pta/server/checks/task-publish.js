@@ -14,6 +14,7 @@ const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-pubtask-'));
 const db = openDB(path.join(DATA, 'seedpod.db'));
 const store = CreateTaskStore(db);
 const crossseedCalls = [];
+const uploadTargets = [];
 let source = { ok: true, complete: false, progress: 0.2 };
 const ctx = {
   db: db,
@@ -22,7 +23,7 @@ const ctx = {
   all: function (sql) { return db.prepare(sql).all.apply(db.prepare(sql), Array.prototype.slice.call(arguments, 1)); },
   jparse: function (s) { try { return JSON.parse(s || '{}'); } catch (e) { return {}; } },
   publisher: { ensureSource: async function () { return source; } },
-  targetService: { uploadMany: async function () { return { ok: true, data: { allOk: true, targets: [{ ok: true }] } }; } },
+  targetService: { uploadMany: async function (b) { uploadTargets.push((b.targets || []).slice()); return { ok: true, data: { allOk: true, targets: (b.targets || []).map(function (h) { return { host: h, ok: true }; }) } }; } },
   crossseed: { run: async function (item, host) { crossseedCalls.push(host); return { ok: true }; } }
 };
 function q(id, seeders, review) {
@@ -114,6 +115,24 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
     need(rResume.ok && rResume.task.state === 'source_ready', '起步不是 source_ready');
     need(resumed.ok && resumed.task.state === 'uploading', '恢复状态不对：' + JSON.stringify(resumed));
     need(cResume.ok && cResume.task.state === 'done', '恢复后没完成：' + JSON.stringify(cResume));
+  });
+
+  /* 多目标任务：一个 PublishTask 必须把所有 targetHosts 都上传 */
+  q('q_multi', 2, { ok: true, missing: [] });
+  const qm = JSON.parse(db.prepare('SELECT data FROM queue WHERE id = ?').get('q_multi').data);
+  qm.targetSite = 'test.example'; qm.targets = ['b.example'];
+  qm.prepared = { targets: [{ host: 'test.example', target: { ready: true, fields: { type: '401' } } }, { host: 'b.example', target: { ready: true, fields: { type: '404' } } }] };
+  db.prepare('UPDATE queue SET data = ? WHERE id = ?').run(JSON.stringify(qm), 'q_multi');
+  const tMulti = store.create({ type: 'publish', queueId: 'q_multi', targetHost: 'test.example', data: { title: 'Multi', targetHost: 'test.example', targetHosts: ['test.example', 'b.example'] } });
+  uploadTargets.length = 0;
+  source = { ok: true, complete: true, progress: 1 };
+  const rMulti = await StartPublishTask(ctx, tMulti.id);
+  const cMulti = await ContinuePublishTask(ctx, tMulti.id);
+  check('多目标任务为每个 targetHost 上传并落账', function () {
+    need(rMulti.ok && rMulti.task.state === 'source_ready', '多目标任务起步不对');
+    need(cMulti.ok && cMulti.task.state === 'done', '多目标任务没完成：' + JSON.stringify(cMulti));
+    need(uploadTargets.length === 1 && uploadTargets[0].length === 2 && uploadTargets[0].indexOf('test.example') >= 0 && uploadTargets[0].indexOf('b.example') >= 0, '上传目标不对：' + JSON.stringify(uploadTargets));
+    need(db.prepare('SELECT status FROM queue WHERE id = ?').get('q_multi').status === 'published', '多目标没落账');
   });
 
   /* 发布完成但还没抓权威种：任务不能跳过辅种，辅种会自己先抓再辅 */

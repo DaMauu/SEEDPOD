@@ -47,6 +47,19 @@ function loadQueue(ctx, id) {
   return row ? { id: row.id, status: row.status, data: ctx.jparse(row.data) || {} } : null;
 }
 
+/* 一个 PublishTask 可以带多个目标站；旧任务回退到 targetHost/targetSite。 */
+function taskHosts(cur, item) {
+  const out = [];
+  const push = function (h) { const v = String(h || '').toLowerCase(); if (v && out.indexOf(v) < 0) out.push(v); };
+  const data = (cur && cur.data) || {};
+  (Array.isArray(data.targetHosts) ? data.targetHosts : []).forEach(push);
+  push(cur && cur.targetHost);
+  push(item && item.targetSite);
+  (Array.isArray(item && item.targets) ? item.targets : []).forEach(push);
+  (Array.isArray(item && item.prepared && item.prepared.targets) ? item.prepared.targets : []).forEach(function (t) { push(t && t.host); });
+  return out;
+}
+
 async function StartPublishTask(ctx, taskId) {
   const store = CreateTaskStore(ctx.db);
   const task = store.get(taskId);
@@ -61,17 +74,20 @@ async function StartPublishTask(ctx, taskId) {
   const q = loadQueue(ctx, cur.queueId);
   if (!q) { cur = go('needs_review', { code: 'QUEUE_NOT_FOUND', message: '队列条目不存在' }); return { ok: false, code: 'QUEUE_NOT_FOUND', task: cur }; }
   const it = q.data;
+  const hosts = taskHosts(cur, it);
   const missing = Array.isArray(it.review && it.review.missing) ? it.review.missing.filter(Boolean) : [];
   if (!it.review || it.review.ok !== true || missing.length) {
     cur = go('needs_review', { code: 'NOT_REVIEWED', message: '终审未通过' }); return { ok: false, code: 'NOT_REVIEWED', task: cur };
   }
-  if (!it.targetSite) { cur = go('needs_review', { code: 'NO_TARGET', message: '没有目标站' }); return { ok: false, code: 'NO_TARGET', task: cur }; }
-  const gate = IsTargetReady(it);
-  if (!gate.ok) { cur = go('needs_review', { code: 'TARGET_NOT_READY', message: gate.message }); return { ok: false, code: 'TARGET_NOT_READY', task: cur }; }
+  if (!hosts.length) { cur = go('needs_review', { code: 'NO_TARGET', message: '没有目标站' }); return { ok: false, code: 'NO_TARGET', task: cur }; }
+  for (const h of hosts) {
+    const gate = IsTargetReady(it, h);
+    if (!gate.ok) { cur = go('needs_review', { code: 'TARGET_NOT_READY', message: h + ' · ' + gate.message }); return { ok: false, code: 'TARGET_NOT_READY', task: cur }; }
+  }
   if (cur.state === 'precheck') cur = go('preparing_package', { code: 'PACKAGE_PREPARE' });
   if (!it.title) { cur = go('needs_review', { code: 'NO_TITLE', message: '没有标题' }); return { ok: false, code: 'NO_TITLE', task: cur }; }
   cur = go('package_ready', { code: 'PACKAGE_READY' });
-  cur = go('evaluate_download', { code: 'DOWNLOAD_EVALUATE', data: { seeders: Number(it.seeders) || 0, sizeBytes: Number(it.sizeBytes) || 0 } });
+  cur = go('evaluate_download', { code: 'DOWNLOAD_EVALUATE', data: { seeders: Number(it.seeders) || 0, sizeBytes: Number(it.sizeBytes) || 0, targetHosts: hosts } });
   if (!Number(it.seeders)) {
     cur = go('deferred', { code: 'NO_SEEDERS', message: '做种人数为 0，先不下' });
     return { ok: true, deferred: true, task: cur };
@@ -108,22 +124,25 @@ async function ContinuePublishTask(ctx, taskId) {
   const q = loadQueue(ctx, cur.queueId);
   if (!q) { cur = store.updateState(cur.id, 'needs_review', { code: 'QUEUE_NOT_FOUND', message: '队列条目不存在' }); return { ok: false, code: 'QUEUE_NOT_FOUND', task: cur }; }
   const it = q.data;
+  const hosts = taskHosts(cur, it);
   const missing = Array.isArray(it.review && it.review.missing) ? it.review.missing.filter(Boolean) : [];
   if (!it.review || it.review.ok !== true || missing.length) {
     cur = store.updateState(cur.id, 'needs_review', { code: 'NOT_REVIEWED', message: '终审未通过' });
     return { ok: false, code: 'NOT_REVIEWED', task: cur };
   }
-  const gate = IsTargetReady(it);
-  if (!gate.ok) { cur = store.updateState(cur.id, 'needs_review', { code: 'TARGET_NOT_READY', message: gate.message }); return { ok: false, code: 'TARGET_NOT_READY', task: cur }; }
-  const host = String(it.targetSite || '').toLowerCase();
-  if (!host) { cur = store.updateState(cur.id, 'needs_review', { code: 'NO_TARGET', message: '没有目标站' }); return { ok: false, code: 'NO_TARGET', task: cur }; }
-  cur = store.updateState(cur.id, 'uploading', { code: 'UPLOAD_START', data: { targetHost: host } });
+  if (!hosts.length) { cur = store.updateState(cur.id, 'needs_review', { code: 'NO_TARGET', message: '没有目标站' }); return { ok: false, code: 'NO_TARGET', task: cur }; }
+  for (const h of hosts) {
+    const gate = IsTargetReady(it, h);
+    if (!gate.ok) { cur = store.updateState(cur.id, 'needs_review', { code: 'TARGET_NOT_READY', message: h + ' · ' + gate.message }); return { ok: false, code: 'TARGET_NOT_READY', task: cur }; }
+  }
+  const host = hosts[0];
+  cur = store.updateState(cur.id, 'uploading', { code: 'UPLOAD_START', data: { targetHost: host, targetHosts: hosts } });
   if (!ctx.targetService || !ctx.targetService.uploadMany) {
     cur = store.updateState(cur.id, 'failed', { code: 'NO_TARGET_SERVICE', message: '目标站服务未就绪' });
     return { ok: false, code: 'NO_TARGET_SERVICE', task: cur };
   }
   let r;
-  try { r = await ctx.targetService.uploadMany({ queueId: cur.queueId, targets: [host], dryRun: false }); }
+  try { r = await ctx.targetService.uploadMany({ queueId: cur.queueId, targets: hosts, dryRun: false }); }
   catch (e) { r = { ok: false, code: 'UPLOAD_EXCEPTION', message: String(e && e.message || e).slice(0, 160) }; }
   if (!r || !r.ok) {
     const code = r && r.code || 'UPLOAD_FAILED';
