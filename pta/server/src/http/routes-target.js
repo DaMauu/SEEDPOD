@@ -387,6 +387,11 @@ module.exports = function (app, ctx) {
       });
     }
     if (b.dryRun === false) {
+      /* 多目标部分失败不能落账：成功的目标保留，修好后单独重试；否则会假 published */
+      if (r.data && r.data.allOk === false) {
+        const failed = ((r.data && r.data.targets) || []).filter(function (x) { return x && !x.ok && !x.skipped; }).map(function (x) { return x.host; });
+        return bad(reply, 'PARTIAL_TARGETS', '部分目标站提交失败：' + failed.join('、') + '；成功的目标已保留，可单独重试失败站', 502);
+      }
       if (b.fullPublish === true) {
         const pub = await ctx.publisher.publishItem(req.params.id, { dryRun: false });
         if (!pub.ok) return bad(reply, pub.code, pub.message, pub.http || 502);

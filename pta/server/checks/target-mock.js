@@ -51,6 +51,12 @@ function startMock(hash, torrentBuf, state, hits, root) {
   const server = http.createServer(function (req, res) {
     const u = new URL(req.url, 'http://127.0.0.1');
     if (req.method === 'POST' && u.pathname === '/takeupload.php') {
+      /* 模拟 Laravel/Unit3D：meta CSRF 头缺失就 419，防止提交代码回退成裸字段 */
+      if (req.headers['x-csrf-token'] !== 'fixture-csrf-token') {
+        res.writeHead(419, { 'content-type': 'text/html' });
+        res.end('<html><body>Page Expired</body></html>');
+        return;
+      }
       const chunks = [];
       req.on('data', function (c) { chunks.push(c); });
       req.on('end', function () {

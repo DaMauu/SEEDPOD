@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.7.865 · 2026-12-04
+
+### Unit3D CSRF 提交与多目标部分失败
+- 上传提交会读取上传页 meta `csrf-token`，同时发送 `X-CSRF-TOKEN` / `X-XSRF-TOKEN`，修复 Unit3D 返回 419 Page Expired。
+- 多目标上传只要有一个目标失败，不再进入发布落账，避免队列被误标 `published`；成功目标保留，可单独重试失败站。
+- 夹具上传页加 meta CSRF，mock 服务缺头就回 419；target 检查 52/52。
+
 ## v0.7.864 · 2026-12-04
 
 ### 终审支持 Unit3D 分类字段

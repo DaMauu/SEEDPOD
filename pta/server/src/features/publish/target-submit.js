@@ -136,12 +136,14 @@ function makeSubmit(deps) {
     let fields = {};
     let submitUrl = p.data.url;
     let refererUrl = '';
+    let csrf = '';
     let freshOk = false;
     if (typeof detectUploadForm === 'function') {
       try {
         const fresh = await detectUploadForm(host);
         if (fresh && fresh.ok && fresh.data) {
           freshOk = true;
+          if (fresh.data.csrf) csrf = String(fresh.data.csrf);
           if (fresh.data.path) {
             try { submitUrl = new URL(fresh.data.path, p.data.url).toString(); } catch (e) { /* 保留计划地址 */ }
           }
@@ -179,6 +181,8 @@ function makeSubmit(deps) {
     try {
       const headers = { cookie: c.cookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' };
       if (refererUrl) headers.referer = refererUrl;
+      /* Laravel/Unit3D 有的版本同时校验 meta CSRF 头；隐藏 _token 已在字段里 */
+      if (csrf) { headers['x-csrf-token'] = csrf; headers['x-xsrf-token'] = csrf; }
       try { headers.origin = new URL(submitUrl).origin; } catch (e) { /* 没有 origin 也不挡提交 */ }
       res = await fetch(submitUrl, {
         method: 'POST', headers: headers,
