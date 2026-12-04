@@ -7,6 +7,7 @@
 - 保存 `publishTargets` 时 `targetHost` 自动跟随第一个站，避免两份配置漂移。
 - 补任务引擎多目标部分失败用例：任务必须 failed，队列不能 published。
 - api-v2 57/57、target 54/54、task-publish 17/17。
+- 0.7.875 Docker 镜像在额外测试机重建成功，health 200、登录成功；测试容器/镜像/数据已清理。
 
 ## v0.7.874 · 2026-12-04
 

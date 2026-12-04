@@ -24,6 +24,7 @@
 - HR 探测（2026-12-04）：按单站 5 次预算，1 次列表 + 4 条近期详情（`917944`、`917507`、`917513`、`917508`）均未发现 HR，列表 tags 也没有 HR。按规则停手，没有继续翻页或换账号。源站 HR 真实长跑仍缺一条 HR 种；需要指定候选或允许后续再探测。catalog/queue/tasks 已清空，flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 调度配置（2026-12-04）：调度保持 `on=false`（不擅自无人值守），间隔改回 60 分钟；`test.pterclub.net` 停用为抓取来源，但仍保留为目标站；启用来源只剩 `52pt.site`、`pterclub.net`。
 - Docker 0.7.860 最终验收（2026-12-04）：额外测试机重建含多目标/非视频代码的镜像成功；health 200、登录成功、`/api/dev` 版本 0.7.860；测试容器/镜像/数据已清理，临时 SSH key 已删除。
+- Docker 0.7.875（2026-12-04）：额外测试机重建当前镜像成功；`/api/health` 200、登录成功、`/api/dev` 版本 0.7.875；测试容器/镜像/数据已清理，临时 SSH key 已删除。
 - 多目标预检（2026-12-04）：`publish-preview` 返回 `hosts` + `plans`，队列页显示每个目标站就绪/缺项；`targetHost` 跟随 `publishTargets[0]`；任务引擎多目标部分失败回归用例补齐。
 - 全局目标 UI（2026-12-04）：抓取页「目标站」弹窗改为多选并保存 `publishTargets`；队列页删除逐条目标站下拉和「同时发布到」勾选，只读显示全局目标。改全局列表时，未提交队列自动同步，已发布/已有目标结果不动；旧 review/prepared 清掉重审。frontend-regress 52/52。
 - 自动发布目标（2026-12-04）：新增 `publishTargets`，送审自动写入 `targetSite` + `targets`，任务引擎按多目标发布；为空回退 `targetHost`。加 `publish-targets` 检查 2/2。线上已设 `publishTargets=["test.pterclub.net","darkland.top"]`、`targetHost=test.pterclub.net`；现有 23 条 pending 队列已回填为这两个目标，原 `targetSite` 保留在 `targetSiteBeforeAuto`。
