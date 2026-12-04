@@ -45,16 +45,16 @@ module.exports = function (app, ctx) {
     const item = loadQueue(id);
     if (!item) return;
     if (!uploadLock.acquire(item.id, db)) {
-      if (ctx.logEvent) ctx.logEvent('warn', '目标站', '辅种跳过：条目正在提交 · queue ' + id);
+      if (ctx.logEvent) ctx.logEvent('warn', '目标站', '辅种跳过：条目正在提交 · 队列 ' + id);
       return;
     }
     try {
       for (const host of hosts) {
         try {
           const r = await crossseed.run({ id: item.id, data: item.data }, host, {});
-          if (ctx.logEvent) ctx.logEvent(r.ok ? 'info' : 'warn', '目标站', '辅种' + (r.ok ? '完成' : '待重试') + ' · ' + host + ' · queue ' + id + (r.error ? ' · ' + r.error : ''));
+          if (ctx.logEvent) ctx.logEvent(r.ok ? 'info' : 'warn', '目标站', '辅种' + (r.ok ? '完成' : '待重试') + ' · ' + host + ' · 队列 ' + id + (r.error ? ' · ' + r.error : ''));
         } catch (e) {
-          if (ctx.logEvent) ctx.logEvent('warn', '目标站', '辅种异常 · ' + host + ' · queue ' + id + ' · ' + String(e && e.message || e).slice(0, 120));
+          if (ctx.logEvent) ctx.logEvent('warn', '目标站', '辅种异常 · ' + host + ' · 队列 ' + id + ' · ' + String(e && e.message || e).slice(0, 120));
         }
       }
     } finally { uploadLock.release(item.id, db); }

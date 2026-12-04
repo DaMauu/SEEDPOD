@@ -206,13 +206,14 @@ function CreateSearchService(ctx) {
       try { cookieStore.mergeSetCookie(host, setCookieHeaders(res.headers), db); } catch (e) { /* 续期失败不挡抓取 */ }
     } catch (e) {
       rec.dayCount += 1; rec.lastAt = nowMs; rec.lastListAt = nowMs; rec.lastError = 'CRAWL_FAILED'; state[host] = rec; saveState(state);
-      if (ctx.logEvent) ctx.logEvent('warn', '抓取', host + ' · CRAWL_FAILED · ' + (e && e.name === 'TimeoutError' ? '请求超时' : String(e && e.message || e).slice(0, 120)));
+      if (ctx.logEvent) ctx.logEvent('warn', '抓取', host + ' · 抓取失败 · ' + (e && e.name === 'TimeoutError' ? '请求超时' : String(e && e.message || e).slice(0, 120)));
       return { err: { code: 'CRAWL_FAILED', message: e && e.name === 'TimeoutError' ? '请求超时' : String(e && e.message || e).slice(0, 160) } };
     }
     const loggedOut = status === 302 || /takelogin\.php|请先登录/i.test(html);
     function mark(code) {
       rec.dayCount = (Number(rec.dayCount) || 0) + 1; rec.lastAt = nowMs; rec.lastListAt = nowMs; rec.lastError = code; state[host] = rec; saveState(state);
-      if (ctx.logEvent) ctx.logEvent('warn', '抓取', host + ' · ' + code);
+      const CODE_CN = { LOGIN_REQUIRED: 'cookie 失效，需要重新登录', TOO_SOON: '抓取间隔未到', WINDOW_LIMIT: '窗口内请求过多', DAILY_LIMIT: '今日抓取到上限', BUSY: '站点正在抓取' };
+      if (ctx.logEvent) ctx.logEvent('warn', '抓取', host + ' · ' + (CODE_CN[code] || (String(code).indexOf('CRAWL_HTTP_') === 0 ? '抓取返回 HTTP ' + String(code).slice(11) : code)));
     }
     if (loggedOut) { mark('LOGIN_REQUIRED'); return { err: { code: 'LOGIN_REQUIRED', message: 'cookie 已失效，先做一次会话自检' } }; }
     if (status !== 200) { mark('CRAWL_HTTP_' + status); return { err: { code: 'CRAWL_HTTP_' + status, message: '站点返回 ' + status } }; }

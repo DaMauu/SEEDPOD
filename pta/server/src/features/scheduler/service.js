@@ -27,6 +27,9 @@ function makeScheduler(ctx, deps) {
   let timer = null;
   let running = false;
   const schedulerState = makeSchedulerState({ one: one, jparse: jparse, db: ctx.db, DATA_DIR: ctx.DATA_DIR, isRunning: function () { return running; } });
+  const STEP_LABELS = { crawl: '抓取', screen: '初筛', dedupe: '查重', review: '终审', publish: '发布', crossseed: '辅种', retry: '重试' };
+  const SKIP_LABELS = { 'realCrawl off': '真抓取未开启', 'realPublish off': '真发布未开启', 'step not selected': '未选此阶段', 'task-engine': '任务引擎' };
+  function stepLabel(name) { return STEP_LABELS[String(name || '')] || String(name || ''); }
   const { read, save, status, set, readFails, saveFails, bumpSiteFail, resetSiteFail } = schedulerState;
 
   const runCrawlPhase = CreateSearchStep();
@@ -39,7 +42,7 @@ function makeScheduler(ctx, deps) {
     if (running) return { ok: false, error: '上一轮还没跑完' };
     running = true;
     const startedAt = new Date().toISOString();
-    if (ctx.logEvent) ctx.logEvent('info', '调度', '开始一轮' + (opts && Array.isArray(opts.steps) && opts.steps.length ? '（' + opts.steps.join('+') + '）' : ''));
+    if (ctx.logEvent) ctx.logEvent('info', '调度', '开始一轮' + (opts && Array.isArray(opts.steps) && opts.steps.length ? '（' + opts.steps.map(stepLabel).join('、') + '）' : ''));
     const steps = { startedAt: startedAt, crawl: null, screen: null, publish: null, retry: null, errors: [] };
     const only = opts && Array.isArray(opts.steps) && opts.steps.length ? opts.steps : null;
     const want = function (name) { return !only || only.indexOf(name) >= 0; };
@@ -154,7 +157,7 @@ function makeScheduler(ctx, deps) {
       if (ctx.notify) {
         try {
           if (crawlFail || pubFail || retryFail || phaseFail || heldOld) {
-            let extra = phaseFail ? ' · 阶段失败 ' + phaseFail + (firstErr ? '（' + firstErr.phase + '/' + firstErr.code + '）' : '') : '';
+            let extra = phaseFail ? ' · 阶段失败 ' + phaseFail + (firstErr ? '（' + stepLabel(firstErr.phase) + '/' + firstErr.code + '）' : '') : '';
             if (heldOld) extra += ' · 源种超 24h 未完成 ' + heldOld;
             notifyTried = true;
             notifyResult = await ctx.notify.send('scheduler.error', '无人之境 调度：抓取失败 ' + crawlFail + ' · 送审入选 ' + selected + ' · 发布失败 ' + pubFail + ' · 重试失败 ' + retryFail + extra, { steps: steps });
@@ -187,22 +190,22 @@ function makeScheduler(ctx, deps) {
         });
       }
       if (ctx.logEvent) {
-        steps.errors.forEach(function (x) { ctx.logEvent('error', '调度', '阶段失败 · ' + x.phase + '/' + x.code + ' ' + String(x.message || '').slice(0, 160)); });
+        steps.errors.forEach(function (x) { ctx.logEvent('error', '调度', '阶段失败 · ' + stepLabel(x.phase) + '/' + x.code + ' ' + String(x.message || '').slice(0, 160)); });
         const c = steps.crawl || {};
         const sc = steps.screen || {};
         const rv = steps.review || {};
         const pb = steps.publish || {};
         const bits = [];
-        if (c.skipped) bits.push('抓取跳过（' + c.skipped + '）');
+        if (c.skipped) bits.push('抓取跳过（' + (SKIP_LABELS[c.skipped] || c.skipped) + '）');
         else bits.push('抓取 ' + (Number(c.sites) || 0) + ' 站 / ' + (Number(c.pages) || 0) + ' 页（新增 ' + (Number(c.added) || 0) + ' / 失败 ' + (Number(c.failed) || 0) + ' / 等待 ' + (Number(c.waiting) || 0) + '）');
         if (!sc.skipped) bits.push('初筛 ' + (Number(sc.selected) || 0));
-        if (!rv.skippedStep) bits.push('终审 ready ' + (Number(rv.ready) || 0) + ' / hold ' + (Number(rv.hold) || 0));
+        if (!rv.skippedStep) bits.push('终审 就绪 ' + (Number(rv.ready) || 0) + ' / 待人工 ' + (Number(rv.hold) || 0));
         if (pb && pb.published !== undefined) bits.push('发布 ' + (Number(pb.published) || 0));
         if (pb && Number(pb.scopeUnknown)) bits.push('范围未确认 ' + Number(pb.scopeUnknown));
         else if (pb && Number(pb.scopeSkipped)) bits.push('范围外 ' + Number(pb.scopeSkipped));
         ctx.logEvent(phaseFail ? 'warn' : 'info', '调度', (phaseFail ? '部分失败 · ' : '完成 · ') + bits.join(' · '));
       }
-      const phaseErrorText = phaseFail ? ('部分阶段失败：' + firstErr.phase + '/' + firstErr.code + ' ' + firstErr.message).slice(0, 400) : '';
+      const phaseErrorText = phaseFail ? ('部分阶段失败：' + stepLabel(firstErr.phase) + '/' + firstErr.code + ' ' + firstErr.message).slice(0, 400) : '';
       save(Object.assign({}, s, { lastRunAt: Date.now(), lastResult: steps, lastError: phaseErrorText }));
       return { ok: true, partial: phaseFail > 0, steps: steps };
     } catch (e) {

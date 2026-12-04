@@ -114,7 +114,7 @@ async function runCleanup(ctx, opts) {
       .run(String(nowMs));
   } catch (e) { /* 记录失败不影响清理 */ }
   if (ctx.logEvent) {
-    ctx.logEvent('info', '清理', '种子保留到期：处理 ' + hashes.length + ' 个 hash，qB 删除 ' + removed + ' 个，本地文件 ' + files + (failed ? '，失败 ' + failed : ''));
+    ctx.logEvent('info', '清理', '种子保留到期：处理 ' + hashes.length + ' 个种子哈希，qB 删除 ' + removed + ' 个，本地文件 ' + files + (failed ? '，失败 ' + failed : ''));
   }
   return { ok: true, hashes: hashes.length, removed: removed, failed: failed, files: files };
 }

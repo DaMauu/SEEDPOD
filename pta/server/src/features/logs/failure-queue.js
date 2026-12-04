@@ -186,7 +186,8 @@ function makeFailureQueue(ctx) {
     d.replayedAt = new Date().toISOString();
     db.prepare('UPDATE queue SET status = ?, data = ?, updated_at = ? WHERE id = ?')
       .run(d.status, JSON.stringify(d), d.replayedAt, id);
-    if (ctx.logEvent) ctx.logEvent('info', '失败队列', '重放 · ' + id + ' · ' + String(d.stage || ''));
+    const stageCn = { draft: '草稿', prepared: '已准备', previewed: '已预览', submitted: '已提交', injected: '已注入', failed: '失败' };
+    if (ctx.logEvent) ctx.logEvent('info', '失败队列', '重放 · ' + id + ' · ' + (stageCn[String(d.stage || '')] || String(d.stage || '')));
     return { ok: true, id: id, status: d.status, stage: d.stage };
   }
 

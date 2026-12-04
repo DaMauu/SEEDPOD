@@ -346,16 +346,17 @@ const catalogSync = require('../features/catalog/sync');
     }
     ['listInterval', 'interval', 'windowMinutes', 'maxPerWindow', 'dailySite', 'dailyAll', 'breaker', 'concurrency'].forEach(function (k) { if (b[k] !== undefined) next[k] = Number(b[k]); });
     if (ctx.logEvent) {
+      const CFG_LABELS = { realPublish: '自动发布', realCrawl: '真抓取', realImages: '图床实传' };
       ['realPublish', 'realCrawl', 'realImages'].forEach(function (k) {
-        if (next[k] !== cfg[k]) ctx.logEvent(next[k] ? 'warn' : 'info', '配置', k + (next[k] ? ' 开启' : ' 关闭'));
+        if (next[k] !== cfg[k]) ctx.logEvent(next[k] ? 'warn' : 'info', '配置', (CFG_LABELS[k] || k) + (next[k] ? ' 开启' : ' 关闭'));
       });
-      if (String(next.targetHost || '') !== String(cfg.targetHost || '')) ctx.logEvent('warn', '配置', 'targetHost 变更');
+      if (String(next.targetHost || '') !== String(cfg.targetHost || '')) ctx.logEvent('warn', '配置', '主目标站变更');
     }
     const targetListChanged = JSON.stringify(savedTargetsOf(cfg)) !== JSON.stringify(savedTargetsOf(next));
     const saved = configSchema.write(ctx, next);
     if (targetListChanged && Array.isArray(saved.publishTargets) && saved.publishTargets.length) {
       const synced = require('../features/settings/target-sync').syncPendingTargets(ctx, saved.publishTargets);
-      if (ctx.logEvent) ctx.logEvent('info', '配置', 'publishTargets 同步待审队列 ' + synced.updated + ' 条');
+      if (ctx.logEvent) ctx.logEvent('info', '配置', '目标站列表同步待审队列 ' + synced.updated + ' 条');
     }
     return ok(reply, saved);
   });

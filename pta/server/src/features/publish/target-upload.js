@@ -79,7 +79,7 @@ async function uploadInner(host, body) {
         return { ok: false, code: 'MAIN_TARGET_LOCKED', message: '这是主站，需要单独输入域名确认', http: 403 };
       }
     }
-    if (!dryRun && ctx.logEvent) ctx.logEvent('warn', '目标站', '真实提交开始 · ' + host + ' · queue ' + item.id);
+    if (!dryRun && ctx.logEvent) ctx.logEvent('warn', '目标站', '真实提交开始 · ' + host + ' · 队列 ' + item.id);
     const tr = targetResults(item.data)[String(host).toLowerCase()];
     if (!dryRun && tr && (tr.stage === 'submitted' || tr.stage === 'injected') && tr.verified !== false) {
       return { ok: false, code: 'ALREADY_SUBMITTED', message: '这个目标站已经提交过，不能重复提交', http: 409 };
@@ -342,7 +342,7 @@ async function uploadInner(host, body) {
       item.data.stageEvidence = Object.assign({}, item.data.stageEvidence || {}, evidence);
     }
     saveQueue(item.data);
-    if (!dryRun && ctx.logEvent) ctx.logEvent('info', '目标站', '真实提交完成 · ' + host + ' · queue ' + item.id + ' · ' + (verified && verified.found ? '回查已找到' : '回查未找到') + (r.data && r.data.detailsUrl ? ' · ' + r.data.detailsUrl : ''));
+    if (!dryRun && ctx.logEvent) ctx.logEvent('info', '目标站', '真实提交完成 · ' + host + ' · 队列 ' + item.id + ' · ' + (verified && verified.found ? '回查已找到' : '回查未找到') + (r.data && r.data.detailsUrl ? ' · ' + r.data.detailsUrl : ''));
     return { ok: true, data: Object.assign({}, r.data, { verify: verified, targetResults: item.data.targetResults }) };
   }
 

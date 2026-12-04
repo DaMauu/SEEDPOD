@@ -1,5 +1,20 @@
 # 更新日志
 
+## v0.7.878 · 2026-12-04
+
+### 日志状态词全面中文化
+- 调度开始/阶段失败/完成：crawl、screen、dedupe、review、publish 等统一显示抓取、初筛、查重、终审、发布。
+- 调度汇总里的 ready/hold 改成就绪/待人工；realCrawl off / realPublish off / task-engine 等跳过原因改中文。
+- 配置日志把 realPublish/realCrawl/realImages/targetHost/publishTargets 改成自动发布/真抓取/图床实传/主目标站/目标站列表。
+- 抓取错误、查重状态、失败队列阶段、目标站日志里的 queue 等改中文；api-v2 57/57、scheduler 8/8。
+
+## v0.7.877 · 2026-12-04
+
+### 调度日志阶段名改中文
+- “开始一轮（crawl+screen+dedupe+review）”改成“开始一轮（抓取、初筛、查重、终审）”。
+- 阶段失败和部分失败日志里的阶段名也同步中文。
+- api-v2 57/57，scheduler 8/8。
+
 ## v0.7.876 · 2026-12-04
 
 ### 数据清单查重也走全局目标

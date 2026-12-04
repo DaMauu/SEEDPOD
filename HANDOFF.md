@@ -1,16 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-05 00:05（当前 v0.7.876；新窗口先读「当前交接」）
+最后更新：2026-12-05 01:40（当前 v0.7.878；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.876`，已推送并部署；数据清单查重也读全局目标。
+- 版本：`0.7.878`，已推送并部署；日志状态词全面中文化。
 - 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`；任务结构：`pta/docs/AUTO-PUBLISH-TASKS.md`。
 - 线上：`0.7.851`；catalog 100 条，queue 1 条重复候选待复验，tasks 有历史记录待清理。
 - 主循环演练（2026-12-02）：来源站抓 1 页 100 条 → 目标版本全部时入库 5 条 → 初筛 2 条 → 目标测试站查重 2 条（1 次请求，均保留）→ 终审 2 条 ready → 预览字段正常 → 注入演练“会通过 qB 加种”，未真发布。BDInfo 临时关闭后已恢复；测试词条已清空。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.876）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.878）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -25,6 +25,8 @@
 - 调度配置（2026-12-04）：调度保持 `on=false`（不擅自无人值守），间隔改回 60 分钟；`test.pterclub.net` 停用为抓取来源，但仍保留为目标站；启用来源只剩 `52pt.site`、`pterclub.net`。
 - Docker 0.7.860 最终验收（2026-12-04）：额外测试机重建含多目标/非视频代码的镜像成功；health 200、登录成功、`/api/dev` 版本 0.7.860；测试容器/镜像/数据已清理，临时 SSH key 已删除。
 - Docker 0.7.875（2026-12-04）：额外测试机重建当前镜像成功；`/api/health` 200、登录成功、`/api/dev` 版本 0.7.875；测试容器/镜像/数据已清理，临时 SSH key 已删除。
+- 日志中文化扩展（2026-12-05）：调度阶段/汇总、配置开关、抓取错误、查重状态、失败队列阶段、目标站队列字样统一中文；api-v2 57/57、scheduler 8/8。
+- 调度日志中文化（2026-12-05）：开始一轮/阶段失败里的 crawl/screen/dedupe/review/publish 等改成中文；api-v2 57/57、scheduler 8/8。
 - 全局查重（2026-12-05）：数据清单页去掉单站下拉，批量/行内查重按 `publishTargets` 依次查；上一站 clean 才继续下一站，命中即停；frontend-regress 53/53。
 - 多目标预检（2026-12-04）：`publish-preview` 返回 `hosts` + `plans`，队列页显示每个目标站就绪/缺项；`targetHost` 跟随 `publishTargets[0]`；任务引擎多目标部分失败回归用例补齐。
 - 全局目标 UI（2026-12-04）：抓取页「目标站」弹窗改为多选并保存 `publishTargets`；队列页删除逐条目标站下拉和「同时发布到」勾选，只读显示全局目标。改全局列表时，未提交队列自动同步，已发布/已有目标结果不动；旧 review/prepared 清掉重审。frontend-regress 52/52。

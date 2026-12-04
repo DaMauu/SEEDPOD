@@ -324,7 +324,9 @@ module.exports = async function run(ctx) {
     need(good.status === 200 && gj.ok, '带 token 没跑起来：' + good.status + ' ' + JSON.stringify(gj));
     need(gj.data.steps.crawl && gj.data.steps.crawl.skipped === 'realCrawl off', '步骤过滤没生效：' + JSON.stringify(gj.data.steps.crawl));
     const logs = await (await fetchA(BASE + '/api/logs?limit=30')).json();
-    need(logs.ok && logs.data.some(function (x) { return x.tag === '调度' && /开始一轮/.test(x.msg); }), '调度开始日志没写');
+    const startLog = logs.ok ? logs.data.filter(function (x) { return x.tag === '调度' && /开始一轮/.test(x.msg); })[0] : null;
+    need(startLog && /开始一轮（抓取）/.test(startLog.msg), '调度开始日志没写中文阶段');
+    need(!/(crawl|screen|dedupe|review|publish|crossseed|realCrawl|realPublish|task-engine)/.test(startLog.msg), '调度开始日志还有英文阶段：' + startLog.msg);
     need(logs.data.some(function (x) { return x.tag === '调度' && /(完成|部分失败)/.test(x.msg); }), '调度完成日志没写：' + JSON.stringify((logs.data || []).slice(-3)));
   });
 
