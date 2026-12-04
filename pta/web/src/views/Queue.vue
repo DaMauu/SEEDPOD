@@ -76,11 +76,10 @@
           </div>
           <div class="qd-field">
             <span>目标站</span>
-            <select v-model="form.targetSite" class="input" @change="onTargetSiteChange">
-              <option value="">未选择</option>
-              <option v-if="form.targetSite && !sites.some(s => s.name === form.targetSite)" :value="form.targetSite">{{ form.targetSite }}</option>
-              <option v-for="s in sites" :key="s.name" :value="s.name">{{ s.title || s.name }}</option>
-            </select>
+            <div class="qd-control">
+              <b class="qd-target-static">{{ targetLabelOf(sel) }}</b>
+              <div class="t-sub">来自抓取页的全局目标站；要改去抓取页</div>
+            </div>
           </div>
           <div class="qd-field">
             <span>标题</span>
@@ -127,15 +126,6 @@
 
         </div>
 
-        <div v-if="sites.length > 1" class="qd-targets-foot">
-          <span class="qd-targets-lbl">同时发布到</span>
-          <div class="pick-row qd-target-chips">
-            <label v-for="s in sites" :key="s.name" class="cat-chip" :class="{ on: form.targets.includes(s.name) }" :title="s.name">
-              <input type="checkbox" :value="s.name" v-model="form.targets" class="qd-target-check">
-              {{ s.title || s.name }}
-            </label>
-          </div>
-        </div>
         <div class="qd-actions">
           <button class="btn primary slim" type="button" :disabled="busy.act || downloadReady()" title="从源站取种，加入 qB 开始下载" @click="act('download')">{{ downloadReady() ? '已下载' : '下载种子' }}</button>
           <button class="btn ghost slim" type="button" :disabled="busy.target || !form.targetSite || !downloadReady()" :title="downloadReady() ? '真实提交到目标站' : '先下载种子并等 qB 100%'" @click="submitTarget">{{ busy.target ? '提交中…' : '发布到目标站' }}</button>
@@ -187,6 +177,7 @@ const matched = ref(0)
 const items = ref([])
 const sel = ref(null)
 const sites = ref([])
+const testTargets = ref([])
 const reason = ref('')
 const form = reactive({ title: '', cn: '', intro: '', targetSite: '', targets: [], imageHost: '站内', anonymous: false })
 const busy = reactive({ act: false, approve: false, publish: false, target: false, remove: false })
@@ -295,11 +286,13 @@ async function loadSites() {
   try {
     const { body: j } = await apiJson('/api/targets')
     const list = (j && j.ok && Array.isArray(j.data)) ? j.data.filter(t => t.hasCookie) : []
-    if (list.length) sites.value = list.map(t => ({ name: t.host, title: t.host }))
+    if (list.length) sites.value = list.map(t => ({ name: t.host, title: t.title || t.host }))
     else {
       const { body: s } = await apiJson('/api/sites')
       if (s && s.ok && s.data) sites.value = (s.data.sites || []).map(function (x) { return { name: x.host, title: x.title || x.host } })
     }
+    const { body: c } = await apiJson('/api/config')
+    if (c && c.ok && c.data && c.data.user) testTargets.value = Array.isArray(c.data.user.testTargets) ? c.data.user.testTargets : []
   } catch (e) { reportError('Queue', e) }
 }
 async function loadQueuePage(p) {
@@ -548,16 +541,24 @@ function mergeTargets(primary, list) {
   ;(Array.isArray(list) ? list : []).forEach(add)
   return out
 }
-function onTargetSiteChange() {
-  form.targets = form.targetSite ? [form.targetSite] : []
-  loadPreview()
+function isTestHost(h) {
+  const host = String(h || '').toLowerCase()
+  if (/^(test[.-]|127\.0\.0\.1$|localhost$)/i.test(host)) return true
+  return testTargets.value.some(function (x) { return String(x).toLowerCase() === host })
+}
+function targetLabelOf(it) {
+  const list = mergeTargets(it && it.targetSite, it && it.targets)
+  if (!list.length) return '未配置目标站'
+  return list.map(function (h) {
+    const hit = sites.value.filter(function (s) { return s.name === h })[0]
+    return hit ? (hit.title || hit.name) : h
+  }).join('、')
 }
 function submitTarget() {
   if (!sel.value || busy.target) return
-  const primary = form.targetSite || sel.value.targetSite
-  const targets = mergeTargets(primary, form.targets)
-  if (!targets.length) { toast('先选目标站'); return }
-  const main = targets.filter(function (h) { return !/^(test[.-]|127\.0\.0\.1$|localhost$)/i.test(h) })
+  const targets = mergeTargets(sel.value.targetSite, form.targets)
+  if (!targets.length) { toast('先在抓取页设置目标站'); return }
+  const main = targets.filter(function (h) { return !isTestHost(h) })
   if (main.length) {
     lock.open = true; lock.host = main[0]; lock.hosts = main; lock.targets = targets; lock.typed = ''; lock.fn = null
     return
@@ -779,6 +780,7 @@ onUnmounted(() => {
 .qd-status { margin-top: 8px; }
 
 /* 底栏：去掉边框，保持紧凑 */
+.qd-target-static { font-size: 12.5px; font-weight: 600; color: var(--ink); }
 .qd-targets-foot { margin-top: 6px; display: flex; align-items: flex-start; gap: 8px; padding-top: 6px; border-top: 0; flex-wrap: wrap; }
 .qd-targets-lbl { font-size: 11px; color: var(--muted); white-space: nowrap; padding-top: 4px; }
 .qd-targets-foot .pick-row { flex: 1 1 auto; min-width: 0; }

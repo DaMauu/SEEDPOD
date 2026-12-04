@@ -382,6 +382,8 @@ function seedDb() {
       await page.close();
     });
 
+    await require('./frontend-regress/targets')({ browser: browser, BASE: BASE, check: check, need: need });
+
     await require('./frontend-regress/sources')({ browser: browser, BASE: BASE, check: check, need: need, fs: fs });
 
     await check('已存下载器测试超时后按钮恢复可重试', async function () {

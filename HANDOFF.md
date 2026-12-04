@@ -1,16 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-04 21:35（当前 v0.7.872；新窗口先读「当前交接」）
+最后更新：2026-12-04 22:05（当前 v0.7.873；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.872`，已推送并部署；新增自动发布目标列表 `publishTargets`。
+- 版本：`0.7.873`，已推送并部署；目标站改为抓取页全局多选，队列不再逐条选。
 - 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`；任务结构：`pta/docs/AUTO-PUBLISH-TASKS.md`。
 - 线上：`0.7.851`；catalog 100 条，queue 1 条重复候选待复验，tasks 有历史记录待清理。
 - 主循环演练（2026-12-02）：来源站抓 1 页 100 条 → 目标版本全部时入库 5 条 → 初筛 2 条 → 目标测试站查重 2 条（1 次请求，均保留）→ 终审 2 条 ready → 预览字段正常 → 注入演练“会通过 qB 加种”，未真发布。BDInfo 临时关闭后已恢复；测试词条已清空。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.872）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.873）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -24,6 +24,7 @@
 - HR 探测（2026-12-04）：按单站 5 次预算，1 次列表 + 4 条近期详情（`917944`、`917507`、`917513`、`917508`）均未发现 HR，列表 tags 也没有 HR。按规则停手，没有继续翻页或换账号。源站 HR 真实长跑仍缺一条 HR 种；需要指定候选或允许后续再探测。catalog/queue/tasks 已清空，flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 调度配置（2026-12-04）：调度保持 `on=false`（不擅自无人值守），间隔改回 60 分钟；`test.pterclub.net` 停用为抓取来源，但仍保留为目标站；启用来源只剩 `52pt.site`、`pterclub.net`。
 - Docker 0.7.860 最终验收（2026-12-04）：额外测试机重建含多目标/非视频代码的镜像成功；health 200、登录成功、`/api/dev` 版本 0.7.860；测试容器/镜像/数据已清理，临时 SSH key 已删除。
+- 全局目标 UI（2026-12-04）：抓取页「目标站」弹窗改为多选并保存 `publishTargets`；队列页删除逐条目标站下拉和「同时发布到」勾选，只读显示全局目标。改全局列表时，未提交队列自动同步，已发布/已有目标结果不动；旧 review/prepared 清掉重审。frontend-regress 52/52。
 - 自动发布目标（2026-12-04）：新增 `publishTargets`，送审自动写入 `targetSite` + `targets`，任务引擎按多目标发布；为空回退 `targetHost`。加 `publish-targets` 检查 2/2。线上已设 `publishTargets=["test.pterclub.net","darkland.top"]`、`targetHost=test.pterclub.net`；现有 23 条 pending 队列已回填为这两个目标，原 `targetSite` 保留在 `targetSiteBeforeAuto`。
 - 自动发布开关（2026-12-04）：`realPublish=false`、调度 `on=false`；目标已自动带两个测试站，真正无人值守发布还需打开这两个开关。
 - 额外测试站（2026-12-04）：新增 `testTargets` 配置，darkland 作为测试站保留；`testOnly=true` 时也能出现在目标列表，任务引擎和手动上传按测试站放行。配置 API 已支持保存，run.sh 加 `test-hosts` 检查。

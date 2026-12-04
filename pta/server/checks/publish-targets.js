@@ -4,6 +4,7 @@ const os = require('os');
 const path = require('path');
 const { openDB } = require('../src/infra/db');
 const { FilterAndQueueCatalog } = require('../src/features/screen/service');
+const { syncPendingTargets } = require('../src/features/settings/target-sync');
 const results = [];
 function check(name, fn) { try { fn(); results.push([true, name, '']); } catch (e) { results.push([false, name, e && e.message ? e.message : String(e)]); } }
 function need(c, m) { if (!c) throw new Error(m); }
@@ -44,6 +45,24 @@ check('publishTargets 空时回退 targetHost', function () {
   const q = queueRows()[0];
   need(q.d.targetSite === 'fallback.example', '回退 targetSite 不对：' + JSON.stringify(q.d.targetSite));
   need(Array.isArray(q.d.targets) && q.d.targets.length === 1 && q.d.targets[0] === 'fallback.example', '回退 targets 不对：' + JSON.stringify(q.d.targets));
+});
+
+check('全局目标变更同步待审队列，已发布/已提交不动', function () {
+  db.exec('DELETE FROM queue');
+  const ins = db.prepare('INSERT INTO queue(id,status,title,data,created_at,updated_at) VALUES(?,?,?,?,?,?)');
+  const now = new Date().toISOString();
+  ins.run('q_sync', 'approved', 'Sync Pending', JSON.stringify({ id: 'q_sync', status: 'approved', targetSite: 'old.example', targets: ['old.example'], review: { ok: true, missing: [] }, prepared: { targets: [] } }), now, now);
+  ins.run('q_pub', 'published', 'Sync Published', JSON.stringify({ id: 'q_pub', status: 'published', targetSite: 'old.example', targets: ['old.example'] }), now, now);
+  ins.run('q_res', 'pending', 'Sync Has Result', JSON.stringify({ id: 'q_res', status: 'pending', targetSite: 'old.example', targets: ['old.example'], targetResults: { 'old.example': { stage: 'submitted' } } }), now, now);
+  const r = syncPendingTargets(ctx, ['test-a.example', 'test-b.example']);
+  need(r.updated === 1, '同步数量不对：' + JSON.stringify(r));
+  const q = JSON.parse(db.prepare("SELECT data FROM queue WHERE id='q_sync'").get().data);
+  need(q.targetSite === 'test-a.example' && q.targets.length === 2 && q.targets.indexOf('test-b.example') >= 0, '同步目标不对：' + JSON.stringify({ targetSite: q.targetSite, targets: q.targets }));
+  need(!q.review && !q.prepared, '旧 review/prepared 没清：' + JSON.stringify({ review: q.review, prepared: q.prepared }));
+  const pub = JSON.parse(db.prepare("SELECT data FROM queue WHERE id='q_pub'").get().data);
+  const res = JSON.parse(db.prepare("SELECT data FROM queue WHERE id='q_res'").get().data);
+  need(pub.targetSite === 'old.example', '已发布被改了');
+  need(res.targetSite === 'old.example', '已有结果被改了');
 });
 
 for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));

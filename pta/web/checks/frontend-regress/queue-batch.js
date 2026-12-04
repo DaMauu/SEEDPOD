@@ -273,18 +273,25 @@ module.exports = async function run(ctx) {
       await page.close();
     });
 
-    await check('队列切目标站后提交到新站', async function () {
+    await check('队列按全局预设多目标提交', async function () {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       const uploads = [];
+      const detail = {
+        id: 'q_0001', title: 'Target Switch 2024', status: 'pending', stage: 'draft',
+        targetSite: 'test-a.example', targets: ['test-a.example', 'test-b.example'],
+        sourceState: { ok: true, complete: true }
+      };
       await page.route('**/api/**', async function (route) {
         const u = new URL(route.request().url());
         const p = u.pathname;
         if (p === '/api/targets') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: [{ host: 'test-a.example', hasCookie: true }, { host: 'test-b.example', hasCookie: true }] }) });
+        if (p === '/api/config') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { user: { testTargets: [], publishTargets: ['test-a.example', 'test-b.example'] } } }) });
+        if (p === '/api/queue/q_0001') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: detail }) });
         if (p === '/api/queue/q_0001/publish-preview') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { ready: true } }) });
         if (p === '/api/queue/q_0001/action' || p === '/api/queue/q_0001/prepare') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { prepared: {} } }) });
-        if (p === '/api/targets/test-b.example/upload') {
+        if (p === '/api/queue/q_0001/targets/upload') {
           uploads.push({ url: route.request().url(), body: route.request().postData() || '' });
-          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: {} }) });
+          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { allOk: true, targets: [] } }) });
         }
         return route.continue();
       });
@@ -297,15 +304,16 @@ module.exports = async function run(ctx) {
       await page.waitForTimeout(600);
       await page.locator('.q-item').filter({ hasText: 'Target Switch 2024' }).click();
       await page.waitForTimeout(400);
-      const sel = page.locator('.qd-field').filter({ hasText: '目标站' }).locator('select');
-      await sel.selectOption('test-b.example');
+      need((await page.locator('.qd-target-static').innerText()).indexOf('test-a.example') >= 0, '预设目标站没显示');
+      need(await page.locator('.qd-field select').filter({ hasText: 'test-a.example' }).count() === 0, '队列页不该再有逐条目标站下拉');
       await page.locator('button').filter({ hasText: '发布到目标站' }).click();
       await page.waitForTimeout(300);
       need(await page.locator('#confirm-yes').count() === 1, '提交确认框没出现');
       await page.click('#confirm-yes');
       await page.waitForTimeout(700);
-      need(uploads.length === 1, '没有发出一次上传：' + uploads.length);
-      need(uploads[0].url.indexOf('test-b.example') >= 0 && uploads[0].url.indexOf('test-a.example') < 0, '上传目标没切到 B：' + uploads[0].url);
+      need(uploads.length === 1, '没有发出一次多目标上传：' + uploads.length);
+      need(uploads[0].url.indexOf('/api/queue/q_0001/targets/upload') >= 0, '没走多目标接口：' + uploads[0].url);
+      need(/test-a\.example/.test(uploads[0].body) && /test-b\.example/.test(uploads[0].body), '请求没带两个目标：' + uploads[0].body);
       await page.close();
     });
 

@@ -309,6 +309,7 @@ const catalogSync = require('../features/catalog/sync');
   const DEF = configSchema.DEFAULTS;
   const LIM = { listInterval: [6, 60], interval: [8, 600], windowMinutes: [1, 1440], maxPerWindow: [1, 1000], dailySite: [1, 1000], dailyAll: [1, 10000], breaker: [1, 10], concurrency: [1, 5] };
   function readCfg() { return Object.assign({}, DEF, configSchema.read(ctx)); }
+  function savedTargetsOf(cfg) { return Array.isArray(cfg && cfg.publishTargets) ? cfg.publishTargets : []; }
   app.get('/api/config', async () => ok({ sys: { concurrency: 1, minInterval: 8, retry: 3, backoff: 30, breakerMinutes: 15, audit: true }, user: readCfg(), limits: LIM }));
   app.patch('/api/config/user', async (req, reply) => {
     const b = req.body || {};
@@ -348,7 +349,12 @@ const catalogSync = require('../features/catalog/sync');
       });
       if (String(next.targetHost || '') !== String(cfg.targetHost || '')) ctx.logEvent('warn', '配置', 'targetHost 变更');
     }
+    const targetListChanged = JSON.stringify(savedTargetsOf(cfg)) !== JSON.stringify(savedTargetsOf(next));
     const saved = configSchema.write(ctx, next);
+    if (targetListChanged && Array.isArray(saved.publishTargets) && saved.publishTargets.length) {
+      const synced = require('../features/settings/target-sync').syncPendingTargets(ctx, saved.publishTargets);
+      if (ctx.logEvent) ctx.logEvent('info', '配置', 'publishTargets 同步待审队列 ' + synced.updated + ' 条');
+    }
     return ok(reply, saved);
   });
 };

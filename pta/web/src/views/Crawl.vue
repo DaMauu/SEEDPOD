@@ -14,7 +14,7 @@
     <Nodes />
   </div>
 
-  <TargetPickerModal :open="targetOpen" :query="targetQ" :options="targetOptions" :current="targetHost" @close="targetOpen = false" @update:query="targetQ = $event" @pick="pickTarget" />
+  <TargetPickerModal :open="targetOpen" :query="targetQ" :options="targetOptions" :selected="publishTargets" :current="targetHost" @close="targetOpen = false" @update:query="targetQ = $event" @save="saveTargets" />
 </template>
 
 <script setup>
@@ -84,7 +84,7 @@ const { loadFilters, saveFilters } = useCrawlFetchFilters({ rules: rules, source
 const { limits, sched, schedText, gates, loadSched, setEveryValue, saveLimits, runRound, loadGates, toggleGate, toggleAuto } = useCrawlScheduler({ getJson: getJson, toast: toast, confirmBox: confirmBox, patchUser: patchUser, targetHost: targetHost, detail: detail })
 const { loadFlow, saveFetch, saveFetchTypes, saveScreen, savePub, toggleDetail } = useCrawlFlow({ rules: rules, rx: rx, limits: limits, detail: detail, autoDupe: autoDupe, busy: busy, toast: toast, getJson: getJson, putFlow: putFlow, patchUser: patchUser, saveFilters: saveFilters })
 const { plan, showPlan } = useCrawlPlan({ sourceHost: sourceHost, busy: busy, toast: toast })
-const { sites, siteStatus, siteCfg, targetOpen, targetQ, siteOptions, targetSite, targetOptions, loadSites, saveSource, pickTarget } = useCrawlSites({ getJson: getJson, patchUser: patchUser, toast: toast, reportError: reportError, loadFilters: loadFilters, loadSched: function () { return loadSched() }, sourceHost: sourceHost, targetHost: targetHost })
+const { sites, siteStatus, siteCfg, publishTargets, targetOpen, targetQ, targetLabel, siteOptions, targetSite, targetOptions, loadSites, saveSource, saveTargets } = useCrawlSites({ getJson: getJson, patchUser: patchUser, toast: toast, reportError: reportError, loadFilters: loadFilters, loadSched: function () { return loadSched() }, sourceHost: sourceHost, targetHost: targetHost })
 function onSourceHost(v) {
   if (typeSaveTimer) { clearTimeout(typeSaveTimer); typeSaveTimer = null; Promise.resolve(saveFetchTypes()).catch(function (e) { reportError('Crawl.saveTypes', e) }) }
   if (filterSaveTimer) { clearTimeout(filterSaveTimer); filterSaveTimer = null; Promise.resolve(saveFilters({ silent: true })).catch(function (e) { reportError('Crawl.saveFilters', e) }) }
@@ -173,7 +173,7 @@ function testRx() {
 // 页面独立：需要 siteStatus/siteCfg 驱动目标站列表，不能和 Queue 的简化版共用。
 
 
-const RuleOrSpecial = useRuleOrSpecial({ specialOf: specialOf, targetSite: targetSite, targetQ: targetQ, targetOpen: targetOpen, tpl: tpl, tplPreview: tplPreview, rx: rx, testRx: testRx })
+const RuleOrSpecial = useRuleOrSpecial({ specialOf: specialOf, targetSite: targetSite, targetLabel: targetLabel, targetQ: targetQ, targetOpen: targetOpen, tpl: tpl, tplPreview: tplPreview, rx: rx, testRx: testRx })
 
 
 </script>

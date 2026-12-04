@@ -4,6 +4,7 @@ import RuleControl from '../components/RuleControl.vue'
 export function useRuleOrSpecial(opts) {
   const specialOf = opts.specialOf
   const targetSite = opts.targetSite
+  const targetLabel = opts.targetLabel
   const targetQ = opts.targetQ
   const targetOpen = opts.targetOpen
   const tpl = opts.tpl
@@ -16,14 +17,15 @@ function RuleOrSpecial(props, ctx) {
   const kind = specialOf(r)
   if (kind === 'target') {
     const cur = targetSite.value
+    const label = targetLabel && targetLabel.value ? targetLabel.value : (cur ? (cur.title || cur.host) : '')
     const open = () => { targetQ.value = ''; targetOpen.value = true }
     const kids = []
     kids.push(h('b', {
-      id: 'tp-name', class: 'tp-link' + (cur ? '' : ' is-empty'), title: cur ? cur.host : '',
+      id: 'tp-name', class: 'tp-link' + (label ? '' : ' is-empty'), title: label,
       onClick: open
-    }, cur ? (cur.title || cur.host) : '未选择站点'))
-    kids.push(h('button', { class: 'tp-change-text', id: 'tp-change', type: 'button', onClick: open }, cur ? '更改' : '选择'))
-    return h('div', { class: 'target-pick' + (cur ? '' : ' is-empty') }, kids)
+    }, label || '未选择站点'))
+    kids.push(h('button', { class: 'tp-change-text', id: 'tp-change', type: 'button', onClick: open }, label ? '更改' : '选择'))
+    return h('div', { class: 'target-pick' + (label ? '' : ' is-empty') }, kids)
   }
   if (kind === 'tpl') {
     return h('div', { class: 'tpl-wrap' }, [
