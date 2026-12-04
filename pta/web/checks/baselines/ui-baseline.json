@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-04T15:25:16.631Z",
+  "at": "2026-12-04T16:12:33.520Z",
   "files": {
     "App.vue": "a18ba73648de01f0",
     "components/CrawlCard.vue": "9b855b3cf6814038",
@@ -40,6 +40,6 @@
     "views/Queue.vue": "71d84e6d2552e909",
     "views/Settings.vue": "c1255b0efff8747f",
     "views/Sites.vue": "42472c9bc5639b73",
-    "views/Sources.vue": "c27ff593e3ecab48"
+    "views/Sources.vue": "35ca08492bc46040"
   }
 }

@@ -317,8 +317,8 @@ function seedDb() {
       await page.fill('#login-pass', PASS);
       await page.click('#login-submit');
       await page.waitForTimeout(1000);
-      const opts = await page.locator('#dl-target option').allTextContents();
-      need(opts.some(function (x) { return x.indexOf('target-fixture.example') >= 0; }), '登录后目标列表没重载：' + JSON.stringify(opts));
+      const txt = await page.locator('#dl-targets-text').innerText();
+      need(txt.indexOf('target-fixture.example') >= 0, '登录后目标列表没重载：' + txt);
       await page.close();
     });
 

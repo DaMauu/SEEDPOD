@@ -29,10 +29,7 @@
         <option value="limitedDays">未满 7 天</option>
         <option value="existing">已有（重复）</option>
       </select>
-      <select v-model="target" class="select slim" id="dl-target" title="向这个目标站查：站里是不是已经有这张原盘">
-        <option value="">选目标站</option>
-        <option v-for="h in targetHosts" :key="h" :value="h">{{ h }}</option>
-      </select>
+      <span class="t-sub" id="dl-targets-text" title="来自流程页的全局目标站；一条会依次查所有预设站">目标站：{{ targetLabel }}</span>
       <div class="spacer"></div>
       <button class="btn slim" id="dl-dupe" :disabled="busy.dupe" @click="dupeCheck">{{ busy.dupe ? '查重中…' : '向目标站查重' }}</button>
       <button class="btn slim" id="dl-check" :disabled="busy.check" @click="localCheck">{{ busy.check ? '查重中…' : '查重' }}</button>
@@ -118,7 +115,11 @@ const site = ref('')
 const type = ref('')
 const status = ref('')
 const mark = ref('')
-const target = ref('')
+const publishTargets = ref([])
+const targetLabel = computed(function () {
+  const list = activeTargets()
+  return list.length ? list.join('、') : '未设置目标站（去流程页设置）'
+})
 const page = ref(0)
 const total = ref(0)
 const rowsAll = ref([])
@@ -205,11 +206,23 @@ async function loadDefs() {
 }
 async function loadTargets() {
   try {
-    const j = await (await fetch('/api/credentials', { credentials: 'same-origin' })).json()
+    const [j, c] = await Promise.all([
+      fetch('/api/credentials', { credentials: 'same-origin' }).then(function (r) { return r.json() }),
+      fetch('/api/config', { credentials: 'same-origin' }).then(function (r) { return r.json() }).catch(function () { return null })
+    ])
     if (!j || !j.ok || !Array.isArray(j.data)) return
     targetHosts.value = j.data.filter(c => c.hasCookie).map(c => c.host).sort()
+    const has = {}
+    targetHosts.value.forEach(function (h) { has[h] = true })
+    const list = c && c.ok && c.data && c.data.user && Array.isArray(c.data.user.publishTargets) ? c.data.user.publishTargets : []
+    publishTargets.value = list.map(function (h) { return String(h || '').toLowerCase() }).filter(function (h) { return has[h] })
     targetsLoaded = true
   } catch (e) { reportError('Sources', e) }
+}
+function activeTargets() {
+  const list = publishTargets.value.filter(function (h) { return targetHosts.value.indexOf(h) >= 0 })
+  if (list.length) return list
+  return targetHosts.value.length ? [targetHosts.value[0]] : []
 }
 async function loadSources() {
   if (!loggedIn()) return
@@ -336,23 +349,25 @@ async function setStatus(r, next) {
   } catch (e) { toast('请求发不出去') } finally { delete rowBusy[lock] }
 }
 async function checkOne(r) {
-  if (!target.value) { toast('先在左边选一个目标站（要有 cookie）'); return }
+  const hosts = activeTargets()
+  if (!hosts.length) { toast('先在流程页设置目标站'); return }
   const lock = 'd:' + r.id
   if (rowBusy[lock]) return
   rowBusy[lock] = true
   try {
-    const j = await (await fetch('/api/dupe/check', {
-      method: 'POST', credentials: 'same-origin',
-      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ host: target.value, ids: [r.id], limit: 1 })
-    })).json()
-    if (j && j.ok) {
+    let hit = ''
+    for (const host of hosts) {
+      const j = await (await fetch('/api/dupe/check', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify({ host: host, ids: [r.id], limit: 1 })
+      })).json()
+      if (!j || !j.ok) { toast((j && j.error && j.error.message) || '查重失败'); break }
       const d = j.data || {}
       const s = Object.keys(d.byStatus || {}).map(k => k + ' ' + d.byStatus[k]).join(' · ')
-      toast('已查重 · ' + (s || '无结果'))
-      loadSources()
-      return
+      if (d.byStatus && (d.byStatus.dupe || d.byStatus.same || d.byStatus.other)) { hit = host + ' · ' + s; break }
+      if (!hit) hit = host + ' · ' + (s || '无结果')
     }
-    toast((j && j.error && j.error.message) || '查重失败')
+    if (hit) { toast('已查重 · ' + hit); loadSources(); return }
   } catch (e) { toast('查重请求发不出去') } finally { delete rowBusy[lock] }
 }
 
@@ -394,18 +409,35 @@ async function localCheck() {
   busy.check = false
 }
 async function dupeCheck() {
-  if (!target.value) { toast('先在左边选一个目标站（要有 cookie）'); return }
+  const hosts = activeTargets()
+  if (!hosts.length) { toast('先在流程页设置目标站'); return }
   if (busy.dupe) return
   busy.dupe = true
   try {
-    const j = await (await fetch('/api/dupe/check', {
-      method: 'POST', credentials: 'same-origin',
-      headers: { 'content-type': 'application/json' }, body: JSON.stringify({ host: target.value, limit: 3 })
-    })).json()
-    if (!j || !j.ok) { toast((j && j.error && j.error.message) || '查重失败'); return }
-    const d = j.data || {}
-    const s = Object.keys(d.byStatus || {}).map(k => k + ' ' + d.byStatus[k]).join(' · ')
-    toast('查了 ' + d.checked + ' 条 · ' + (s || '无结果'))
+    let ids = null
+    let checked = 0
+    let hit = 0
+    let err = 0
+    const parts = []
+    for (const host of hosts) {
+      const body = { host: host, limit: 3 }
+      if (ids) body.ids = ids
+      const j = await (await fetch('/api/dupe/check', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
+      })).json()
+      if (!j || !j.ok) { err++; parts.push(host + ' 失败'); continue }
+      const d = j.data || {}
+      checked = Math.max(checked, Number(d.checked) || 0)
+      const bs = d.byStatus || {}
+      hit += (Number(bs.dupe) || 0) + (Number(bs.same) || 0) + (Number(bs.other) || 0)
+      err += Number(bs.error) || 0
+      const cleanIds = (d.results || []).filter(function (x) { return x.status === 'clean' }).map(function (x) { return x.id })
+      ids = ids ? ids.filter(function (id) { return cleanIds.indexOf(id) >= 0 }) : cleanIds
+      parts.push(host + ' ' + (Object.keys(bs).map(function (k) { return k + ' ' + bs[k] }).join('/') || '无结果'))
+      if (!ids.length) break
+    }
+    toast('查重 ' + checked + ' 条 × ' + hosts.length + ' 站 · 命中 ' + hit + ' · 错误 ' + err + ' · ' + parts.join('；'))
     loadSources()
   } catch (e) { toast('查重请求发不出去') }
   busy.dupe = false
@@ -539,7 +571,7 @@ onUnmounted(() => {
 .dl-bar .spacer { display: none; }
 #dl-q { width: 100% !important; grid-column: 1 / -1; }
 .dl-bar .select { width: 100%; min-width: 0; }
-#dl-target { grid-column: 1 / -1; }
+#dl-targets-text { grid-column: 1 / -1; }
 .dl-bar .btn { width: 100%; }
 #dl-export { grid-column: 1 / -1; }
 }

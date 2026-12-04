@@ -278,6 +278,48 @@ module.exports = async function run(ctx) {
       await page.close();
     });
 
+    await check('Sources 手工查重按全局目标依次查', async function () {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      const calls = [];
+      await page.route('**/api/site-defs', async function (route) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: {} }) });
+      });
+      await page.route('**/api/credentials', async function (route) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: [{ host: 'test-a.example', hasCookie: true }, { host: 'test-b.example', hasCookie: true }] }) });
+      });
+      await page.route('**/api/config', async function (route) {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { user: { publishTargets: ['test-a.example', 'test-b.example'] } } }) });
+      });
+      await page.route('**/api/catalog?**', async function (route) {
+        const row = { id: 'row_dupe_multi', site: 'site-a.example', title: 'Multi Dupe Row', status: 'new', cat: '', SearchCategoryName: '', marks: {} };
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: { total: 1, items: [row] } }) });
+      });
+      await page.route('**/api/dupe/check', async function (route) {
+        const body = JSON.parse(route.request().postData() || '{}');
+        calls.push(body);
+        const host = body.host;
+        const data = host === 'test-a.example'
+          ? { host: host, checked: 3, results: [{ id: 'row_dupe_multi', status: 'clean' }], byStatus: { clean: 1 } }
+          : { host: host, checked: 1, results: [{ id: 'row_dupe_multi', status: 'dupe' }], byStatus: { dupe: 1 } };
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, data: data }) });
+      });
+      await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+      await page.evaluate(async function () {
+        await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ user: 'admin', pass: 'demo-pass' }) });
+      });
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.evaluate(function () { location.hash = '#sources'; });
+      await page.waitForTimeout(1800);
+      need((await page.locator('#dl-targets-text').innerText()).indexOf('test-a.example') >= 0, '目标列表没显示');
+      await page.locator('#dl-dupe').click();
+      await page.waitForTimeout(900);
+      need(calls.length === 2, '没有依次查两个站：' + JSON.stringify(calls.map(function (x) { return x.host; })));
+      need(calls[0].host === 'test-a.example' && calls[1].host === 'test-b.example', '查重顺序不对');
+      need(Array.isArray(calls[1].ids) && calls[1].ids[0] === 'row_dupe_multi', '第二站没带 clean ids');
+      need((await page.locator('#toast').innerText()).indexOf('命中 1') >= 0, '查重汇总不对：' + (await page.locator('#toast').innerText()));
+      await page.close();
+    });
+
     await check('Sources 翻页与筛选组合：回第一页、状态不显示旧数据', async function () {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       const rows = [];

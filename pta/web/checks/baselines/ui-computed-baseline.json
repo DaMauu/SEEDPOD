@@ -984,7 +984,7 @@
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "929px",
+      "height": "914.391px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1004,14 +1004,14 @@
         12,
         89,
         336,
-        929
+        914
       ]
     },
     ".dl-bar": {
       "display": "grid",
       "position": "static",
       "width": "336px",
-      "height": "297px",
+      "height": "282.391px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1031,7 +1031,7 @@
         12,
         89,
         336,
-        297
+        282
       ]
     },
     ".dl-panel": {
@@ -1056,7 +1056,7 @@
       "backgroundColor": "rgb(255, 255, 255)",
       "rect": [
         12,
-        398,
+        383,
         336,
         620
       ]
@@ -1092,7 +1092,7 @@
       "display": "flex",
       "position": "static",
       "width": "360px",
-      "height": "1177.8px",
+      "height": "1163.19px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -1112,7 +1112,7 @@
         0,
         0,
         360,
-        1178
+        1163
       ]
     },
     ".dock": {
@@ -2564,7 +2564,7 @@
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "929px",
+      "height": "914.391px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2584,14 +2584,14 @@
         12,
         89,
         366,
-        929
+        914
       ]
     },
     ".dl-bar": {
       "display": "grid",
       "position": "static",
       "width": "366px",
-      "height": "297px",
+      "height": "282.391px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2611,7 +2611,7 @@
         12,
         89,
         366,
-        297
+        282
       ]
     },
     ".dl-panel": {
@@ -2636,7 +2636,7 @@
       "backgroundColor": "rgb(255, 255, 255)",
       "rect": [
         12,
-        398,
+        383,
         366,
         620
       ]
@@ -2672,7 +2672,7 @@
       "display": "flex",
       "position": "static",
       "width": "390px",
-      "height": "1177.8px",
+      "height": "1163.19px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -2692,7 +2692,7 @@
         0,
         0,
         390,
-        1178
+        1163
       ]
     },
     ".dock": {
