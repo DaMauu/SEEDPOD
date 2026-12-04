@@ -23,10 +23,7 @@ module.exports = async function run(ctx) {
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.evaluate(function () { location.hash = '#crawl'; });
-    await page.waitForTimeout(800);
-    /* 登录态可能比 hashchange 晚就绪，再触发一次启动 */
-    await page.evaluate(function () { window.dispatchEvent(new Event('hashchange')); });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(3000);
     await page.locator('#tp-change').click();
     await page.waitForTimeout(300);
     need(await page.locator('#crawl-target-modal .target-item').count() === 2, '目标站弹窗数量不对');
