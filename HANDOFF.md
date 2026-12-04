@@ -1,16 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-04 10:35（当前 v0.7.852；新窗口先读「当前交接」）
+最后更新：2026-12-04 11:05（当前 v0.7.853；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.852`，已推送并部署；未回查成功的已提交记录允许重试；源种已下完的任务自动续跑。
+- 版本：`0.7.853`，已推送并部署；保留清理按 hash 计数；未回查成功的已提交记录允许重试。
 - 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`；任务结构：`pta/docs/AUTO-PUBLISH-TASKS.md`。
 - 线上：`0.7.851`；catalog 100 条，queue 1 条重复候选待复验，tasks 有历史记录待清理。
 - 主循环演练（2026-12-02）：来源站抓 1 页 100 条 → 目标版本全部时入库 5 条 → 初筛 2 条 → 目标测试站查重 2 条（1 次请求，均保留）→ 终审 2 条 ready → 预览字段正常 → 注入演练“会通过 qB 加种”，未真发布。BDInfo 临时关闭后已恢复；测试词条已清空。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.852）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.853）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -20,6 +20,7 @@
 - 2026-12-03 清理：猫测试站测试种 id `2722` 已按详情页删除表单提交，搜索已无结果；qB 测试源种 `a989…`（约 30GB）已删除文件，本地 tasks/queue/catalog 已清空。
 - 续跑修复（2026-12-04）：全链路复验时源种在任务创建时已 100%，任务停在 `source_ready`；下载监视器只处理 `downloading`，没有继续上传。已给监视器加 `source_ready` 扫描和 30 秒退避；发版后线上卡住的任务自动续跑并走到 `skipped`，已真实验证。
 - 全链路复验发现（2026-12-04）：同一条 105MB 候选再次上传时，目标站返回“该种子已存在”，旧逻辑因“种子已”误判成功并抓了侧栏 `details.php?id=422257`，随后回查失败。已修为明确 `TARGET_EXISTS` 跳过；目标结果/任务/队列都标 `skipped`，不注入 qB、不重复建任务。真实站已用同一条候选复验：任务/队列 `skipped`，未新建目标种。
+- 保留清理真实验收（2026-12-04）：把 152 字节测试种加进 qB，建 8 天前 done 任务，跑真实 `runCleanup`；qB 种删除、本地 `.torrent` 删除；两个 qB 时日志按 hash 记 1 个。测试任务和 `torrentRetentionAt` 已清掉。
 - 原盘真实验收（2026-12-04）：猫主站 31.08GB / 12 做种 Blu-ray → 下载约 5 分钟（约 106MB/s）→ 上传猫测试站 id `2729` → 回查 `found:true` → 辅种目标 hash `833e6d…` → qB 进度 1、`stalledUP`、tracker working → 任务 `done`。已删除目标种 `2729`（回查 `found:false`）、qB 源种和目标种（含 31GB 文件）、本地 queue/tasks/catalog；flow 恢复电影/剧集 + 原盘，`realPublish=false`，qB 余量回到 413GB。
 - 全链路一键调度验收（2026-12-04）：同一轮调度 `dedupe → review → publish` 自动创建 PublishTask；159MB / 18 做种源自动下载 → 上传猫测试站 id `2728` → 回查 `found:true` → 辅种目标 hash `c6921d…` → qB 进度 1、tracker working → 任务 `done`。已删除目标种 `2728`（回查 `found:false`）、qB 源种 `aaed67…` / `b16dac…` 和目标种、本地 queue/tasks/catalog；flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 辅种真实验收（2026-12-04）：猫主站 105MB / 19 做种剧集 → 下载 → 发布猫测试站 id `2727` → 回查 `found:true` → 发布完成后抓权威种 `61479f…` → qB 辅种进度 1、`stalledUP`、tracker working → 任务 `done`。已验证 qB 里目标种存在且源种/目标种 hash 不同，不是同 hash 跳过。已删除目标种 `2727`（回查 `found:false`）、qB 源种和目标种（含文件）、本地 queue/tasks/catalog 和测试站 published 种子缓存；flow 恢复电影/剧集 + 原盘，`realPublish=false`。

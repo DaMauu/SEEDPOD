@@ -34,7 +34,7 @@ const ctx = { db: db, DATA_DIR: DATA, one: one, all: all, jparse: jparse, logEve
     task('t_fresh', 'done', 2, hFresh);
     await check('到期 done 删除 qB 和本地种子', async function () {
       const r = await runCleanup(ctx, { nowMs: now, ttlDays: 7, qb: qb, downloaders: [{}] });
-      need(r.hashes === 1 && calls.length === 1 && calls[0].hash === hDone, '只该删完成 8 天的：' + JSON.stringify({ r: r, calls: calls }));
+      need(r.hashes === 1 && r.removed === 1 && calls.length === 1 && calls[0].hash === hDone, '只该删完成 8 天的：' + JSON.stringify({ r: r, calls: calls }));
       need(calls[0].opts && calls[0].opts.deleteFiles === true, '没带 deleteFiles');
       need(!fs.existsSync(path.join(dir, 'source-' + hDone + '.torrent')), '到期本地文件没删');
     });
@@ -42,6 +42,18 @@ const ctx = { db: db, DATA_DIR: DATA, one: one, all: all, jparse: jparse, logEve
       need(fs.existsSync(path.join(dir, 'source-' + hHr + '.torrent')), 'HR 文件被删');
       need(fs.existsSync(path.join(dir, 'source-' + hFresh + '.torrent')), '未到期文件被删');
       need(calls.every(function (x) { return x.hash !== hHr && x.hash !== hFresh; }), 'HR/未到期被 qB 删除');
+    });
+
+    await check('同一个 hash 在多个 qB 只计一次清理', async function () {
+      db.prepare("DELETE FROM tasks WHERE id = 't_done'").run();
+      const h2 = 'd'.repeat(40);
+      task('t_done2', 'done', 8, h2);
+      fs.writeFileSync(path.join(dir, 'source-' + h2 + '.torrent'), 'x');
+      const calls2 = [];
+      const qb2 = { removeTorrent: async function (d, hash) { calls2.push(hash); return { ok: true }; } };
+      const r = await runCleanup(ctx, { nowMs: now, ttlDays: 7, qb: qb2, downloaders: [{}, {}] });
+      need(r.hashes === 1 && r.removed === 1 && calls2.length === 2, '计数不对：' + JSON.stringify({ r: r, calls: calls2 }));
+      need(!fs.existsSync(path.join(dir, 'source-' + h2 + '.torrent')), '本地文件没删');
     });
   } finally {
     try { db.close(); } catch (e) { /* 已关 */ }

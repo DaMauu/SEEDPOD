@@ -73,13 +73,15 @@ async function runCleanup(ctx, opts) {
   let failed = 0;
   for (const hash of hashes) {
     let gone = false;
+    /* 同一个 hash 可能在多个 qB 里；按 hash 计数，别把一次清理记成多次 */
     for (const d of downloaders) {
       try {
         const r = await qb.removeTorrent(d, hash, { deleteFiles: true });
-        if (r && r.ok) { gone = true; removed++; }
+        if (r && r.ok) gone = true;
       } catch (e) { failed++; }
     }
-    if (!gone && !downloaders.length) failed++;
+    if (gone) removed++;
+    else if (!downloaders.length) failed++;
   }
   const files = removeLocalTorrentFiles(ctx.DATA_DIR, hashes);
   try {
