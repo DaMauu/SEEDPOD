@@ -29,6 +29,14 @@ const server = http.createServer(function (req, res) {
     calls.push({ url: req.url, cookie: String(req.headers.cookie || ''), body: body,
       referer: String(req.headers.referer || ''), origin: String(req.headers.origin || '') });
     if (req.url === '/takeupload') { res.writeHead(302, { location: '/details.php?id=1' }); res.end(); return; }
+    if (req.url === '/takeupload-reject') {
+      if (/application\/json/i.test(String(req.headers.accept || ''))) {
+        res.writeHead(422, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ message: 'The given data was invalid.', errors: { season_number: ['The season number field is required.'] } }));
+        return;
+      }
+      res.writeHead(302, { location: '/upload.php' }); res.end(); return;
+    }
     if (req.url === '/takeupload-evil') { res.writeHead(302, { location: 'http://evil.example/details.php?id=1' }); res.end(); return; }
     if (req.url === '/details.php?id=1') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(detailHtml); return; }
     if (req.url === '/details-redirect') { res.writeHead(302, { location: 'http://evil.example/details.php?id=1' }); res.end(); return; }
@@ -100,6 +108,14 @@ function makeClient() {
       need(body.indexOf('form-name') < 0, '现场文本字段覆盖了计划字段');
       need(calls[0].referer === base + '/upload.php', '提交没带上传页 Referer：' + calls[0].referer);
       need(calls[0].origin === base, '提交没带目标站 Origin：' + calls[0].origin);
+    });
+
+    await check('退回上传页时读取字段级校验错误', async function () {
+      planUrl = base + '/takeupload-reject';
+      calls.length = 0;
+      const r = await submit.submit('127.0.0.1', item, torrent, { dryRun: false });
+      need(r.ok === false && r.code === 'UPLOAD_REJECTED', '退回没判失败：' + JSON.stringify(r));
+      need(/season_number/.test(r.message), '没读到字段错误：' + r.message);
     });
 
     await check('提交跳到外部域名时拒绝', async function () {

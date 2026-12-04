@@ -153,6 +153,23 @@ function makeSubmit(deps) {
     } catch (e) { return ''; }
   }
 
+  /* 被退回时用 JSON 方式再提交一次，只读校验错误；不创建种子。 */
+  async function validationErrors(url, headers, formFactory) {
+    if (!url || typeof formFactory !== 'function') return '';
+    try {
+      const h = Object.assign({}, headers || {}, { accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' });
+      const r = await fetch(url, { method: 'POST', headers: h, body: formFactory(), redirect: 'manual', signal: AbortSignal.timeout(20000) });
+      const j = await r.json().catch(function () { return null; });
+      if (j && j.errors && typeof j.errors === 'object') {
+        return Object.keys(j.errors).slice(0, 5).map(function (k) {
+          return k + ': ' + [].concat(j.errors[k] || []).join(', ');
+        }).join('；').slice(0, 260);
+      }
+      if (j && j.message) return String(j.message).slice(0, 260);
+    } catch (e) { return ''; }
+    return '';
+  }
+
   async function submit(host, item, buf, opts) {
 
     const gate = await throttle(host, 'write');
@@ -180,6 +197,7 @@ function makeSubmit(deps) {
     let freshOk = false;
     let formPath = String((p.data && p.data.formPath) || '');
     let mergedCookie = c.cookie;
+    let submitHeaders = null;
     const dynamicKey = function (k) { return /^(?:hash|token|csrf|authenticity|torrent|nfo|action|submit|form|_token)$/i.test(String(k)) || /token|csrf|authenticity/i.test(String(k)); };
     const planFields = p.data.fields || {};
     if (typeof detectUploadForm === 'function') {
@@ -219,12 +237,16 @@ function makeSubmit(deps) {
       if (freshOk && dynamicKey(k) && fields[k] !== undefined) return;
       fields[k] = p.data.fields[k];
     });
-    const form = new FormData();
-    Object.keys(fields).forEach(function (k) {
-      const v = fields[k];
-      (Array.isArray(v) ? v : [v]).forEach(function (x) { form.append(k, x); });
-    });
-    form.append(p.data.fileField, new Blob([buf], { type: 'application/x-bittorrent' }), String(item.title || 'upload').slice(0, 60) + '.torrent');
+    const makeForm = function () {
+      const f = new FormData();
+      Object.keys(fields).forEach(function (k) {
+        const v = fields[k];
+        (Array.isArray(v) ? v : [v]).forEach(function (x) { f.append(k, x); });
+      });
+      f.append(p.data.fileField, new Blob([buf], { type: 'application/x-bittorrent' }), String(item.title || 'upload').slice(0, 60) + '.torrent');
+      return f;
+    };
+    const form = makeForm();
 
     const submitGate = await urlGuard.assertNoRebind(submitUrl);
     if (!submitGate.ok) return { ok: false, code: 'DNS_BLOCKED', message: submitGate.err, http: 422 };
@@ -232,6 +254,7 @@ function makeSubmit(deps) {
     try {
       mergedCookie = mergeCookies(c.cookie, freshCookies);
       const headers = { cookie: mergedCookie, 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' };
+      submitHeaders = headers;
       if (refererUrl) headers.referer = refererUrl;
       /* Laravel/Unit3D 有的版本同时校验 meta CSRF 头；隐藏 _token 已在字段里。
          XSRF cookie 是新下发的，优先用它的解码值，避免和旧 session 对不上。 */
@@ -267,7 +290,8 @@ function makeSubmit(deps) {
     const wherePath = (function () { try { return new URL(where).pathname; } catch (e) { return ''; } })();
     /* 校验失败时 Laravel 会 302 回上传页；这不是成功 */
     if (res.status >= 300 && res.status < 400 && formPath && wherePath && wherePath === formPath) {
-      const hint = await readFormErrors(where, mergedCookie);
+      let hint = await readFormErrors(where, mergedCookie);
+      if (!hint) hint = await validationErrors(submitUrl, submitHeaders, makeForm);
       return { ok: false, code: 'UPLOAD_REJECTED',
         message: '目标站退回上传页：' + (hint || '表单校验失败，检查必填分类/季集/外部 ID'),
         http: 502, data: { status: res.status, locationPath: wherePath, responseHint: hint } };
