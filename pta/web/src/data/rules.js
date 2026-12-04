@@ -280,8 +280,8 @@ const restrictionChips = chipsOf(presets.search && presets.search.restriction);
         "same": "publish-all",
         "type": "custom",
         "html": "<div class=\"target-pick\"><em class=\"tp-ava\" id=\"tp-ava\"></em><div class=\"tp-info\"><b id=\"tp-name\">—</b><span id=\"tp-host\"></span></div><button class=\"btn ghost slim\" id=\"tp-change\">更换</button></div>",
-        "hint": "所有库内资源都归到这个站",
-        "label": "发布到哪个站"
+        "hint": "所有库内资源都发到这些站；点更改可以多选",
+        "label": "发布到哪些站"
       },
       {
         "t": "自动勾选标签",
