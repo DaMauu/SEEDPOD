@@ -33,6 +33,15 @@ function StartHrWatcher(ctx, opts) {
           stats: { seedingTime: src.seedingTime || 0, ratio: src.ratio || 0, uploaded: src.uploaded || 0, downloaded: src.downloaded || 0, state: src.state || '' },
           check: check
         });
+        if (check.unknown && !rule.unknownAlertedAt) {
+          hr.unknownAlertedAt = new Date().toISOString();
+          if (ctx.notify) {
+            try {
+              ctx.notify.send('task.failed', '无人之境 HR 规则未解析：任务 ' + task.id + ' 保持 hr，需人工补规则', { taskId: task.id, queueId: task.queueId })
+                .catch(function () { /* 通知失败不影响 HR 监控 */ });
+            } catch (e) { /* 通知失败不影响 HR 监控 */ }
+          }
+        }
         store.updateData(task.id, { hr: hr }, { code: 'HR_STATS', data: { hr: hr } });
         if (check.ok) {
           store.updateState(task.id, 'done', { code: 'HR_DONE', message: 'HR 达标', data: { hr: hr } });

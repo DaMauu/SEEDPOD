@@ -14,7 +14,9 @@ const db = openDB(path.join(DATA, 'seedpod.db'));
 const store = CreateTaskStore(db);
 /* 模拟 qB 统计：1 小时只是测试假设，生产规则仍由源站详情解析。 */
 let stats = { seedingTime: 7200, ratio: 2, uploaded: 100, downloaded: 50, state: 'uploading' };
-const ctx = { db: db, publisher: { ensureSource: async function () { return Object.assign({ ok: true }, stats); } } };
+const notices = [];
+const ctx = { db: db, publisher: { ensureSource: async function () { return Object.assign({ ok: true }, stats); } },
+  notify: { send: async function (event, text) { notices.push({ event: event, text: text }); return { ok: true }; } } };
 function mk() {
   const t = store.create({ type: 'publish', queueId: 'q_hr', data: { title: 'HR Movie' } });
   ['precheck', 'preparing_package', 'package_ready', 'evaluate_download', 'downloading', 'source_ready', 'publish_recheck', 'uploading', 'verifying', 'hr'].forEach(function (s) { store.updateState(t.id, s); });
@@ -51,6 +53,7 @@ function mk() {
     need(tick.waiting.indexOf(noRule.id) >= 0, '没保持等待：' + JSON.stringify(tick));
     need(store.get(noRule.id).state === 'hr', '状态不是 hr');
     need(store.get(noRule.id).data.hr.check.unknown === true, '没标未知');
+    need(notices.some(function (n) { return n.event === 'task.failed' && /HR 规则未解析/.test(n.text); }), 'HR 未解析没通知：' + JSON.stringify(notices));
   });
   check('统计写入任务', function () {
     const hr = store.get(withRule.id).data.hr;

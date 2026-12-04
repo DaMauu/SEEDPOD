@@ -5,11 +5,13 @@
 data
 node_modules
 npm-debug.log
-pta/checks
+pta/server/checks
+pta/server/scripts
+pta/server/fixtures
 pta/data
 pta/docs
-pta/fixtures
-pta/scripts
+pta/web/checks
+pta/web/scripts
 pta/data/site-arch.local.csv
 docs
 scripts

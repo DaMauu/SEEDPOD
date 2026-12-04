@@ -17,21 +17,46 @@ function sourceHashOf(task) {
   return String(src.hash || st.hash || fromUpload || '').toLowerCase();
 }
 
-/* 纯函数：只挑“完成/取消超过 TTL、且没有活动任务引用”的源种 hash。 */
+/* 辅种目标种也要回收：source 文件删除后，target 种留在 qB 会变成坏种。 */
+function targetHashesOf(task) {
+  const d = (task && task.data) || {};
+  const out = [];
+  Object.keys(d.targetResults || {}).forEach(function (host) {
+    const tr = d.targetResults[host] || {};
+    [tr.publishedTorrent && tr.publishedTorrent.infohash,
+      tr.targetTorrent && tr.targetTorrent.infohash,
+      tr.crossseed && tr.crossseed.targetHash].forEach(function (h) {
+      const v = String(h || '').toLowerCase();
+      if (v && out.indexOf(v) < 0) out.push(v);
+    });
+  });
+  return out;
+}
+
+function hashesOf(task) {
+  const out = [];
+  const src = sourceHashOf(task);
+  if (src) out.push(src);
+  targetHashesOf(task).forEach(function (h) { if (out.indexOf(h) < 0) out.push(h); });
+  return out;
+}
+
+/* 纯函数：只挑“完成/取消/跳过/失败/待人工超过 TTL、且没有活动任务引用”的 hash。 */
 function pickExpiredHashes(tasks, nowMs, ttlDays) {
   const ttl = Math.max(1, Number(ttlDays) || DEFAULT_TTL_DAYS) * DAY_MS;
   const active = new Set();
   const expired = new Set();
+  const terminal = ['done', 'cancelled', 'skipped', 'failed', 'needs_review'];
   (Array.isArray(tasks) ? tasks : []).forEach(function (t) {
-    const hash = sourceHashOf(t);
-    if (!hash) return;
+    const hashes = hashesOf(t);
+    if (!hashes.length) return;
     const state = String(t && t.state || '');
     const at = Date.parse((t && (t.updatedAt || t.createdAt)) || '') || 0;
-    if (state === 'done' || state === 'cancelled' || state === 'skipped') {
-      if (at && nowMs - at >= ttl) expired.add(hash);
+    if (terminal.indexOf(state) >= 0) {
+      if (at && nowMs - at >= ttl) hashes.forEach(function (h) { expired.add(h); });
       return;
     }
-    active.add(hash);
+    hashes.forEach(function (h) { active.add(h); });
   });
   return Array.from(expired).filter(function (h) { return !active.has(h); });
 }
@@ -94,6 +119,24 @@ async function runCleanup(ctx, opts) {
   return { ok: true, hashes: hashes.length, removed: removed, failed: failed, files: files };
 }
 
+/* 历史表清理：只删过期的日志/事件/终态任务/已发布历史/过期会话；
+   不碰活动任务、未到期 published、未过期会话。 */
+function pruneHistory(ctx, opts) {
+  const o = opts || {};
+  const now = Date.now();
+  const iso = function (days) { return new Date(now - Math.max(1, Number(days) || 30) * DAY_MS).toISOString(); };
+  const out = { logs: 0, events: 0, tasks: 0, published: 0, sessions: 0 };
+  try { out.logs = ctx.db.prepare('DELETE FROM logs WHERE ts < ?').run(iso(o.logDays || 30)).changes; } catch (e) { /* 表不存在/旧库 */ }
+  try { out.events = ctx.db.prepare('DELETE FROM task_events WHERE at < ?').run(iso(o.eventDays || 30)).changes; } catch (e) { /* 同上 */ }
+  try {
+    out.tasks = ctx.db.prepare("DELETE FROM tasks WHERE state IN ('done','cancelled','skipped','failed','needs_review') AND updated_at < ?")
+      .run(iso(o.taskDays || 30)).changes;
+  } catch (e) { /* 同上 */ }
+  try { out.published = ctx.db.prepare('DELETE FROM published WHERE created_at < ?').run(iso(o.publishedDays || 90)).changes; } catch (e) { /* 同上 */ }
+  try { out.sessions = ctx.db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now).changes; } catch (e) { /* 同上 */ }
+  return out;
+}
+
 function StartTorrentRetention(ctx, opts) {
   const o = opts || {};
   const checkMs = Number(o.intervalMs) || DEFAULT_CHECK_MS;
@@ -109,6 +152,7 @@ function StartTorrentRetention(ctx, opts) {
       const last = Number(row && row.v) || 0;
       if (last && Date.now() - last < DAY_MS) return;
       await runCleanup(ctx, { ttlDays: ttlDays });
+      await pruneHistory(ctx);
     } catch (e) {
       if (ctx.logEvent) ctx.logEvent('warn', '清理', '种子保留清理失败：' + String(e && e.message || e).slice(0, 160));
     } finally { running = false; }
@@ -120,4 +164,4 @@ function StartTorrentRetention(ctx, opts) {
   return { tick: tick, stop: function () { clearTimeout(first); clearInterval(timer); } };
 }
 
-module.exports = { pickExpiredHashes: pickExpiredHashes, runCleanup: runCleanup, StartTorrentRetention: StartTorrentRetention, sourceHashOf: sourceHashOf };
+module.exports = { pickExpiredHashes: pickExpiredHashes, runCleanup: runCleanup, pruneHistory: pruneHistory, StartTorrentRetention: StartTorrentRetention, sourceHashOf: sourceHashOf, targetHashesOf: targetHashesOf, hashesOf: hashesOf };

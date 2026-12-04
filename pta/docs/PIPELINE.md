@@ -30,7 +30,7 @@
 
 ## 故障注入
 
-- `pta/checks/fault-injection.js`：本地 mock 覆盖图床上传 429/500/断连/半成功/超时；失败队列死信、nextRetry、重放。
+- `pta/server/checks/fault-injection.js`：本地 mock 覆盖图床上传 429/500/断连/半成功/超时；失败队列死信、nextRetry、重放。
 - `SEEDPOD_FAIL_STEP` 只在 `NODE_ENV=test` 生效，用来验证单阶段失败后后续阶段继续。
 - 不碰真实站；故障用例全部本地。
 
@@ -52,7 +52,7 @@
 
 - `GET /api/failures?limit=50&offset=0&dead=1`：列出阶段失败、目标站失败、待重试；`dead=1` 只看死信。
 - `POST /api/failures/:id/replay`：把条目恢复 pending，清 nextRetry/error，保留 targetResults；已 submitted/injected 或已有权威种子的返回 `ALREADY_SUBMITTED`。
-- CLI：`node pta/scripts/failures.js [--dead] [--replay q_0001]`。
+- CLI：`node pta/server/scripts/failures.js [--dead] [--replay q_0001]`。
 - 死信判定：重试次数 >= `retryMax`，或最后失败超过 24 小时且没有下次重试。
 - 查重/补齐失败会写 `dedupeAttempts/NextRetryAt/LastError`、`metaAttempts/NextRetryAt/LastError`。
 
@@ -60,7 +60,7 @@
 
 - `pta/server/errors.js` 是错误码注册表：code、stage、level、中文说明、retryable；旧码走 `LEGACY` 映射。
 - `GET /api/errors?limit=N` 返回失败总数、按 code/阶段统计和最近条目。
-- CLI：`node pta/scripts/error-stats.js --limit 200`，直接读 SQLite，不启 HTTP。
+- CLI：`node pta/server/scripts/error-stats.js --limit 200`，直接读 SQLite，不启 HTTP。
 - 统计来源：scheduler `lastResult.errors`、queue 的 `stageLastError`、`targetResults` 的失败/待重试项。
 
 ## 调度失败隔离
@@ -83,7 +83,7 @@
 - 批量核对保存下来的种子页：
 
 ```bash
-node pta/scripts/audit-sitecat.js --dir /path/to/sitecat/done
+node pta/server/scripts/audit-sitecat.js --dir /path/to/sitecat/done
 ```
 
 默认只输出汇总（文件数、可解析页、带限制标签的行数、各类型计数），不打印站名/网址。
@@ -96,9 +96,9 @@ node pta/scripts/audit-sitecat.js --dir /path/to/sitecat/done
 - 手动核对不进 UI：
 
 ```bash
-node pta/scripts/fetch-douying.js tt7736104
-node pta/scripts/fetch-douying.js --title "鬼网" --year 2017
-node pta/scripts/fetch-douying.js tt7736104 --raw
+node pta/server/scripts/fetch-douying.js tt7736104
+node pta/server/scripts/fetch-douying.js --title "鬼网" --year 2017
+node pta/server/scripts/fetch-douying.js tt7736104 --raw
 ```
 
 - 保存下来的 DoubanInfo 网页只是空壳，搜索结果由页面脚本请求 `api.php` 后动态渲染，HTML 里看不到结果；要自动化只能请求这个接口。

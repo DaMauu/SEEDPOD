@@ -38,13 +38,32 @@ module.exports = function (app, ctx) {
     if (!r.ok) return bad(reply, r.code || 'TASK_FAILED', (r.task && r.task.data && r.task.data.message) || '任务启动失败', 409);
     return ok(r);
   });
-  ['pause', 'resume', 'cancel', 'retry'].forEach(function (name) {
+  ['pause', 'cancel'].forEach(function (name) {
     app.post('/api/tasks/:id/' + name, async (req, reply) => {
-      const fn = { pause: actions.PauseTask, resume: actions.ResumeTask, cancel: actions.CancelTask, retry: actions.RetryTask }[name];
+      const fn = { pause: actions.PauseTask, cancel: actions.CancelTask }[name];
       const r = fn(ctx, req.params.id);
       if (!r.ok) return bad(reply, r.code || 'TASK_FAILED', r.message || '操作失败', 409);
       return ok(r);
     });
+  });
+  app.post('/api/tasks/:id/retry', async (req, reply) => {
+    const r = actions.RetryTask(ctx, req.params.id);
+    if (!r.ok) return bad(reply, r.code || 'TASK_FAILED', r.message || '操作失败', 409);
+    /* 手动重试不能只停在 precheck：立刻走 StartPublishTask，和自动重试保持一致 */
+    let started;
+    try { started = await StartPublishTask(ctx, req.params.id); }
+    catch (e) { started = { ok: false, code: 'TASK_START_FAILED', message: String(e && e.message || e).slice(0, 160), task: store.get(req.params.id) }; }
+    return ok({ task: started.task || store.get(req.params.id), started: !!started.ok, start: started });
+  });
+  app.post('/api/tasks/:id/resume', async (req, reply) => {
+    const r = actions.ResumeTask(ctx, req.params.id);
+    if (!r.ok) return bad(reply, r.code || 'TASK_FAILED', r.message || '操作失败', 409);
+    /* 老数据可能停在 paused(uploading)；恢复后要真正继续上传/回查 */
+    if (r.task && r.task.state === 'uploading') {
+      const c = await ContinuePublishTask(ctx, req.params.id);
+      return ok(c);
+    }
+    return ok(r);
   });
   app.post('/api/tasks/:id/hr-rule', async (req, reply) => {
     const t = store.get(req.params.id);

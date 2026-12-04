@@ -15,6 +15,8 @@ RunTask（一次自动运行 / 一批）
        ├─ 下载后复检
        ├─ 上传目标站
        ├─ 回查
+       ├─ 辅种
+       ├─ 发布落账（queue/published/catalog）
        ├─ HR 做种
        └─ 清理
 ```
@@ -23,6 +25,8 @@ RunTask（一次自动运行 / 一批）
 - `CrawlTask` 负责来源站列表、详情、入库和本地版本筛选。
 - `TaskFactory` 从队列条目生成 `PublishTask`；一个队列条目 + 一个目标站最多一个 active 任务。
 - `PublishTask` 不重新抓来源站；资料不齐停在 `needs_review`。
+- `PublishTask` 默认发布队列主目标站 `targetSite`；`targets` 里的额外目标仍走手动多目标上传，任务引擎暂不并行发多目标。
+
 
 ## 顺序
 
@@ -38,6 +42,8 @@ RunTask（一次自动运行 / 一批）
 → 下载后复检（目标站查重/登录/HR/磁盘）
 → 上传目标站
 → 回查
+→ 辅种
+→ 落账（queue=published、published 历史、catalog=published）
 → HR（源站 + 目标站两条线）
 → 清理测试内容
 → 完成

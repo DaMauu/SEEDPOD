@@ -302,6 +302,12 @@ async function main() {
     fs.rmSync(d2, { recursive: true, force: true });
   });
 
+  await check('package.json 的 CLI 入口存在', function () {
+    need(PKG.bin && PKG.bin.pta, '缺少 bin.pta');
+    need(fs.existsSync(path.join(ROOT, '..', PKG.bin.pta)), 'bin.pta 指向不存在：' + PKG.bin.pta);
+    need(/server\/src\/cli\.js$/.test(String(PKG.scripts && PKG.scripts.cli)), 'npm cli 入口不对：' + (PKG.scripts && PKG.scripts.cli));
+  });
+
   child.kill();
   try { fs.rmSync(DATA, { recursive: true, force: true }); } catch (e) { /* 忽略：失败不影响主流程 */ }
   results.forEach(function (r) {

@@ -140,6 +140,8 @@ async function main() {
     const cfg = JSON.parse(row ? row.v : 'null') || {};
     cfg.taskEngine = true; cfg.realPublish = true; cfg.testOnly = true; cfg.targetHost = 'test.example';
     db.prepare("INSERT INTO meta(k,v) VALUES('config',?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(JSON.stringify(cfg));
+    /* 清掉前面用例留下的 pending/approved，避免 limit 1 先选到无 review 的旧条目 */
+    db.exec("DELETE FROM queue WHERE status IN ('pending','approved')");
     db.close();
     await fetchA(BASE + '/api/queue', {
       method: 'POST', headers: { 'content-type': 'application/json' },
@@ -154,6 +156,31 @@ async function main() {
     need(j.data.publish && j.data.publish.skipped === 'task-engine', '没走任务引擎：' + JSON.stringify(j.data.publish));
     need(Number(j.data.publish.created) >= 1, '没创建 RunTask/PublishTask：' + JSON.stringify(j.data.publish));
     need(!(j.data.errors || []).some(function (e) { return /now is not defined/.test(String(e.message || '')); }), '仍报 now 未定义：' + JSON.stringify(j.data.errors));
+  });
+
+  await check('任务引擎每轮创建不超过 concurrency/publishLimit', async () => {
+    const { DatabaseSync } = require('node:sqlite');
+    const db = new DatabaseSync(path.join(DATA, 'seedpod.db'));
+    const row = db.prepare("SELECT v FROM meta WHERE k = 'config'").get();
+    const cfg = JSON.parse(row ? row.v : 'null') || {};
+    cfg.taskEngine = true; cfg.realPublish = true; cfg.testOnly = true; cfg.targetHost = 'test.example'; cfg.concurrency = 1;
+    db.prepare("INSERT INTO meta(k,v) VALUES('config',?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(JSON.stringify(cfg));
+    db.close();
+    for (const title of ['Conc A 2024 1080p', 'Conc B 2024 1080p']) {
+      await fetchA(BASE + '/api/queue', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ title: title, site: 'demo-a.example', targetSite: 'test.example',
+          status: 'approved', review: { ok: true, missing: [] }, prepared: { targets: [] } })
+      });
+    }
+    const j = await (await fetchA(BASE + '/api/scheduler/run', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ steps: ['publish'] })
+    })).json();
+    need(j.ok, '跑失败：' + JSON.stringify(j));
+    const p = j.data.publish || {};
+    need(p.skipped === 'task-engine' && p.concurrency === 1, '并发配置没读到：' + JSON.stringify(p));
+    need(Number(p.created) <= 1 && Number(p.limit) <= 1, '一轮创建超过并发：' + JSON.stringify(p));
   });
 
   await check('可以暂停', async () => {

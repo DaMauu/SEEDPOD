@@ -539,6 +539,25 @@ async function runUpload(C) {
     need(hits.length === 1, '重复提交又发了请求：' + hits.length);
   });
 
+  await check('手动单目标 fullPublish：上传后落账并辅种', async function () {
+    const add = await json(BASE + '/api/queue', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Full Publish 2024 1080p Blu-ray', site: '127.0.0.1', targetSite: '127.0.0.1',
+        status: 'approved', downloadUrl: 'http://127.0.0.1:' + mockPort + '/download.php?id=1' })
+    });
+    need(add.status === 200 && add.body.ok, '建 fullPublish 条目失败');
+    const up = await json(BASE + '/api/targets/127.0.0.1/upload', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ queueId: add.body.data.id, torrentBase64: torrent.toString('base64'), dryRun: false, verify: true, fullPublish: true })
+    });
+    need(up.status === 200 && up.body.ok, 'fullPublish 上传失败：' + JSON.stringify(up.body));
+    const q = await json(BASE + '/api/queue/' + add.body.data.id);
+    need(q.body.data.status === 'published', 'fullPublish 没落账 published：' + JSON.stringify(q.body.data.status));
+    const pub = await json(BASE + '/api/published');
+    need((pub.body.data.items || []).some(function (x) { return x.id === add.body.data.id; }), 'published 历史没写入');
+    need(state.downloadHits >= 1, 'fullPublish 没取源种/权威种：' + state.downloadHits);
+  });
+
   await check('目标站提示种子已存在：跳过且不抓侧栏详情', async function () {
     state.uploadExists = true;
     try {

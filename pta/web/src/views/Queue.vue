@@ -230,7 +230,7 @@ async function doRetryTarget(host, confirmed) {
   const id = sel.value.id
   busy.target = true
   try {
-    const body = { queueId: id, targets: [host], dryRun: false, confirmHosts: Array.isArray(confirmed) ? confirmed : [] }
+    const body = { queueId: id, targets: [host], dryRun: false, fullPublish: true, confirmHosts: Array.isArray(confirmed) ? confirmed : [] }
     const { body: j } = await apiJson('/api/queue/' + encodeURIComponent(id) + '/targets/upload', { method: 'POST', body: body })
     toast(j && j.ok ? '目标站重试完成' : errorText(j, '重试失败'))
     await refresh()
@@ -596,7 +596,7 @@ async function doSubmitTarget(targets, confirmHosts) {
       busy.target = false
       return
     }
-    const body = { queueId: id, dryRun: false, confirmHosts: Array.isArray(confirmHosts) ? confirmHosts : [] }
+    const body = { queueId: id, dryRun: false, fullPublish: true, confirmHosts: Array.isArray(confirmHosts) ? confirmHosts : [] }
     const multi = targets.length > 1
     const url = multi ? '/api/queue/' + encodeURIComponent(id) + '/targets/upload'
       : '/api/targets/' + encodeURIComponent(targets[0]) + '/upload'

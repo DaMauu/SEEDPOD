@@ -16,6 +16,7 @@ const { makeReviewPhase } = require('./review');
 const { CreateTaskStore } = require('../tasks/task-store');
 const { CreatePublishTasksFromQueue } = require('../tasks/task-factory');
 const { StartPublishTask } = require('../tasks/publish-task');
+const TaskStates = require('../tasks/task-states');
 function makeScheduler(ctx, deps) {
   const { one, all, jparse } = ctx;
   const crossseed = CreateCrossSeed(ctx);
@@ -94,21 +95,29 @@ function makeScheduler(ctx, deps) {
       try {
       failpoint('publish');
       if (want('publish') && ctx.allowReal('realPublish')) {
-        let engine = false;
-        try { const cr = one("SELECT v FROM meta WHERE k = 'config'"); engine = !!(JSON.parse(cr ? cr.v : 'null') || {}).taskEngine; } catch (e) { engine = false; }
-        if (engine) {
+        let cfg = {};
+        try { const cr = one("SELECT v FROM meta WHERE k = 'config'"); cfg = JSON.parse(cr ? cr.v : 'null') || {}; } catch (e) { cfg = {}; }
+        if (cfg.taskEngine) {
           const taskStore = CreateTaskStore(ctx.db);
+          const concurrency = Math.max(1, Math.min(5, Number(cfg.concurrency) || 1));
+          const active = taskStore.list({ type: 'publish', limit: 500 })
+            .filter(function (t) { return TaskStates.IsActive('publish', t.state); }).length;
+          const room = Math.max(0, concurrency - active);
           const run = taskStore.create({ type: 'run', data: { source: 'scheduler', at: new Date().toISOString() } });
           taskStore.updateState(run.id, 'running', { code: 'SCHEDULER_RUN' });
-          const made = CreatePublishTasksFromQueue(ctx, { limit: batch, parentId: run.id });
+          /* 任务引擎每轮最多 publishLimit 个，且不能超过 concurrency 的空位 */
+          const limit = Math.min(publishLimit, room);
+          const made = limit > 0
+            ? CreatePublishTasksFromQueue(ctx, { limit: limit, parentId: run.id })
+            : { checked: 0, created: [], skipped: [], reasons: {} };
           let started = 0;
           for (const id of made.created) {
             const tr = await StartPublishTask(ctx, id);
             if (tr.ok) started++;
           }
           if (made.created.length) taskStore.updateState(run.id, 'waiting', { code: 'SCHEDULER_TASKS', data: { created: made.created.length, started: started } });
-          else taskStore.updateState(run.id, 'done', { code: 'SCHEDULER_NO_TASKS' });
-          steps.publish = { skipped: 'task-engine', runId: run.id, created: made.created.length, started: started, factory: made };
+          else taskStore.updateState(run.id, 'done', { code: 'SCHEDULER_NO_TASKS', data: { active: active, concurrency: concurrency } });
+          steps.publish = { skipped: 'task-engine', runId: run.id, created: made.created.length, started: started, concurrency: concurrency, active: active, limit: limit, factory: made };
         } else {
           steps.publish = await runPublishPhase({ one: one, all: all, jparse: jparse, db: ctx.db, ctx: ctx, deps: deps, targetService: targetService, crossseed: crossseed, bumpSiteFail: bumpSiteFail, resetSiteFail: resetSiteFail, publishLimit: publishLimit });
         }

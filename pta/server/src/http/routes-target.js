@@ -340,11 +340,20 @@ module.exports = function (app, ctx) {
     }
     const r = await targetService.upload(req.params.host, b);
     if (!r.ok) {
-      if (ctx.notify) {
-        ctx.notify.send('target.failed', '无人之境 目标站提交失败：' + req.params.host + ' · ' + (r.message || r.code),
-          { host: req.params.host, id: (req.body && req.body.queueId) || '' }).catch(function (e) { console.warn('[seedpod] notify failed:', e && e.message ? e.message : e) });
+      /* 目标站已有同种：允许 fullPublish 继续落账；没有新目标种，所以不辅种 */
+      if (!(r.skipped && b.fullPublish === true)) {
+        if (ctx.notify) {
+          ctx.notify.send('target.failed', '无人之境 目标站提交失败：' + req.params.host + ' · ' + (r.message || r.code),
+            { host: req.params.host, id: (req.body && req.body.queueId) || '' }).catch(function (e) { console.warn('[seedpod] notify failed:', e && e.message ? e.message : e) });
+        }
+        return bad(reply, r.code, r.message, r.http || 400);
       }
-      return bad(reply, r.code, r.message, r.http || 400);
+    }
+    if (b.dryRun === false && b.fullPublish === true) {
+      const pub = await ctx.publisher.publishItem(item.id, { dryRun: false });
+      if (!pub.ok) return bad(reply, pub.code, pub.message, pub.http || 502);
+      /* 新增目标种才辅种；目标站已有同种时没有新权威种可辅 */
+      if (r.ok) await runCrossseed(item.id, [req.params.host]);
     }
     return ok(reply, r.data);
   });
@@ -378,6 +387,10 @@ module.exports = function (app, ctx) {
       });
     }
     if (b.dryRun === false) {
+      if (b.fullPublish === true) {
+        const pub = await ctx.publisher.publishItem(req.params.id, { dryRun: false });
+        if (!pub.ok) return bad(reply, pub.code, pub.message, pub.http || 502);
+      }
       const hosts = ((r.data && r.data.targets) || []).filter(function (x) { return x && x.ok; }).map(function (x) { return x.host; });
       await runCrossseed(req.params.id, hosts);
     }

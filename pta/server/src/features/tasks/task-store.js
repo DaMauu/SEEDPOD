@@ -94,7 +94,14 @@ function CreateTaskStore(db) {
     return list({ type: 'publish', queueId: queueId, targetHost: targetHost, limit: 100 })
       .filter(function (t) { return TaskStates.IsActive('publish', t.state); })[0] || null;
   }
-  return { get: get, create: create, updateState: updateState, updateData: updateData, list: list, children: children, events: events, findActive: findActive };
+  /* 同队列 + 目标站只要不是 skipped/cancelled，就不允许再建任务。
+     failed/needs_review/done 也阻塞：failed 交给重试器，done 已发布，needs_review 等人工。 */
+  function findBlocking(queueId, targetHost) {
+    const row = db.prepare("SELECT id FROM tasks WHERE type = 'publish' AND queue_id = ? AND target_host = ? AND state NOT IN ('skipped','cancelled') ORDER BY created_at DESC LIMIT 1")
+      .get(String(queueId || ''), String(targetHost || ''));
+    return row ? get(row.id) : null;
+  }
+  return { get: get, create: create, updateState: updateState, updateData: updateData, list: list, children: children, events: events, findActive: findActive, findBlocking: findBlocking };
 }
 
 module.exports = { CreateTaskStore, newId: newId };

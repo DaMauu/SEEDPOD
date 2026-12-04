@@ -1,11 +1,11 @@
 # CLI 与 CLI-first（CLI）
 
-状态：2026-11-17，v0.7.171。CLI 默认直接读本地 SQLite（不要求先起后端）；设置 `PANEL_URL` 或加 `--http` 才走 HTTP。核心命令已复用 `pta/core/` 与 server 模块。
+状态：2026-11-17，v0.7.171。CLI 默认直接读本地 SQLite（不要求先起后端）；设置 `PANEL_URL` 或加 `--http` 才走 HTTP。核心命令已复用 `pta/server/src/core/` 与 server 模块。
 
 ## 一、CLI 在哪
 
 ```text
-pta/cli.js
+pta/server/src/cli.js
 ```
 
 两种跑法：
@@ -13,13 +13,13 @@ pta/cli.js
 ```bash
 npm run cli -- status
 # 或
-node pta/cli.js status
+node pta/server/src/cli.js status
 ```
 
 默认直接读本地数据，不需要起后端：
 
 ```bash
-DATA_DIR=/opt/seedpod/data node pta/cli.js status
+DATA_DIR=/opt/seedpod/data node pta/server/src/cli.js status
 ```
 
 也可以设置 `DATA_DIR` 环境变量，或让 CLI 使用默认 `data/`。
@@ -30,7 +30,7 @@ DATA_DIR=/opt/seedpod/data node pta/cli.js status
 export PANEL_URL='http://127.0.0.1:8080'
 export PANEL_USER='面板用户名'
 export PANEL_PASS='面板密码'
-node pta/cli.js status
+node pta/server/src/cli.js status
 ```
 
 或者加 `--http`，同样需要 `PANEL_URL` 和登录环境变量。
@@ -40,7 +40,7 @@ node pta/cli.js status
 如果面板由 systemd/Docker 用独立密钥文件启动，CLI 必须带同一份环境，否则会按 `data/.secret` 规则找 key，可能生成错误的本地 key：
 
 ```bash
-sudo env DATA_DIR=<数据目录> node pta/cli.js clients --test --env-file <部署 env 文件>
+sudo env DATA_DIR=<数据目录> node pta/server/src/cli.js clients --test --env-file <部署 env 文件>
 ```
 
 `--env-file` 只补未设置的变量，不覆盖当前 shell 已导出的值；不会打印密钥、密码或 URL。
@@ -72,10 +72,10 @@ sudo env DATA_DIR=<数据目录> node pta/cli.js clients --test --env-file <部�
 输出：
 
 ```bash
-node pta/cli.js status --json
-node pta/cli.js queue --status pending --limit 20
-node pta/cli.js clients --test
-node pta/cli.js coverage --json --plan
+node pta/server/src/cli.js status --json
+node pta/server/src/cli.js queue --status pending --limit 20
+node pta/server/src/cli.js clients --test
+node pta/server/src/cli.js coverage --json --plan
 ```
 
 ## 三、现状
@@ -92,7 +92,7 @@ node pta/cli.js coverage --json --plan
 目标：抓取、查重、数据、发布、验证全部可用 CLI 驱动；面板只是调用同一套核心服务的视图。
 
 ```text
-pta/core/           纯业务服务：crawl / screen / queue / prepare / publish / target / inject
+pta/server/src/core/           纯业务服务：crawl / screen / queue / prepare / publish / target / inject
    ↑        ↑
 CLI        Fastify 路由（面板）
    ↑

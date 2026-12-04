@@ -1,5 +1,28 @@
 # 更新日志
 
+## v0.7.857 · 2026-12-04
+
+### 任务引擎发布落账与手工发布统一
+- 任务引擎发布成功后写队列 `published`、`published` 历史表和 catalog `published`；修复重复任务、误标 skipped、辅种重试扫不到。
+- 全跳过时区分“目标站已有同种”和“之前已发布过”，已发布结果不会被误标 skipped。
+- 单目标/多目标手动发布支持 `fullPublish`；队列单条/批量发布补辅种，和任务引擎结果一致。
+- 任务工厂把 failed/needs_review/done 也视为阻塞；skipped/cancelled 允许重新创建。
+- 手动重试会立即启动；paused(uploading) 恢复后会继续上传；needs_review 可重新预检。
+- RunTask 子任务含 needs_review 不再显示 done，并发送失败通知；HR 规则未解析只提醒一次。
+
+### 保留/请求预算/配置
+- 7 天保留清理同时回收辅种 target/crossseed hash；failed/needs_review 超过 7 天也回收。
+- 新增历史表清理：过期的 logs/task_events/终态 tasks/published/会话。
+- 每日上限 `dailySite`/`dailyAll` 真正生效（默认 20/100），调度抓取把 `DAILY_LIMIT` 当跳过。
+- 任务引擎每轮受 `publishLimit` 和 `concurrency` 限制；`concurrency` 可以通过配置接口保存。
+- 新装默认 `taskEngine=true`、`autoDupe=true`；`allowMainTarget` 默认关闭但可通过配置接口打开。
+- `RunAutoTask` 创建 PublishTask 后立即启动。
+
+### CLI/文档/维护
+- `package.json` 的 `cli`/`bin` 改到实际 `pta/server/src/cli.js`；CLI 检查补入口断言。
+- 文档路径统一到 `pta/server/checks`、`pta/server/scripts`；根 README 加面板导航；新增 `pta/docs/INDEX.md`；API 补任务接口。
+- 线上 DB 执行 `VACUUM`，从 185MB 降到约 0.9MB（空闲页回收）。
+
 ## v0.7.856 · 2026-12-04
 
 ### Docker 构建与运行修复

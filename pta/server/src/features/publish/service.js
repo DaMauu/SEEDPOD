@@ -7,6 +7,7 @@ const watch = require('../../infra/clients/watch');
 const stage = require('../queue/stage');
 const flowConfig = require('../settings/flow-config');
 const { tx } = require('../../infra/db');
+const { markPublished } = require('./record-published');
 const { IsTargetReady } = require('./release-gates');
 const publishLock = require('../../infra/upload-lock');
 const urlGuard = require('../../infra/url-guard');
@@ -27,20 +28,7 @@ function CreatePublisher(ctx) {
       .run(it.status, JSON.stringify(it), now(), it.id);
   }
   function recordPublished(it) {
-    tx(db, function () {
-      save(it);
-      db.prepare('INSERT INTO published(id, data, created_at) VALUES(?, ?, ?) ON CONFLICT(id) DO UPDATE SET data=excluded.data')
-        .run(it.id, JSON.stringify(it), it.publishedAt);
-      if (it.catalogId) {
-        const c = one('SELECT data FROM catalog WHERE id = ?', String(it.catalogId));
-        if (c) {
-          const cd = jparse(c.data) || {};
-          cd.status = 'published';
-          cd.updatedAt = now();
-          db.prepare('UPDATE catalog SET data = ?, status = ?, updated_at = ? WHERE id = ?').run(JSON.stringify(cd), 'published', now(), String(it.catalogId));
-        }
-      }
-    });
+    return markPublished(ctx, it);
   }
   function cookieOf(host) {
     const c = cookieStore.get(host);

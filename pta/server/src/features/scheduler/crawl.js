@@ -35,7 +35,7 @@ function CreateSearchStep(opts) {
           const due = allSites.filter(function (x) { return !x.lastAt || nowMs - x.lastAt >= gapMs; });
           const sites = due.slice(0, 10);
           let ok = 0, failed = 0, skipped = 0, added = 0, rows = 0, pages = 0;
-          const BENIGN = /^(TOO_SOON|WINDOW_LIMIT|BUSY)$/;
+          const BENIGN = /^(TOO_SOON|WINDOW_LIMIT|DAILY_LIMIT|BUSY)$/;
           const readState = function () {
             const row = one("SELECT v FROM meta WHERE k = 'crawl-state'");
             return JSON.parse(row ? row.v : 'null') || {};

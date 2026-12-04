@@ -20,6 +20,13 @@ check('v0 → v1：值不丢、布尔归一、host 小写', () => {
   need(raw.autoDupe === '0', '迁移不应改原对象');
 });
 
+check('新装默认：任务引擎/自动查重/每日上限', () => {
+  need(schema.DEFAULTS.taskEngine === true, 'taskEngine 默认不是 true');
+  need(schema.DEFAULTS.autoDupe === true, 'autoDupe 默认不是 true');
+  need(schema.DEFAULTS.allowMainTarget === false, 'allowMainTarget 默认应关闭');
+  need(schema.DEFAULTS.dailySite === 20 && schema.DEFAULTS.dailyAll === 100, '每日上限默认不对');
+});
+
 check('迁移幂等', () => {
   const once = schema.migrate({ realCrawl: '1', targetHost: ' A.Example ' });
   const twice = schema.migrate(once);

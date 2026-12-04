@@ -86,7 +86,6 @@
 | POST | `/api/targets/:host/verify` | 回查 |
 | POST | `/api/targets/:host/detect-form` | 识别上传表单 |
 | GET | `/api/publish/preview` | 发布预览 |
-| POST | `/api/publish/preview` | 预览指定条目 |
 | GET | `/api/queue/:id/publish-preview` | 发布前检查 |
 | POST | `/api/publish/:id` | 发布 |
 
@@ -97,6 +96,23 @@
 | GET | `/api/scheduler` | 调度状态 |
 | PATCH | `/api/scheduler` | 修改调度配置 |
 | POST | `/api/scheduler/run` | 跑一轮 |
+
+## 任务
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/tasks` | 任务列表，可按 type/state 过滤 |
+| GET | `/api/tasks/:id` | 单个任务和事件流 |
+| POST | `/api/tasks/from-queue` | 从待审/已通过队列生成 PublishTask |
+| POST | `/api/tasks/run` | 创建 RunTask，抓取并生成发布任务 |
+| POST | `/api/tasks/crawl` | 创建 CrawlTask |
+| POST | `/api/tasks/:id/start` | 开始/重新预检任务 |
+| POST | `/api/tasks/:id/continue` | source_ready 后继续上传 |
+| POST | `/api/tasks/:id/retry` | 重试失败任务并立即启动 |
+| POST | `/api/tasks/:id/resume` | 恢复暂停任务；uploading 会继续上传 |
+| POST | `/api/tasks/:id/pause` | 暂停下载中的任务 |
+| POST | `/api/tasks/:id/cancel` | 取消任务 |
+| POST | `/api/tasks/:id/hr-rule` | 设置 HR 的 minHours/minRatio |
 
 ## 其他
 

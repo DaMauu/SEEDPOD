@@ -12,7 +12,8 @@ function need(c, m) { if (!c) throw new Error(m); }
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'pta-actions-'));
 const db = openDB(path.join(DATA, 'seedpod.db'));
 const store = CreateTaskStore(db);
-const ctx = { db: db };
+const notices = [];
+const ctx = { db: db, notify: { send: async function (event, text) { notices.push({ event: event, text: text }); return { ok: true }; } } };
 const run = store.create({ type: 'run' });
 store.updateState(run.id, 'running'); store.updateState(run.id, 'waiting');
 const p1 = store.create({ type: 'publish', parentId: run.id, queueId: 'q1' });
@@ -40,6 +41,20 @@ const p2 = store.create({ type: 'publish', parentId: run.id, queueId: 'q2' });
     store.updateState(p4.id, 'precheck'); store.updateState(p4.id, 'failed');
     const a = actions.RetryTask(ctx, p4.id); need(a.ok && a.task.state === 'precheck', '重试失败');
   });
+  await (async function () {
+    const run2 = store.create({ type: 'run' });
+    store.updateState(run2.id, 'running'); store.updateState(run2.id, 'waiting');
+    const p5 = store.create({ type: 'publish', parentId: run2.id, queueId: 'q5' });
+    store.updateState(p5.id, 'precheck'); store.updateState(p5.id, 'preparing_package'); store.updateState(p5.id, 'needs_review');
+    const tick2 = await w.tick();
+    check('needs_review 子任务让 RunTask 收成 failed/partial', function () {
+      need(tick2.failed.indexOf(run2.id) >= 0, 'RunTask 没进 failed：' + JSON.stringify(tick2));
+      const r = store.get(run2.id);
+      need(r.state === 'failed', 'RunTask 状态不对：' + r.state);
+      need(r.data && r.data.needsReview === 1, 'needsReview 没写：' + JSON.stringify(r.data));
+      need(notices.some(function (n) { return n.event === 'task.failed' && /待人工/.test(n.text); }), 'RunTask 失败没通知：' + JSON.stringify(notices));
+    });
+  })();
   for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));
   const failed = results.filter(function (r) { return !r[0]; }).length;
   db.close(); fs.rmSync(DATA, { recursive: true, force: true });

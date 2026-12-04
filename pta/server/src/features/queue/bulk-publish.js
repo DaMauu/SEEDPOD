@@ -3,7 +3,7 @@
 const { IsTargetReady } = require('../publish/release-gates');
 
 async function runBulkPublish(ctx, ids, opts) {
-  const { one, jparse, publisher, targetService, hostsOf } = ctx;
+  const { one, jparse, publisher, targetService, hostsOf, crossseed } = ctx;
   const list = Array.from(new Set((ids || []).map(String))).slice(0, 200);
   let changed = 0, skipped = 0;
   const errors = [];
@@ -40,8 +40,21 @@ async function runBulkPublish(ctx, ids, opts) {
       }
     }
     const r = await publisher.publishItem(id, { dryRun: false });
-    if (r.ok) changed++;
-    else fail(id, r.code || 'PUBLISH_FAILED', r.message || '发布失败');
+    if (r.ok) {
+      changed++;
+      /* 手动批量发布也补辅种；失败由目标站结果记录，不改变发布结果 */
+      if (crossseed) {
+        try {
+          const cur = one('SELECT data FROM queue WHERE id = ?', id);
+          const done = jparse(cur && cur.data) || it;
+          for (const host of Object.keys(done.targetResults || {})) {
+            const tr = done.targetResults[host] || {};
+            if (!(tr.verified || (tr.verify && tr.verify.found) || tr.publishedTorrent || tr.targetTorrent)) continue;
+            try { await crossseed.run({ id: id, data: done }, host, {}); } catch (e) { /* 辅种失败不影响发布 */ }
+          }
+        } catch (e) { /* 辅种查询失败不影响发布 */ }
+      }
+    } else fail(id, r.code || 'PUBLISH_FAILED', r.message || '发布失败');
   }
   return { changed: changed, skipped: skipped, errors: errors };
 }

@@ -39,6 +39,24 @@ check('终审通过后可以创建，且事件有记录', function () {
   need(t.state === 'created', '初始状态不对');
   need(store.events(t.id).length === 1 && store.events(t.id)[0].to === 'created', '创建事件缺失');
 });
+check('failed/needs_review/done 任务阻塞重复创建', function () {
+  const store = CreateTaskStore(db);
+  const t = store.list({ type: 'publish', limit: 1 })[0];
+  store.updateState(t.id, 'precheck');
+  store.updateState(t.id, 'failed');
+  const out = CreatePublishTasksFromQueue(ctx, { limit: 10 });
+  need(out.created.length === 0 && out.reasons.DUPLICATE_TASK === 1, 'failed 任务没阻塞：' + JSON.stringify(out));
+});
+
+check('skipped/cancelled 任务不阻塞重新创建', function () {
+  row('q_skip_create', 'pending', { title: 'Skip Again 2024', targetSite: 'test.example', review: { ok: true, missing: [] } });
+  const store = CreateTaskStore(db);
+  const old = store.create({ type: 'publish', queueId: 'q_skip_create', targetHost: 'test.example' });
+  store.updateState(old.id, 'skipped');
+  const out = CreatePublishTasksFromQueue(ctx, { limit: 10 });
+  need(out.created.length === 1, 'skipped 任务挡住了新任务：' + JSON.stringify(out));
+});
+
 for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));
 const failed = results.filter(function (r) { return !r[0]; }).length;
 db.close(); fs.rmSync(DATA, { recursive: true, force: true });

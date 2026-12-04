@@ -22,6 +22,7 @@ db.prepare('INSERT INTO queue(id,status,title,data,created_at,updated_at) VALUES
     const kids = store.children(r.run.id);
     need(kids.some(function (t) { return t.type === 'crawl'; }), '没有 CrawlTask 子任务');
     need(kids.some(function (t) { return t.type === 'publish' && t.queueId === 'q_ok'; }), '没有 PublishTask 子任务');
+    need(kids.some(function (t) { return t.type === 'publish' && t.queueId === 'q_ok' && t.state !== 'created'; }), 'PublishTask 没启动');
     need(store.events(r.run.id).length >= 2, 'RunTask 事件不足');
   });
   for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));

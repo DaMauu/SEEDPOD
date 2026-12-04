@@ -166,7 +166,7 @@
 
 ## D8 生产后端固定 Node + Fastify + SQLite（2026-11-14）
 
-定了：唯一生产后端是 `pta/server/app-fastify.js`，Fastify 5 + `node:sqlite`，数据在 `data/seedpod.db`；旧 `app.js` 已删除。
+定了：唯一生产后端是 `pta/server/src/main.js`，Fastify 5 + `node:sqlite`，数据在 `data/seedpod.db`；旧 `app.js` / `app-fastify.js` 已删除。
 为什么：搬迁已在 v0.7.35 完成，systemd 与健康检查都指向 v2；再维护两套必然分叉。
 代价：新机器要装 fastify 依赖；旧单文件后端不再享受新功能。
 

@@ -1,3 +1,10 @@
+# SEEDPOD 仓库导航
+
+- **面板（当前主项目）**：`pta/`，Fastify + Vue 3 + SQLite；文档从 `pta/docs/PRODUCT-NORTH-STAR.md`、`pta/docs/USAGE.md`、`pta/docs/DOCKER.md` 开始。
+- **旧单文件用户脚本模块**：`scripts/`、`styles/`、`docs/`；下面的说明保留，不再作为面板主线。
+
+---
+
 <div align="center">
   <img src="docs/banner.png" alt="种荚 · 播种者的衍生库" width="100%" />
 </div>

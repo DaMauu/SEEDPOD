@@ -4,12 +4,14 @@ const fs = require('fs');
 const path = require('path');
 const { CreateTargetSite } = require('../features/publish/target');
 const { CreateTargetSiteService } = require('../features/publish/target-service');
+const { CreateCrossSeed } = require('../features/publish/crossseed');
 const { hostsOf } = require('../features/screen/dedupe-item');
 
 module.exports = function (app, ctx) {
   const { db, one, all, ok, bad, jparse, DATA_DIR } = ctx;
   const now = () => new Date().toISOString();
   const targetService = CreateTargetSiteService(ctx, CreateTargetSite(ctx));
+  const crossseed = CreateCrossSeed(ctx);
   const configSchema = require('../features/settings/config-schema');
 const catalogBulk = require('../features/catalog/bulk');
 const catalogItem = require('../features/catalog/item');
@@ -193,6 +195,16 @@ const catalogSync = require('../features/catalog/sync');
       }
       const r = await ctx.publisher.publishItem(req.params.id, { dryRun: false });
       if (!r.ok) return bad(reply, r.code, r.message, r.http || 400);
+      /* 手动“发布”也走完整链路：先落账，再按已发布目标补辅种 */
+      try {
+        const cur = one('SELECT data FROM queue WHERE id = ?', it.id);
+        const done = jparse(cur && cur.data) || it;
+        for (const host of Object.keys(done.targetResults || {})) {
+          const tr = done.targetResults[host] || {};
+          if (!(tr.verified || (tr.verify && tr.verify.found) || tr.publishedTorrent || tr.targetTorrent)) continue;
+          try { await crossseed.run({ id: it.id, data: done }, host, {}); } catch (e) { /* 辅种失败不影响发布 */ }
+        }
+      } catch (e) { /* 辅种查询失败不影响发布 */ }
       return ok(reply, r.data);
     }
 
@@ -295,13 +307,13 @@ const catalogSync = require('../features/catalog/sync');
 
   /* ---- 配置 ---- */
   const DEF = configSchema.DEFAULTS;
-  const LIM = { listInterval: [6, 60], interval: [8, 600], windowMinutes: [1, 1440], maxPerWindow: [1, 1000], breaker: [1, 10], concurrency: [1, 5] };
+  const LIM = { listInterval: [6, 60], interval: [8, 600], windowMinutes: [1, 1440], maxPerWindow: [1, 1000], dailySite: [1, 1000], dailyAll: [1, 10000], breaker: [1, 10], concurrency: [1, 5] };
   function readCfg() { return Object.assign({}, DEF, configSchema.read(ctx)); }
   app.get('/api/config', async () => ok({ sys: { concurrency: 1, minInterval: 8, retry: 3, backoff: 30, breakerMinutes: 15, audit: true }, user: readCfg(), limits: LIM }));
   app.patch('/api/config/user', async (req, reply) => {
     const b = req.body || {};
     const cfg = readCfg();
-    for (const k of ['listInterval', 'interval', 'windowMinutes', 'maxPerWindow', 'breaker', 'concurrency']) {
+    for (const k of ['listInterval', 'interval', 'windowMinutes', 'maxPerWindow', 'dailySite', 'dailyAll', 'breaker', 'concurrency']) {
       if (b[k] === undefined) continue;
       const n = Number(b[k]);
       if (!Number.isInteger(n)) return bad(reply, 'BAD_REQUEST', k + ' 必须是整数');
@@ -313,6 +325,8 @@ const catalogSync = require('../features/catalog/sync');
     if (b.realPublish !== undefined) next.realPublish = !!b.realPublish;
     if (b.realImages !== undefined) next.realImages = !!b.realImages;
     if (b.testOnly !== undefined) next.testOnly = !!b.testOnly;
+    if (b.taskEngine !== undefined) next.taskEngine = !!b.taskEngine;
+    if (b.allowMainTarget !== undefined) next.allowMainTarget = !!b.allowMainTarget;
     if (b.detail !== undefined) next.detail = !!b.detail;
     if (b.targetHost !== undefined) next.targetHost = String(b.targetHost || '').trim().toLowerCase().slice(0, 200);
     if (b.retryMax !== undefined) {
@@ -325,7 +339,7 @@ const catalogSync = require('../features/catalog/sync');
       if (!Number.isInteger(n) || n < 1 || n > 1440) return bad(reply, 'OUT_OF_RANGE', 'retryBackoffMin 必须是 1–1440 的整数');
       next.retryBackoffMin = n;
     }
-    ['listInterval', 'interval', 'windowMinutes', 'maxPerWindow', 'breaker'].forEach(function (k) { if (b[k] !== undefined) next[k] = Number(b[k]); });
+    ['listInterval', 'interval', 'windowMinutes', 'maxPerWindow', 'dailySite', 'dailyAll', 'breaker', 'concurrency'].forEach(function (k) { if (b[k] !== undefined) next[k] = Number(b[k]); });
     if (ctx.logEvent) {
       ['realPublish', 'realCrawl', 'realImages'].forEach(function (k) {
         if (next[k] !== cfg[k]) ctx.logEvent(next[k] ? 'warn' : 'info', '配置', k + (next[k] ? ' 开启' : ' 关闭'));

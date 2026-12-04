@@ -5,6 +5,7 @@ const path = require('path');
 const { CreateTaskStore } = require('./task-store');
 const { IsTargetReady } = require('../publish/release-gates');
 const marksMod = require('../screen/marks');
+const { markPublished } = require('../publish/record-published');
 
 /* 发布成功后丢掉任务期资料：简介/截图/BDInfo/目标种子副本；只留结果哈希和审计状态。 */
 function ClearPublishPayload(ctx, queueId) {
@@ -98,8 +99,12 @@ async function ContinuePublishTask(ctx, taskId) {
   const task = store.get(taskId);
   if (!task) return { ok: false, code: 'NOT_FOUND', message: '任务不存在' };
   if (task.type !== 'publish') return { ok: false, code: 'BAD_TYPE', message: '不是发布任务' };
-  if (task.state !== 'source_ready') return { ok: false, code: 'BAD_STATE', message: '任务不在 source_ready：' + task.state };
-  let cur = store.updateState(task.id, 'publish_recheck', { code: 'PUBLISH_RECHECK' });
+  if (task.state !== 'source_ready' && task.state !== 'uploading') {
+    return { ok: false, code: 'BAD_STATE', message: '任务不在 source_ready/uploading：' + task.state };
+  }
+  /* 从 paused(uploading) 恢复时已经是 uploading，不再重复走 publish_recheck */
+  let cur = task;
+  if (task.state === 'source_ready') cur = store.updateState(task.id, 'publish_recheck', { code: 'PUBLISH_RECHECK' });
   const q = loadQueue(ctx, cur.queueId);
   if (!q) { cur = store.updateState(cur.id, 'needs_review', { code: 'QUEUE_NOT_FOUND', message: '队列条目不存在' }); return { ok: false, code: 'QUEUE_NOT_FOUND', task: cur }; }
   const it = q.data;
@@ -133,21 +138,30 @@ async function ContinuePublishTask(ctx, taskId) {
     cur = store.updateState(cur.id, 'failed', { code: 'VERIFY_FAILED', message: '目标站回查未通过' });
     return { ok: false, code: 'VERIFY_FAILED', task: cur };
   }
-  /* 所有目标都明确说“已有这个种子”：任务跳过，不能当发布成功，也不能再建任务 */
+  /* 所有目标都跳过：要区分“目标站已有同种”和“之前已经发布过”。
+     已有 verified 结果的，是重复提交/续跑，应继续落账，不能把已发布任务误标 skipped。 */
   if (targets.length && targets.every(function (x) { return x && x.skipped && !x.ok; })) {
-    const first = targets[0] || {};
-    try {
-      const row = ctx.one('SELECT data FROM queue WHERE id = ?', String(cur.queueId || ''));
-      if (row) {
-        const qd = ctx.jparse(row.data) || {};
-        qd.status = 'skipped';
-        ctx.db.prepare('UPDATE queue SET status = ?, data = ?, updated_at = ? WHERE id = ?')
-          .run('skipped', JSON.stringify(qd), new Date().toISOString(), cur.queueId);
-      }
-    } catch (e) { /* 队列状态写失败不挡任务收尾 */ }
-    try { ClearPublishPayload(ctx, cur.queueId); } catch (e) { /* 清理失败不影响跳过结果 */ }
-    cur = store.updateState(cur.id, 'skipped', { code: first.code || 'TARGET_EXISTS', message: first.message || '目标站已有这个种子，跳过' });
-    return { ok: true, skipped: true, task: cur };
+    const latest = loadQueue(ctx, cur.queueId);
+    const data = latest ? latest.data : it;
+    const alreadyPublished = Object.keys(data.targetResults || {}).some(function (host) {
+      const tr = data.targetResults[host] || {};
+      return tr.verified || (tr.verify && tr.verify.found);
+    });
+    if (!alreadyPublished) {
+      const first = targets[0] || {};
+      try {
+        const row = ctx.one('SELECT data FROM queue WHERE id = ?', String(cur.queueId || ''));
+        if (row) {
+          const qd = ctx.jparse(row.data) || {};
+          qd.status = 'skipped';
+          ctx.db.prepare('UPDATE queue SET status = ?, data = ?, updated_at = ? WHERE id = ?')
+            .run('skipped', JSON.stringify(qd), new Date().toISOString(), cur.queueId);
+        }
+      } catch (e) { /* 队列状态写失败不挡任务收尾 */ }
+      try { ClearPublishPayload(ctx, cur.queueId); } catch (e) { /* 清理失败不影响跳过结果 */ }
+      cur = store.updateState(cur.id, 'skipped', { code: first.code || 'TARGET_EXISTS', message: first.message || '目标站已有这个种子，跳过' });
+      return { ok: true, skipped: true, task: cur };
+    }
   }
   /* 回查通过后先辅种：crossseed 需要目标种子副本，必须在清理前跑。
      辅种失败不改变发布结果，错误落在 targetResults.crossseed，后续可重试。 */
@@ -163,6 +177,23 @@ async function ContinuePublishTask(ctx, taskId) {
   } catch (e) { /* 辅种服务不可用不挡发布 */ }
   /* 辅种需要的数据已经用完，简介/截图/目标种子副本本地不再保留 */
   try { ClearPublishPayload(ctx, cur.queueId); } catch (e) { /* 清理失败不影响发布结果 */ }
+  /* 发布成功落账：队列 published、published 历史、catalog published。
+     必须先落账再进 HR/完成，否则下一轮调度会重复建任务，辅种重试也扫不到。 */
+  let publishedData = it;
+  try {
+    const latest = loadQueue(ctx, cur.queueId);
+    publishedData = latest ? latest.data : it;
+    publishedData.id = cur.queueId;
+    publishedData.status = 'published';
+    publishedData.publishedAt = new Date().toISOString();
+    publishedData.publishedBy = 'task';
+    publishedData.publishedTaskId = cur.id;
+    markPublished(ctx, publishedData);
+  } catch (e) {
+    const msg = '发布成功但落账失败：' + String(e && e.message || e).slice(0, 160);
+    cur = store.updateState(cur.id, 'failed', { code: 'PUBLISH_RECORD_FAILED', message: msg, data: { recordError: msg } });
+    return { ok: false, code: 'PUBLISH_RECORD_FAILED', task: cur, upload: r.data || null };
+  }
   const sourceHrRule = it.sourceHrRule || null;
   const sourceHr = !!(marksMod.effectiveMarks(it).hr || (sourceHrRule && sourceHrRule.required));
   /* 目标站 HR 只约束下载者，发布者不受限；不拿它把任务卡进 hr。

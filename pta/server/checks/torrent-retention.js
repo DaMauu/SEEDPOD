@@ -42,6 +42,31 @@ check('从 sourceState/upload 取 hash', function () {
   need(sourceHashOf({ data: {} }) === '', '空任务不该编 hash');
 });
 
+check('辅种 target hash 也进入清理', function () {
+  const src = '2'.repeat(40), tgt = '3'.repeat(40), cs = '4'.repeat(40);
+  const data = { source: { hash: src }, targetResults: { 'a.example': { publishedTorrent: { infohash: tgt }, crossseed: { targetHash: cs } } } };
+  const out = pickExpiredHashes([task('done', 8, data)], now, 7);
+  need(out.indexOf(src) >= 0 && out.indexOf(tgt) >= 0 && out.indexOf(cs) >= 0, 'target/crossseed hash 没进清理：' + JSON.stringify(out));
+});
+
+check('failed/needs_review 超过 7 天也清理', function () {
+  const f = '5'.repeat(40), n = '6'.repeat(40);
+  const out = pickExpiredHashes([
+    task('failed', 8, { source: { hash: f } }),
+    task('needs_review', 8, { source: { hash: n } })
+  ], now, 7);
+  need(out.indexOf(f) >= 0 && out.indexOf(n) >= 0, 'failed/needs_review 没进清理：' + JSON.stringify(out));
+});
+
+check('failed/needs_review 未满 7 天保留', function () {
+  const f = '7'.repeat(40), n = '8'.repeat(40);
+  const out = pickExpiredHashes([
+    task('failed', 2, { source: { hash: f } }),
+    task('needs_review', 2, { source: { hash: n } })
+  ], now, 7);
+  need(out.length === 0, '未到期 failed/needs_review 被清了：' + JSON.stringify(out));
+});
+
 for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));
 const failed = results.filter(function (r) { return !r[0]; }).length;
 console.log('\n' + (results.length - failed) + '/' + results.length + ' 通过');

@@ -1,7 +1,7 @@
 # 质量审计（固定检查）
 
-脚本：`pta/scripts/audit-quality.js`
-入口：`pta/checks/run.sh` 的「质量审计」段，每次检查都会跑。
+脚本：`pta/server/scripts/audit-quality.js`
+入口：`pta/server/checks/run.sh` 的「质量审计」段，每次检查都会跑。
 定位：给开发指路，不替代 smoke / api-v2 / target 等功能检查。
 
 ## 七个维度
@@ -34,19 +34,19 @@ SFC 的行数按“不含 `<style>`”计算，scoped 样式单独看；CSS 的 
 
 ```bash
 # 整个 PTA
-node pta/scripts/audit-quality.js --project pta
+node pta/server/scripts/audit-quality.js --project pta
 
 # 单文件
-node pta/scripts/audit-quality.js --file pta/server/crawl.js
+node pta/server/scripts/audit-quality.js --file pta/server/src/features/crawl/service.js
 
 # 单功能（dashboard/sites/crawl/queue/sources/logs/settings/target/publish/...）
-node pta/scripts/audit-quality.js --feature sites
+node pta/server/scripts/audit-quality.js --feature sites
 
 # 单项目（pta / bluray / ptscripts / repo）
-node pta/scripts/audit-quality.js --project bluray
+node pta/server/scripts/audit-quality.js --project bluray
 
 # JSON 输出，给 CI/脚本用
-node pta/scripts/audit-quality.js --project pta --json
+node pta/server/scripts/audit-quality.js --project pta --json
 ```
 
 ## 基线防回退
@@ -60,7 +60,7 @@ node pta/scripts/audit-quality.js --project pta --json
 改完确认分数是**真实提升**后再更新基线：
 
 ```bash
-node pta/scripts/audit-quality.js --project pta --update-baseline
+node pta/server/scripts/audit-quality.js --project pta --update-baseline
 ```
 
 不要为了过闸门删检查、删文档或改阈值；分数只是信号，问题清单才是要修的东西。

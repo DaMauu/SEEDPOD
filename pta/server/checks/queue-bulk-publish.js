@@ -13,10 +13,12 @@ const items = {
   q_e4: { id: 'q_e4', targets: ['a.example'] },
   q_e5: { id: 'q_e5', targets: ['a.example'] },
   q_review: { id: 'q_review', targets: ['a.example'], targetResults: {} },
-  q_notready: { id: 'q_notready', targets: ['a.example'], targetSite: 'a.example', targetResults: {}, prepared: { targets: [{ host: 'a.example', target: { ready: false } }] } }
+  q_notready: { id: 'q_notready', targets: ['a.example'], targetSite: 'a.example', targetResults: {}, prepared: { targets: [{ host: 'a.example', target: { ready: false } }] } },
+  q_cross: { id: 'q_cross', targets: ['a.example'], targetResults: { 'a.example': { verified: true } } }
 };
 const uploads = [];
 const published = [];
+const crossseedCalls = [];
 const publisher = {
   ensureSource: async function (id) {
     if (/^q_e/.test(id) || id === 'q_nosrc') return { ok: false, code: 'SOURCE_INCOMPLETE', message: '源种没下完' };
@@ -46,7 +48,8 @@ const ctx = {
   jparse: function (s) { try { return JSON.parse(s); } catch (e) { return null; } },
   publisher: publisher,
   targetService: targetService,
-  hostsOf: function (it) { return (it.targets || []).slice(); }
+  hostsOf: function (it) { return (it.targets || []).slice(); },
+  crossseed: { run: async function (item, host) { crossseedCalls.push(host); return { ok: true }; } }
 };
 const results = [];
 function check(name, fn) {
@@ -103,6 +106,13 @@ function need(cond, msg) { if (!cond) throw new Error(msg); }
     need(r.changed === 0 && r.skipped === 1, '结果不对：' + JSON.stringify(r));
     need(r.errors.length === 1 && r.errors[0].code === 'TARGET_NOT_READY', '错误码不对：' + JSON.stringify(r.errors));
     need(uploads.length === 0 && published.length === 0, '未就绪仍继续：' + JSON.stringify({ u: uploads, p: published }));
+  });
+
+  await check('批量发布成功后补辅种', async function () {
+    crossseedCalls.length = 0;
+    const r = await runBulkPublish(ctx, ['q_cross']);
+    need(r.changed === 1, '批量发布没成功：' + JSON.stringify(r));
+    need(crossseedCalls.indexOf('a.example') >= 0, '批量发布没辅种：' + JSON.stringify(crossseedCalls));
   });
 
   const pass = results.filter(function (r) { return r[0]; }).length;

@@ -49,6 +49,21 @@ function SearchCategoryListFromCats(cats) {
 }
 
 // CreateSearchService: 创建来源站搜索服务，负责列表/详情请求、解析和入库。
+/* 每日硬顶：站点上限 + 全局上限，按 crawl-state 的 dayCount 计算。 */
+function dailyLimitHit(state, host, day, lim) {
+  const today = String(day || '');
+  const rec = (state && state[host]) || {};
+  const siteCount = Number(rec.dayCount) || 0;
+  let allCount = 0;
+  Object.keys(state || {}).forEach(function (h) {
+    const r = state[h] || {};
+    if (String(r.day || '') === today) allCount += Number(r.dayCount) || 0;
+  });
+  const siteMax = Number(lim && lim.dailySite) || 20;
+  const allMax = Number(lim && lim.dailyAll) || 100;
+  return { hit: siteCount >= siteMax || allCount >= allMax, siteCount: siteCount, siteMax: siteMax, allCount: allCount, allMax: allMax };
+}
+
 function CreateSearchService(ctx) {
   const { db, DATA_DIR, one, all, jparse } = ctx;
   const cookieStore = require('../sites/credentials')(DATA_DIR);
@@ -73,9 +88,11 @@ function CreateSearchService(ctx) {
     const detailGap = Math.max(8, Math.min(Number(L.detailIntervalSeconds) || Number(C.interval) || 600, 600)) * 1000;
     const winMin = Math.max(1, Math.min(Number(L.windowMinutes) || Number(C.windowMinutes) || 60, 1440));
     const maxWin = Math.max(1, Math.min(Number(L.maxPerWindow) || Number(C.maxPerWindow) || 20, 1000));
-    if (!s.override) return { listGapMs: listGap, detailGapMs: detailGap, windowMs: winMin * 60000, maxPerWindow: maxWin };
+    const dailySite = Math.max(1, Math.min(Number(L.dailySite) || Number(C.dailySite) || 20, 1000));
+    const dailyAll = Math.max(1, Math.min(Number(L.dailyAll) || Number(C.dailyAll) || 100, 10000));
+    if (!s.override) return { listGapMs: listGap, detailGapMs: detailGap, windowMs: winMin * 60000, maxPerWindow: maxWin, dailySite: dailySite, dailyAll: dailyAll };
     const gap = Math.max(listGap, OV[String(s.ovInterval || '')] || 0);
-    return { listGapMs: gap, detailGapMs: Math.max(detailGap, gap), windowMs: winMin * 60000, maxPerWindow: maxWin };
+    return { listGapMs: gap, detailGapMs: Math.max(detailGap, gap), windowMs: winMin * 60000, maxPerWindow: maxWin, dailySite: dailySite, dailyAll: dailyAll };
   }
 
   function upsertCatalog(items) {
@@ -159,6 +176,10 @@ function CreateSearchService(ctx) {
     const rec = state[host] || { lastAt: 0, day: today, count: 0, page: 0 };
     if (rec.day !== today) { rec.day = today; rec.count = 0; rec.page = 0; rec.dayCount = 0; }
     rec.dayCount = Number(rec.dayCount) || 0;
+    const daily = dailyLimitHit(state, host, today, lim);
+    if (daily.hit) {
+      return { err: { code: 'DAILY_LIMIT', message: '今天抓取次数到上限（站点 ' + daily.siteCount + '/' + daily.siteMax + '，全局 ' + daily.allCount + '/' + daily.allMax + '）', extra: daily } };
+    }
     const nowMs = Date.now();
     const times = Array.isArray(rec.times) ? rec.times.filter(function (t) { return t > nowMs - lim.windowMs; }) : [];
     rec.times = times;
@@ -506,4 +527,4 @@ function CreateSearchService(ctx) {
   return { crawlOnce: crawlOnce };
 }
 
-module.exports = { CreateSearchService, parseTotal, parseTotalPages };
+module.exports = { CreateSearchService, parseTotal, parseTotalPages, dailyLimitHit };

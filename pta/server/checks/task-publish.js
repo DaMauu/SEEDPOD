@@ -5,6 +5,7 @@ const path = require('path');
 const { openDB } = require('../src/infra/db');
 const { CreateTaskStore } = require('../src/features/tasks/task-store');
 const { StartPublishTask, ContinuePublishTask } = require('../src/features/tasks/publish-task');
+const actions = require('../src/features/tasks/task-actions');
 const { StartDownloadWatcher } = require('../src/features/tasks/download-watcher');
 const results = [];
 function check(name, fn) { try { fn(); results.push([true, name, '']); } catch (e) { results.push([false, name, e && e.message ? e.message : String(e)]); } }
@@ -73,10 +74,21 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
   downData.prepared = { description: '临时简介', targets: [{ host: 'test.example', target: { ready: true, fields: { type: '401' } } }] };
   downData.sourceImages = ['https://example.org/shot.jpg']; downData.bdinfo = 'BDINFO';
   downData.targetResults = { 'test.example': { publishedTorrent: { path: tmpTorrent, infohash: 'abc' } } };
+  downData.catalogId = 'cat_test_1';
+  db.prepare('INSERT OR REPLACE INTO catalog(id,site,site_id,infohash,title,status,data,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)')
+    .run('cat_test_1', 'source.example', '1', '', 'Movie q_down', 'selected', '{}', new Date().toISOString(), new Date().toISOString());
   db.prepare('UPDATE queue SET data = ? WHERE id = ?').run(JSON.stringify(downData), 'q_down');
   const c2 = await ContinuePublishTask(ctx, t2.id);
   check('source_ready 后继续上传并完成', function () {
     need(c2.ok && c2.task.state === 'done', '没有到 done：' + JSON.stringify(c2));
+  });
+  check('发布成功后队列/历史/catalog 落账', function () {
+    const qrow = db.prepare('SELECT status FROM queue WHERE id = ?').get('q_down');
+    need(qrow && qrow.status === 'published', '队列没标 published：' + JSON.stringify(qrow));
+    const pub = db.prepare('SELECT data FROM published WHERE id = ?').get('q_down');
+    need(pub && JSON.parse(pub.data).status === 'published', 'published 历史没写：' + JSON.stringify(pub));
+    const cat = db.prepare('SELECT status FROM catalog WHERE id = ?').get('cat_test_1');
+    need(cat && cat.status === 'published', 'catalog 没标 published：' + JSON.stringify(cat));
   });
   check('发布成功后先辅种再清理', function () {
     need(crossseedCalls.length === 1 && crossseedCalls[0] === 'test.example', '辅种没调用：' + JSON.stringify(crossseedCalls));
@@ -87,6 +99,23 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
     need(after.targetResults && after.targetResults['test.example'] && after.targetResults['test.example'].publishedTorrent.infohash === 'abc', '审计 hash 丢了');
     need(!fs.existsSync(tmpTorrent), '目标种子副本没删');
   });
+  /* paused(uploading) 恢复后要真正继续，而不是永远停在 uploading */
+  q('q_resume', 2, { ok: true, missing: [] });
+  const tResume = mk('q_resume');
+  source = { ok: true, complete: true, progress: 1 };
+  const rResume = await StartPublishTask(ctx, tResume.id);
+  store.updateState(tResume.id, 'publish_recheck');
+  store.updateState(tResume.id, 'uploading');
+  store.updateState(tResume.id, 'paused');
+  store.updateData(tResume.id, { resumeState: 'uploading' });
+  const resumed = actions.ResumeTask(ctx, tResume.id);
+  const cResume = await ContinuePublishTask(ctx, tResume.id);
+  check('paused(uploading) 恢复后继续到 done', function () {
+    need(rResume.ok && rResume.task.state === 'source_ready', '起步不是 source_ready');
+    need(resumed.ok && resumed.task.state === 'uploading', '恢复状态不对：' + JSON.stringify(resumed));
+    need(cResume.ok && cResume.task.state === 'done', '恢复后没完成：' + JSON.stringify(cResume));
+  });
+
   /* 发布完成但还没抓权威种：任务不能跳过辅种，辅种会自己先抓再辅 */
   q('q_cs_fetch', 2, { ok: true, missing: [] });
   const t6 = mk('q_cs_fetch');

@@ -20,7 +20,7 @@ function CreatePublishTasksFromQueue(ctx, opts) {
       return;
     }
     const host = String(it.targetSite || '').toLowerCase();
-    if (store.findActive(row.id, host)) {
+    if (store.findBlocking(row.id, host)) {
       out.skipped.push(row.id);
       out.reasons.DUPLICATE_TASK = (Number(out.reasons.DUPLICATE_TASK) || 0) + 1;
       return;

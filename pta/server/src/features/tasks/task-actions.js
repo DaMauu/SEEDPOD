@@ -7,7 +7,7 @@ function PauseTask(ctx, id) {
   const t = store.get(id);
   if (!t) return { ok: false, code: 'NOT_FOUND', message: '任务不存在' };
   if (t.type !== 'publish') return { ok: false, code: 'BAD_TYPE', message: '只有发布任务能暂停' };
-  if (['downloading', 'uploading'].indexOf(t.state) < 0) return { ok: false, code: 'BAD_STATE', message: '当前状态不能暂停：' + t.state };
+  if (t.state !== 'downloading') return { ok: false, code: 'BAD_STATE', message: '只有下载中能暂停：' + t.state };
   store.updateData(t.id, { resumeState: t.state });
   return { ok: true, task: store.updateState(t.id, 'paused', { code: 'PAUSED', message: '手动暂停' }) };
 }

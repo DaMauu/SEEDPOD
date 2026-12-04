@@ -3,6 +3,7 @@
 const { CreateTaskStore } = require('./task-store');
 const { RunCrawlTask } = require('./crawl-task');
 const { CreatePublishTasksFromQueue } = require('./task-factory');
+const { StartPublishTask } = require('./publish-task');
 
 async function RunAutoTask(ctx, opts) {
   const o = opts || {};
@@ -23,8 +24,13 @@ async function RunAutoTask(ctx, opts) {
   }
   const factory = CreatePublishTasksFromQueue(ctx, { limit: o.limit, parentId: run.id });
   if (factory.created.length) {
-    const waiting = store.updateState(run.id, 'waiting', { code: 'RUN_WAITING_PUBLISH', data: { crawlTask: crawl.task.id, publishTasks: factory.created, factory: factory } });
-    return { ok: true, run: waiting, crawl: crawl, factory: factory };
+    /* 创建后立即启动，不能只停在 created 等人工点“开始” */
+    let started = 0;
+    for (const id of factory.created) {
+      try { const r = await StartPublishTask(ctx, id); if (r.ok) started++; } catch (e) { /* 失败由任务自身记录 */ }
+    }
+    const waiting = store.updateState(run.id, 'waiting', { code: 'RUN_WAITING_PUBLISH', data: { crawlTask: crawl.task.id, publishTasks: factory.created, started: started, factory: factory } });
+    return { ok: true, run: waiting, crawl: crawl, factory: factory, started: started };
   }
   const done = store.updateState(run.id, 'done', { code: 'RUN_DONE', data: { crawlTask: crawl.task.id, factory: factory } });
   return { ok: true, run: done, crawl: crawl, factory: factory };

@@ -1,6 +1,6 @@
 {
   "name": "seedpods-panel",
-  "version": "0.7.856",
+  "version": "0.7.857",
   "private": true,
   "description": "PT 原盘转载面板：抓取、查重、准备、发布",
   "engines": {
@@ -12,7 +12,7 @@
     "dev": "vite --config pta/web/vite.config.js",
     "build": "vite build --config pta/web/vite.config.js",
     "preview": "vite preview --config pta/web/vite.config.js --port 4173",
-    "cli": "node pta/cli.js"
+    "cli": "node pta/server/src/cli.js"
   },
   "license": "GPL-3.0-or-later",
   "devDependencies": {
@@ -26,6 +26,6 @@
     "vue": "^3.5.45"
   },
   "bin": {
-    "pta": "pta/cli.js"
+    "pta": "pta/server/src/cli.js"
   }
 }

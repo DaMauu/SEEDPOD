@@ -18,9 +18,9 @@
           <em>{{ metaOf(t) }}</em>
         </div>
         <div class="task-ops">
-          <button v-if="t.type === 'publish' && t.state === 'created'" class="mini" type="button" :disabled="busy" @click="actTask(t, 'start')">开始</button>
+          <button v-if="t.type === 'publish' && (t.state === 'created' || t.state === 'needs_review')" class="mini" type="button" :disabled="busy" @click="actTask(t, 'start')">{{ t.state === 'needs_review' ? '重新预检' : '开始' }}</button>
           <button v-if="t.type === 'publish' && t.state === 'source_ready'" class="mini" type="button" :disabled="busy" @click="actTask(t, 'continue')">继续发布</button>
-          <button v-if="t.state === 'downloading' || t.state === 'uploading'" class="mini" type="button" :disabled="busy" @click="actTask(t, 'pause')">暂停</button>
+          <button v-if="t.state === 'downloading'" class="mini" type="button" :disabled="busy" @click="actTask(t, 'pause')">暂停</button>
           <button v-if="t.state === 'paused'" class="mini" type="button" :disabled="busy" @click="actTask(t, 'resume')">继续</button>
           <button v-if="t.state === 'failed'" class="mini" type="button" :disabled="busy" @click="actTask(t, 'retry')">重试</button>
           <button v-if="t.type === 'publish' && t.state !== 'done' && t.state !== 'cancelled'" class="mini danger" type="button" :disabled="busy" @click="actTask(t, 'cancel')">取消</button>

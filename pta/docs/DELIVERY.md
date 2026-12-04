@@ -16,8 +16,8 @@
 
 ## 二、怎么验收
 
-- 机器：`bash pta/checks/run.sh` 全绿；`node pta/scripts/audit-quality.js --project pta --fail` 通过；`node pta/scripts/audit-rules.js` 的「未接」为 0 或全部显式禁用。
-- 端到端：`scripts/e2e.sh` 起 mock 站，跑通抓取→送审→发布→校验，不碰真实站。
+- 机器：`bash pta/server/checks/run.sh` 全绿；`node pta/server/scripts/audit-quality.js --project pta --fail` 通过；`node pta/server/scripts/audit-rules.js` 的「未接」为 0 或全部显式禁用。
+- 端到端：`bash pta/server/checks/run.sh` 的 target/scheduler 夹具覆盖上传→回查→删除和阶段顺序；不碰真实站。
 - 人工：Docker 起一份，按七个页面各点一遍主按钮，无报错、无空转。
 - 数据：重启容器后数据还在；备份恢复一次成功。
 
