@@ -5724,7 +5724,7 @@
       "display": "flex",
       "position": "static",
       "width": "1166px",
-      "height": "402.188px",
+      "height": "466.562px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -5742,9 +5742,9 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         57,
-        216,
+        184,
         1166,
-        402
+        467
       ]
     },
     ".dl-bar": {
@@ -5769,7 +5769,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         57,
-        216,
+        184,
         1166,
         82
       ]
@@ -5778,7 +5778,7 @@
       "display": "flex",
       "position": "static",
       "width": "1166px",
-      "height": "308.188px",
+      "height": "372.562px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -5796,9 +5796,9 @@
       "backgroundColor": "rgb(255, 255, 255)",
       "rect": [
         57,
-        310,
+        278,
         1166,
-        308
+        373
       ]
     },
     ".dl-head": {
@@ -5823,7 +5823,7 @@
       "backgroundColor": "rgb(252, 252, 253)",
       "rect": [
         57,
-        310,
+        278,
         1166,
         34
       ]
