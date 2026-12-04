@@ -1,6 +1,6 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-04 09:45（当前 v0.7.852；新窗口先读「当前交接」）
+最后更新：2026-12-04 10:35（当前 v0.7.852；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
@@ -20,6 +20,7 @@
 - 2026-12-03 清理：猫测试站测试种 id `2722` 已按详情页删除表单提交，搜索已无结果；qB 测试源种 `a989…`（约 30GB）已删除文件，本地 tasks/queue/catalog 已清空。
 - 续跑修复（2026-12-04）：全链路复验时源种在任务创建时已 100%，任务停在 `source_ready`；下载监视器只处理 `downloading`，没有继续上传。已给监视器加 `source_ready` 扫描和 30 秒退避；发版后线上卡住的任务自动续跑并走到 `skipped`，已真实验证。
 - 全链路复验发现（2026-12-04）：同一条 105MB 候选再次上传时，目标站返回“该种子已存在”，旧逻辑因“种子已”误判成功并抓了侧栏 `details.php?id=422257`，随后回查失败。已修为明确 `TARGET_EXISTS` 跳过；目标结果/任务/队列都标 `skipped`，不注入 qB、不重复建任务。真实站已用同一条候选复验：任务/队列 `skipped`，未新建目标种。
+- 原盘真实验收（2026-12-04）：猫主站 31.08GB / 12 做种 Blu-ray → 下载约 5 分钟（约 106MB/s）→ 上传猫测试站 id `2729` → 回查 `found:true` → 辅种目标 hash `833e6d…` → qB 进度 1、`stalledUP`、tracker working → 任务 `done`。已删除目标种 `2729`（回查 `found:false`）、qB 源种和目标种（含 31GB 文件）、本地 queue/tasks/catalog；flow 恢复电影/剧集 + 原盘，`realPublish=false`，qB 余量回到 413GB。
 - 全链路一键调度验收（2026-12-04）：同一轮调度 `dedupe → review → publish` 自动创建 PublishTask；159MB / 18 做种源自动下载 → 上传猫测试站 id `2728` → 回查 `found:true` → 辅种目标 hash `c6921d…` → qB 进度 1、tracker working → 任务 `done`。已删除目标种 `2728`（回查 `found:false`）、qB 源种 `aaed67…` / `b16dac…` 和目标种、本地 queue/tasks/catalog；flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 辅种真实验收（2026-12-04）：猫主站 105MB / 19 做种剧集 → 下载 → 发布猫测试站 id `2727` → 回查 `found:true` → 发布完成后抓权威种 `61479f…` → qB 辅种进度 1、`stalledUP`、tracker working → 任务 `done`。已验证 qB 里目标种存在且源种/目标种 hash 不同，不是同 hash 跳过。已删除目标种 `2727`（回查 `found:false`）、qB 源种和目标种（含文件）、本地 queue/tasks/catalog 和测试站 published 种子缓存；flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 调度任务引擎修复（2026-12-04）：`scheduler/service.js` 创建 RunTask 用了未定义的 `now()`，发布阶段报 `now is not defined`；已改为 `new Date().toISOString()`，并加 scheduler 检查。
@@ -38,6 +39,7 @@
 - 流程审查（0.7.822，@flow-review）：通过。本次把详情从“抓取阶段每页补抓”改为“入队/终审按需一次”；标题只用列表标题/详情 h1，torrent 文件名不再兜底。注意：`必须带中字` 这类初筛规则在无详情时只能看标题/副标题，当前默认关闭；若要开启，需要先决定是否为候选补一次详情。
 - 任务引擎：`taskEngine=true`，调度发布会创建 RunTask/PublishTask；本轮抓取的任务做种人数均为 0，停在 `deferred`，未下载、未上传。测试任务/词条已清空。
 - 真发演练（2026-12-02）：已走到 qB 注入，qB 校验到种子；目标站上传未发生，因为 `/api/publish/:id` 只做下载器注入，目标上传要求源种下载完成。已删除 qB 测试种、缓存和本地测试记录；`realPublish` 已恢复 false。
+- 下一步：MVP 主循环已完成；剩余优先级是源站 HR 真实长跑、7 天保留清理真实删除、定时器整轮自动跑；游戏继续暂缓。
 - 后台：回填任务已全部停止。
 - 代码：0.7.806 已加任务面板操作；目标站 HR、真实端到端未做。
 - Telegram：动态进度卡已改为百分比；进度文件 `~/.config/opencode/live-progress.json`，用 `scripts/set-progress.js` 更新，过期自动回退“工作中”。
