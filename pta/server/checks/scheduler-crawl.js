@@ -55,6 +55,20 @@ const phase = CreateSearchStep();
       need(out.waiting === 1, 'waiting 没扣掉隐藏站点：' + JSON.stringify(out));
     });
 
+    await check('每站每轮最多抓 1 页，剩余页留给下一轮', async function () {
+      db.prepare('DELETE FROM meta WHERE k = ?').run('crawl-state');
+      db.prepare('DELETE FROM meta WHERE k = ?').run('site-config-meta');
+      const t = Date.now();
+      const st = {};
+      for (let i = 1; i <= 12; i++) st['crawl-' + i + '.example'] = { lastAt: i === 1 ? 0 : t, lastListAt: i === 1 ? 0 : t };
+      db.prepare("INSERT INTO meta(k, v) VALUES('crawl-state', ?)").run(JSON.stringify(st));
+      let calls = 0;
+      const crawl = { crawlOnce: async function () { calls++; return { added: 5, rows: 100, page: 1, pageKey: 'p1' }; } };
+      const out = await phase({ db: db, one: one, all: all, jparse: jparse, crawl: crawl, allowReal: function () { return true; }, bumpSiteFail: function () {}, resetSiteFail: function () {}, want: function () { return true; }, sleepFn: async function () {}, logEvent: function () {} });
+      need(out.pages === 1 && out.pageBudget === 1 && out.ok === 1, '页数预算没生效：' + JSON.stringify(out));
+      need(calls === 1, '单站单轮请求数不对：' + calls);
+    });
+
   } finally {
     db.close();
     fs.rmSync(DATA, { recursive: true, force: true });

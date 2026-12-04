@@ -1,7 +1,10 @@
-/* 抓取阶段：站点轮转、间隔控制、失败计数；每个站从当前页翻到底或到窗口/失败为止。 */
+/* 抓取阶段：站点轮转、间隔控制、失败计数；每站每轮最多抓 1 页，剩余页留给下一轮。 */
+const PAGE_BUDGET_PER_SITE = 1;
 const siteHidden = require('../sites/hidden');
 // CreateSearchStep: 创建抓取阶段，按站点间隔和窗口限制跑来源站搜索。
-function CreateSearchStep() {
+function CreateSearchStep(opts) {
+  const o = opts || {};
+  const pageBudget = Math.max(1, Math.min(100, Number(o.pageBudget) || PAGE_BUDGET_PER_SITE));
   const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   return async function runCrawlPhase(o) {
     const { db, one, all, jparse, crawl, allowReal, bumpSiteFail, resetSiteFail, want, sleepFn, logEvent } = o;
@@ -45,7 +48,7 @@ function CreateSearchStep() {
             let siteOk = false, siteFailed = false, siteSkipped = false, endBy = '';
             let lastKey = '';
             let totalItems = 0, totalPages = 0, pageSize = 0;
-            for (let pageNo = 0; pageNo < 1000; pageNo++) {
+            for (let pageNo = 0; pageNo < pageBudget; pageNo++) {
               let r = null;
               for (let attempt = 0; attempt < 3; attempt++) {
                 try {
@@ -92,6 +95,7 @@ function CreateSearchStep() {
               if (totalItems && pageSize && Number(r.page) * pageSize >= totalItems) { endBy = 'total-items'; break; }
               await sleepFor(gapMs + 250);
             }
+            if (!endBy && siteOk) endBy = 'page-budget';
             /* 第一次抓完整个预设后标 fullDoneAt；之后增量：遇到 0 新增就停，并从第 1 页重开 */
             try {
               const st = readState();
@@ -100,7 +104,7 @@ function CreateSearchStep() {
                 rec.fullDoneAt = new Date().toISOString();
                 if (logEvent) logEvent('info', '抓取', x.host + ' · 全量完成，下一轮转增量');
               }
-              if (mode === 'incremental') { rec.page = 0; rec.SearchCategoryIndex = 0; }
+              if (mode === 'incremental' && endBy !== 'page-budget') { rec.page = 0; rec.SearchCategoryIndex = 0; }
               st[x.host] = rec;
               saveState(st);
             } catch (e) { /* 状态写失败不影响本轮抓取 */ }
@@ -108,7 +112,7 @@ function CreateSearchStep() {
             else if (siteOk) ok++;
             else { siteSkipped = true; skipped++; }
           }
-          return { sites: sites.length, ok: ok, failed: failed, skipped: skipped, waiting: allSites.length - sites.length, added: added, rows: rows, pages: pages };
+          return { sites: sites.length, ok: ok, failed: failed, skipped: skipped, waiting: allSites.length - sites.length, added: added, rows: rows, pages: pages, pageBudget: pageBudget };
         } else {
           return { skipped: 'realCrawl off' };
         }

@@ -32,7 +32,7 @@ function harness(pages) {
     state: state, seen: seen,
     calls: function () { return calls; },
     run: function (extra) {
-      return CreateSearchStep()(Object.assign({
+      return CreateSearchStep({ pageBudget: 100 })(Object.assign({
         db: db, one: one, all: all, jparse: JSON.parse, crawl: crawl, allowReal: function () { return true; },
         bumpSiteFail: function () {}, resetSiteFail: function () {}, want: function () { return true; },
         sleepFn: function () { return Promise.resolve(); }
