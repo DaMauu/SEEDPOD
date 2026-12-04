@@ -5,7 +5,8 @@
       <span class="badge" :class="preflight.ready ? (preflight.realPublish ? 'green' : 'amber') : 'amber'">{{ preflight.ready ? (preflight.realPublish ? '可提交' : '可演练') : '有缺项' }}</span>
     </div>
     <div class="qd-check-grid">
-      <div class="qd-check-item"><span>目标站</span><b>{{ preflight.host }}</b></div>
+      <div class="qd-check-item"><span>目标站</span><b>{{ (preflight.hosts && preflight.hosts.length ? preflight.hosts : [preflight.host]).join('、') }}</b></div>
+      <div v-if="preflight.plans && preflight.plans.length > 1" class="qd-check-item"><span>各站状态</span><b class="qd-plan-list"><span v-for="p in preflight.plans" :key="p.host" :class="p.ok && p.ready ? 'qd-ok' : 'qd-stage-err'">{{ p.host }} {{ p.ok && p.ready ? '就绪' : (p.error || '缺项') }}</span></b></div>
       <div class="qd-check-item"><span>发布方式</span><b :class="preflight.realPublish ? 'qd-ok' : ''">{{ preflight.realPublish ? '真发布' : '演练，不会提交' }}</b></div>
       <div class="qd-check-item"><span>字段</span><b>{{ preflight.fieldCount == null ? '—' : preflight.fieldCount + ' 个' }}</b></div>
       <div class="qd-check-item"><span>分类</span><b>{{ preflight.labels.type || preflight.fields.type || '未映射' }}</b></div>
@@ -38,6 +39,7 @@ defineProps({ preflight: { type: Object, required: true } })
 .qd-preflight-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .qd-preflight-head h3 { margin: 0; font-size: 10px; letter-spacing: .6px; }
 .qd-check-grid { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 5px 12px; align-items: baseline; }
+.qd-plan-list { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .qd-check-item { display: contents; }
 .qd-check-item > span { font-size: 11px; color: var(--muted-2); white-space: nowrap; text-align: right; }
 .qd-check-item > b { min-width: 0; color: var(--ink); font-size: 11.5px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }

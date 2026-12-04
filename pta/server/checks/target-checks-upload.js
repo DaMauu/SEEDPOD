@@ -606,6 +606,21 @@ async function runUpload(C) {
     need((pub.body.data.items || []).some(function (x) { return x.id === add.body.data.id; }), '多目标 published 历史没写入');
   });
 
+  await check('发布前检查返回全部目标站计划', async function () {
+    const add = await json(BASE + '/api/queue', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'Preview Multi 2024 1080p Blu-ray', targetSite: '127.0.0.1', targets: ['127.0.0.1', 'labels.example'], status: 'approved' })
+    });
+    need(add.status === 200 && add.body.ok, '建预检条目失败');
+    const p = await json(BASE + '/api/queue/' + add.body.data.id + '/publish-preview');
+    need(p.status === 200 && p.body.ok, '预检失败：' + JSON.stringify(p.body && p.body.error));
+    const d = p.body.data;
+    need(Array.isArray(d.hosts) && d.hosts.length === 2 && d.hosts[0] === '127.0.0.1' && d.hosts[1] === 'labels.example', 'hosts 不全：' + JSON.stringify(d.hosts));
+    need(Array.isArray(d.plans) && d.plans.length === 2 && d.plans[1].host === 'labels.example', 'plans 不全：' + JSON.stringify(d.plans));
+    need(d.plans[1].ready === false && d.plans[1].warnings.length > 0, '第二目标站状态不对：' + JSON.stringify(d.plans[1]));
+    await json(BASE + '/api/queue/' + encodeURIComponent(add.body.data.id), { method: 'DELETE' });
+  });
+
   await check('目标站提示种子已存在：跳过且不抓侧栏详情', async function () {
     state.uploadExists = true;
     try {

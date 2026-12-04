@@ -332,6 +332,8 @@ const catalogSync = require('../features/catalog/sync');
     if (b.publishTargets !== undefined) next.publishTargets = configSchema.normalizeTargets(b.publishTargets);
     if (b.detail !== undefined) next.detail = !!b.detail;
     if (b.targetHost !== undefined) next.targetHost = String(b.targetHost || '').trim().toLowerCase().slice(0, 200);
+    /* 目标列表是事实源：只改列表时主站自动跟第一个站，避免两份配置漂移 */
+    if (b.publishTargets !== undefined && b.targetHost === undefined && next.publishTargets.length) next.targetHost = next.publishTargets[0];
     if (b.retryMax !== undefined) {
       const n = Number(b.retryMax);
       if (!Number.isInteger(n) || n < 0 || n > 10) return bad(reply, 'OUT_OF_RANGE', 'retryMax 必须是 0–10 的整数');

@@ -245,11 +245,36 @@ module.exports = function (app, ctx) {
   app.get('/api/queue/:id/publish-preview', async (req, reply) => {
     const item = loadQueue(req.params.id);
     if (!item) return bad(reply, 'NOT_FOUND', '队列条目不存在', 404);
-    const host = String((req.query && req.query.host) || item.data.targetSite || '').trim().toLowerCase();
-    if (!host) return bad(reply, 'NO_TARGET', '还没选目标站', 400);
+    const requestedHost = String((req.query && req.query.host) || '').trim().toLowerCase();
+    const hosts = [];
+    if (requestedHost) hosts.push(requestedHost);
+    else {
+      [item.data.targetSite].concat(Array.isArray(item.data.targets) ? item.data.targets : []).forEach(function (h) {
+        const v = String(h || '').trim().toLowerCase();
+        if (v && hosts.indexOf(v) < 0) hosts.push(v);
+      });
+    }
+    if (!hosts.length) return bad(reply, 'NO_TARGET', '还没选目标站', 400);
+    const host = hosts[0];
     const p = target.plan(host, item.data);
     if (!p.ok) return bad(reply, p.code || 'PLAN_FAILED', p.message || '目标站计划失败', p.http || 400);
     const plan = p.data || {};
+    const planFor = function (h) {
+      const r = target.plan(h, item.data);
+      if (!r.ok) return { host: h, ok: false, ready: false, error: r.message || r.code || '计划失败', warnings: [], fields: {}, labels: {}, fieldCount: 0, dupe: { state: 'unchecked', label: '发布时自动查' } };
+      const pd = r.data || {};
+      const pf = pd.fields || {};
+      const dr = (item.data.dupeResults && item.data.dupeResults[h]) || null;
+      let dupe = { state: 'unchecked', label: '发布时自动查' };
+      if (dr) dupe = (dr.found || dr.skip) ? { state: 'exists', label: '目标站已有同种，发布会跳过' } : { state: 'passed', label: '目标站查重已通过' };
+      else if (item.data.dupePassedAt) dupe = { state: 'passed', label: '目标站查重已通过' };
+      else if (item.data.dupeLastError) dupe = { state: 'error', label: '上次查重失败：' + String(item.data.dupeLastError).slice(0, 80) };
+      return { host: h, ok: true, ready: !!pd.ready, fieldCount: Object.keys(pf).length, dupe: dupe,
+        warnings: pd.warnings || [], labels: pd.labels || {},
+        fields: { type: pf.type || '', source_sel: pf.source_sel || '', team_sel: pf.team_sel || '', medium_sel: pf.medium_sel || '', standard_sel: pf.standard_sel || '', category_id: pf.category_id || '', type_id: pf.type_id || '', resolution_id: pf.resolution_id || '' } };
+    };
+    const plans = hosts.map(planFor);
+    const allReady = plans.every(function (x) { return x.ok && x.ready; });
     const src = item.data.sourceState || {};
     const sourceHash = String(src.hash || (item.data.prepared && item.data.prepared.torrent && item.data.prepared.torrent.hash) || '');
     let checked = false;
@@ -300,29 +325,20 @@ module.exports = function (app, ctx) {
       if (p2.kind) media = { kind: p2.kind, summary: p2.summary || '', source: 'source' };
     }
     const f = plan.fields || {};
-    /* 目标站查重状态：只读队列里已有的结果，不在待审页发请求 */
-    const dr = (item.data.dupeResults && item.data.dupeResults[host]) || null;
-    let dupe = { state: 'unchecked', label: '发布时自动查' };
-    if (dr) {
-      dupe = (dr.found || dr.skip)
-        ? { state: 'exists', label: '目标站已有同种，发布会跳过' }
-        : { state: 'passed', label: '目标站查重已通过' };
-    } else if (item.data.dupePassedAt) {
-      dupe = { state: 'passed', label: '目标站查重已通过' };
-    } else if (item.data.dupeLastError) {
-      dupe = { state: 'error', label: '上次查重失败：' + String(item.data.dupeLastError).slice(0, 80) };
-    }
+    const primary = plans[0] || { dupe: { state: 'unchecked', label: '发布时自动查' }, fields: {}, labels: {}, warnings: [] };
     return ok(reply, {
       host: host,
-      ready: !!plan.ready,
+      hosts: hosts,
+      plans: plans,
+      ready: allReady,
       realPublish: !!ctx.allowReal('realPublish'),
       fieldCount: Object.keys(f).length,
-      dupe: dupe,
+      dupe: primary.dupe,
       retry: retry,
       media: media,
       warnings: plan.warnings || [],
       labels: plan.labels || {},
-      fields: { type: f.type || '', source_sel: f.source_sel || '', team_sel: f.team_sel || '', medium_sel: f.medium_sel || '', standard_sel: f.standard_sel || '' },
+      fields: { type: f.type || '', source_sel: f.source_sel || '', team_sel: f.team_sel || '', medium_sel: f.medium_sel || '', standard_sel: f.standard_sel || '', category_id: f.category_id || '', type_id: f.type_id || '', resolution_id: f.resolution_id || '' },
       torrent: { hash: sourceHash, name: String(src.name || ''), size: String(item.data.size || '') },
       checked: checked,
       hashUnchanged: hashUnchanged,

@@ -16,4 +16,18 @@ module.exports = async function (deps) {
     });
   });
 
+  await check('publishTargets 保存时 targetHost 跟随第一个站', async () => {
+    const before = (await (await fetchA(BASE + '/api/config')).json()).data.user;
+    const r = await (await fetchA(BASE + '/api/config/user', {
+      method: 'PATCH', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ publishTargets: ['a.example', 'b.example'] })
+    })).json();
+    need(r.ok, '保存失败：' + JSON.stringify(r));
+    need(r.data.targetHost === 'a.example', 'targetHost 没跟随：' + JSON.stringify(r.data.targetHost));
+    await fetchA(BASE + '/api/config/user', {
+      method: 'PATCH', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ targetHost: before.targetHost || '', publishTargets: Array.isArray(before.publishTargets) ? before.publishTargets : [] })
+    });
+  });
+
 };

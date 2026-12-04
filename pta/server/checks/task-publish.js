@@ -206,6 +206,23 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
   await StartPublishTask(ctx, t3.id);
   source = { ok: false, code: 'SOURCE_FETCH_FAILED', message: '源种失败' };
   const tick2 = await w.tick();
+  /* 多目标部分失败：任务不能 done，队列不能 published */
+  q('q_partial', 2, { ok: true, missing: [] });
+  const tPartial = mk('q_partial');
+  source = { ok: true, complete: true, progress: 1 };
+  const rPartial = await StartPublishTask(ctx, tPartial.id);
+  const origUpload = ctx.targetService.uploadMany;
+  ctx.targetService.uploadMany = async function () {
+    return { ok: true, data: { allOk: false, targets: [{ host: 'test.example', ok: true }, { host: 'bad.example', ok: false }] } };
+  };
+  const cPartial = await ContinuePublishTask(ctx, tPartial.id);
+  ctx.targetService.uploadMany = origUpload;
+  check('多目标任务部分失败不落账', function () {
+    need(rPartial.ok && rPartial.task.state === 'source_ready', '部分失败用例起步不对');
+    need(!cPartial.ok && cPartial.code === 'VERIFY_FAILED' && cPartial.task.state === 'failed', '部分失败没标 failed：' + JSON.stringify(cPartial));
+    need(db.prepare('SELECT status FROM queue WHERE id = ?').get('q_partial').status !== 'published', '部分失败仍落账 published');
+  });
+
   check('监视器把失败任务标 failed', function () {
     need(tick2.failed.indexOf(t3.id) >= 0, '没标失败：' + JSON.stringify(tick2));
     need(store.get(t3.id).state === 'failed', '状态不是 failed');
