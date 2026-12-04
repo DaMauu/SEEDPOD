@@ -135,6 +135,24 @@ function mk(qid) { return store.create({ type: 'publish', queueId: qid, targetHo
     need(db.prepare('SELECT status FROM queue WHERE id = ?').get('q_multi').status === 'published', '多目标没落账');
   });
 
+  /* 非视频任务链：电子书/软件不应被视频门槛拦住，落账照常 */
+  q('q_ebook', 2, { ok: true, missing: [] });
+  const qe = JSON.parse(db.prepare('SELECT data FROM queue WHERE id = ?').get('q_ebook').data);
+  qe.SearchCategoryName = '电子书'; qe.cn = ''; qe.subtitle = '';
+  qe.prepared = { targets: [{ host: 'test.example', target: { ready: true, fields: { type: '408', source_sel: '15' } } }] };
+  db.prepare('UPDATE queue SET data = ? WHERE id = ?').run(JSON.stringify(qe), 'q_ebook');
+  const tEbook = mk('q_ebook');
+  source = { ok: true, complete: true, progress: 1 };
+  const rEbook = await StartPublishTask(ctx, tEbook.id);
+  const cEbook = await ContinuePublishTask(ctx, tEbook.id);
+  check('非视频（电子书）任务链到 published', function () {
+    need(rEbook.ok && rEbook.task.state === 'source_ready', '电子书起步不对');
+    need(cEbook.ok && cEbook.task.state === 'done', '电子书任务没完成：' + JSON.stringify(cEbook));
+    need(db.prepare('SELECT status FROM queue WHERE id = ?').get('q_ebook').status === 'published', '电子书没落账');
+    const pub = db.prepare('SELECT data FROM published WHERE id = ?').get('q_ebook');
+    need(pub && JSON.parse(pub.data).status === 'published', '电子书 published 历史没写');
+  });
+
   /* 发布完成但还没抓权威种：任务不能跳过辅种，辅种会自己先抓再辅 */
   q('q_cs_fetch', 2, { ok: true, missing: [] });
   const t6 = mk('q_cs_fetch');

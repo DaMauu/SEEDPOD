@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        提交前请确认：已升级到最新版本文件，并重启过 Tampermonkey。
+        提交前请确认：脚本已升级到最新版本并重启过 Tampermonkey；面板已部署最新版本。
         **贴日志和截图前删掉 Cookie、passkey、Tracker 密钥、下载器口令和站点用户名。**
 
   - type: dropdown
@@ -17,7 +17,7 @@ body:
         - bluray（原盘转载面板）
         - PTScripts（站点小工具）
         - styles/r（主题样式）
-        - pta（站点架构页）
+        - pta 面板（Fastify/Vue/SQLite）
         - 不确定
     validations:
       required: true
@@ -26,7 +26,7 @@ body:
     id: version
     attributes:
       label: 版本号
-      description: bluray 看文件名或头部 @version，例如 0.0.0.47
+      description: 脚本看文件名或头部 @version；面板看页脚或 package.json
       placeholder: 0.0.0.47
     validations:
       required: true
@@ -55,8 +55,8 @@ body:
   - type: input
     id: env
     attributes:
-      label: 浏览器与 Tampermonkey 版本
-      placeholder: Chrome 141 / Tampermonkey 5.3.3
+      label: 浏览器 / Node / 部署方式
+      placeholder: Chrome 141 / Node 22 / systemd 或 Docker
     validations:
       required: true
 

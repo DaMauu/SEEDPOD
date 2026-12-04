@@ -12,7 +12,7 @@ body:
         - bluray (disc upload panel)
         - PTScripts (tracker utilities)
         - styles/r (theme styles)
-        - pta (tracker architecture page)
+        - pta panel (Fastify/Vue/SQLite)
         - New module
     validations:
       required: true
@@ -47,7 +47,7 @@ body:
     attributes:
       label: Confirmation
       options:
-        - label: This is achievable in a single-file userscript (no backend, no new dependency)
+        - label: Script requests fit a single-file userscript; panel requests may change the backend/database
           required: true
         - label: I searched existing issues and found no duplicate
           required: true

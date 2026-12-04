@@ -3,6 +3,12 @@ contact_links:
   - name: 使用文档 / Documentation
     url: https://github.com/DaMauu/SEEDPOD/tree/main/scripts/bluray/docs
     about: 快速上手、使用手册、架构与开发指南，先看这里 · Quickstart, guide, architecture, development notes
+  - name: 面板使用 / Panel usage
+    url: https://github.com/DaMauu/SEEDPOD/blob/main/pta/docs/USAGE.md
+    about: 面板登录、抓取、发布流程 · Panel usage
+  - name: 面板部署 / Panel deploy
+    url: https://github.com/DaMauu/SEEDPOD/blob/main/pta/docs/DOCKER.md
+    about: Docker、数据卷、备份恢复 · Docker and backups
   - name: 脚本索引 / Script index
     url: https://github.com/DaMauu/SEEDPOD/blob/main/scripts/PTScripts/README.md
     about: 37 个站点小工具各自做什么 · What each of the 37 tracker utilities does

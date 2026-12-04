@@ -1,16 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-04 16:50（当前 v0.7.859；新窗口先读「当前交接」）
+最后更新：2026-12-04 17:20（当前 v0.7.860；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.859`，已推送并部署；任务引擎支持多目标（data.targetHosts）；P0–P2 代码/文档批量修复。
+- 版本：`0.7.860`，已推送并部署；电子书非视频真实链路验收；任务引擎支持多目标。
 - 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`；任务结构：`pta/docs/AUTO-PUBLISH-TASKS.md`。
 - 线上：`0.7.851`；catalog 100 条，queue 1 条重复候选待复验，tasks 有历史记录待清理。
 - 主循环演练（2026-12-02）：来源站抓 1 页 100 条 → 目标版本全部时入库 5 条 → 初筛 2 条 → 目标测试站查重 2 条（1 次请求，均保留）→ 终审 2 条 ready → 预览字段正常 → 注入演练“会通过 qB 加种”，未真发布。BDInfo 临时关闭后已恢复；测试词条已清空。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.859）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.860）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -23,6 +23,8 @@
 - HR 模拟验收（2026-12-04）：不下载真实 HR 种，用模拟 qB 统计验证 1 小时 HR：3599 秒不达标、3600 秒达标；30 分钟保持 `hr`，60 分钟转 `done`。1 小时只存在检查夹具，生产仍按源站解析的 minHours/minRatio。
 - HR 探测（2026-12-04）：按单站 5 次预算，1 次列表 + 4 条近期详情（`917944`、`917507`、`917513`、`917508`）均未发现 HR，列表 tags 也没有 HR。按规则停手，没有继续翻页或换账号。源站 HR 真实长跑仍缺一条 HR 种；需要指定候选或允许后续再探测。catalog/queue/tasks 已清空，flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 调度配置（2026-12-04）：调度保持 `on=false`（不擅自无人值守），间隔改回 60 分钟；`test.pterclub.net` 停用为抓取来源，但仍保留为目标站；启用来源只剩 `52pt.site`、`pterclub.net`。
+- 非视频真实验收（2026-12-04）：电子书 313KB / 12 做种 → 猫测试站 id `2731` → 回查 → 辅种 → 任务 `done`；目标 `type=408 / source_sel=15（Other）`，队列/published/catalog 正常。已删除目标种、qB 源种/目标种和本地记录，flow 恢复。task-publish 补电子书任务链检查。
+- 仓库模板（2026-12-04）：`.github` issue/PR 模板加入面板模块、Node/部署环境、`run.sh` 自查；根 README 已有面板导航。
 - 多目标任务引擎（2026-12-04）：一个队列条目一个 PublishTask，`targetHosts` 覆盖 `targetSite` + `targets`；终审检查全部目标，上传/回查/辅种/落账全部执行；任务面板显示多目标。检查 task-factory 6/6、task-publish 15/15、review-branches 8/8。
 - P0-3 多目标检查（2026-12-04）：手动多目标 `fullPublish` 上传后队列 `published`、published 历史落账；target 检查 51/51。
 - Docker 最终验收（2026-12-04）：额外测试机重建 0.7.857 镜像成功；health 200、登录成功、`/api/dev` 版本 0.7.857、sites 306。测试面板容器/镜像/数据已清理，基础镜像和 `dockertest` 用户保留；临时 SSH key 已删除。

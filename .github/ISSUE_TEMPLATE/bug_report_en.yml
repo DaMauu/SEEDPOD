@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before filing: update to the newest version file and reload Tampermonkey.
+        Before filing: update scripts and reload Tampermonkey, or deploy the newest panel build.
         **Remove cookies, passkeys, tracker keys, downloader credentials, and site usernames from logs and screenshots.**
 
   - type: dropdown
@@ -17,7 +17,7 @@ body:
         - bluray (disc upload panel)
         - PTScripts (tracker utilities)
         - styles/r (theme styles)
-        - pta (tracker architecture page)
+        - pta panel (Fastify/Vue/SQLite)
         - Not sure
     validations:
       required: true
@@ -26,7 +26,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: From the filename or the `@version` header, e.g. 0.0.0.47
+      description: Scripts: filename or `@version`; panel: footer or package.json
       placeholder: 0.0.0.47
     validations:
       required: true
@@ -55,8 +55,8 @@ body:
   - type: input
     id: env
     attributes:
-      label: Browser and Tampermonkey version
-      placeholder: Chrome 141 / Tampermonkey 5.3.3
+      label: Browser / Node / deployment
+      placeholder: Chrome 141 / Node 22 / systemd or Docker
     validations:
       required: true
 
