@@ -25,7 +25,8 @@
 - 调度配置（2026-12-04）：调度保持 `on=false`（不擅自无人值守），间隔改回 60 分钟；`test.pterclub.net` 停用为抓取来源，但仍保留为目标站；启用来源只剩 `52pt.site`、`pterclub.net`。
 - Docker 0.7.860 最终验收（2026-12-04）：额外测试机重建含多目标/非视频代码的镜像成功；health 200、登录成功、`/api/dev` 版本 0.7.860；测试容器/镜像/数据已清理，临时 SSH key 已删除。
 - 额外测试站（2026-12-04）：新增 `testTargets` 配置，darkland 作为测试站保留；`testOnly=true` 时也能出现在目标列表，任务引擎和手动上传按测试站放行。配置 API 已支持保存，run.sh 加 `test-hosts` 检查。
-- 真实多目标验收（2026-12-04）：106MB 剧集源上传到猫测试站（id `2732`）和 darkland（id `7306`）；两边回查 `verified:true`，辅种 hash 分别为 `31cb…`、`78bd…`，均 `stalledUP`；队列 `published`、published 历史、catalog 正常。验证了 Unit3D CSRF、cookie 轮换、字段校验错误、分辨率从标题兜底、分类映射。测试后两个目标种都已删除并回查 404；qB 源种/两个辅种种已删，队列/词条/任务/发布历史清零，flow 恢复电影/剧集 + 原盘，`realPublish=false`、`testOnly=true`、`allowMainTarget=false`。darkland 的上传映射/分类保留，启用状态保留；因 `testOnly=true` 暂不显示在目标列表，需要时切 `testOnly=false` 并逐站确认。
+- 真实多目标验收（2026-12-04）：106MB 剧集源上传到猫测试站（id `2732`）和 darkland（id `7306`）；两边回查 `verified:true`，辅种 hash 分别为 `31cb…`、`78bd…`，均 `stalledUP`；队列 `published`、published 历史、catalog 正常。验证了 Unit3D CSRF、cookie 轮换、字段校验错误、分辨率从标题兜底、分类映射。测试后两个目标种都已删除并回查 404；qB 源种/两个辅种种已删，队列/词条/任务/发布历史清零，flow 恢复电影/剧集 + 原盘，`realPublish=false`、`testOnly=true`、`allowMainTarget=false`。
+- 额外测试站（2026-12-04）：`testTargets=[darkland.top]`；`testOnly=true` 时目标列表只显示 darkland 和猫测试站，darkland `ready:true`。真实上传仍受 `realPublish=false` 和调度关闭约束；确认它是测试站后按测试站放行。
 - 最终 DB 状态（2026-12-04）：catalog/queue/tasks/published 均为 0；qB 只剩正常保种的 `斩神之凡尘神域`（`c020a923…`）。
 - 第二目标站适配（2026-12-04）：darkland（Unit3D）上传表单识别成功，POST `/torrents`、文件字段 `torrent`，分类 `movie→27`、`tv→28`，分辨率按文本自动映射数字 ID；回查 `/torrents?name={title}`。target 检查 52/52。真实多目标上传仍需在测试前确认并清理。
 - 结构清理 2（2026-12-04）：`frontend-regress.js` 884 → 514 行，队列批量/详情用例拆到 `frontend-regress/queue-batch.js`；frontend-regress 51/51，质量审计 100/SSS，最大代码文件提示消失。smoke-live 的“查资料”改成等待提示出现，修掉负载下的时序 flake。
