@@ -105,7 +105,7 @@ async function applyGate(key, next) {
 function toggleGate(key) {
   const next = !gates[key]
   if (next && key === 'realPublish') {
-    confirmBox('开启自动发布？', '开启后调度/批量发布会真实提交到目标站；建议保持关闭，先在待审核页手动提交。', () => applyGate(key, true))
+    confirmBox('开启自动发布？', '开启后调度/批量发布会真实提交到目标站；建议保持关闭，先在审核页手动提交。', () => applyGate(key, true))
     return
   }
   if (next && key === 'realCrawl') {

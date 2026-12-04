@@ -10,7 +10,7 @@
         <div class="topbar-right">
           <div class="pills-row" id="status-pills">
             <span class="pill" id="pill-service"><span class="dot" :class="{ ok: serviceOnline }"></span>{{ serviceOnline ? '后端已连接' : '未连接后端' }}</span>
-            <span class="pill" id="pill-pending" v-show="pendingCount"><span class="dot warn"></span>{{ pendingCount }} 条待审核</span>
+            <span class="pill" id="pill-pending" v-show="pendingCount"><span class="dot warn"></span>审核 {{ pendingCount }} 条</span>
             <span class="pill" id="pill-nodes"><span class="dot ok"></span>下载器 {{ downloaderCount }}</span>
           </div>
           <div class="pills-row" id="page-pills"><span class="pill">{{ currentMeta.title }}</span></div>
@@ -85,8 +85,8 @@ const VIEWS = [
   { key: 'dashboard', label: '总览', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z' },
   { key: 'sites', label: '站点', icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.8 5.7 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.7-3.8-9S9.5 5.5 12 3z' },
   { key: 'crawl', label: '流程', icon: 'M4 6h16M7 12h10M10 18h4' },
-  { key: 'queue', label: '待审核', icon: 'M4 5h16v14H4zM4 13h4l2 3h4l2-3h4' },
-  { key: 'sources', label: '数据清单', icon: 'M4 6c0 1.7 3.6 3 8 3s8-1.3 8-3M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3V6z' },
+  { key: 'queue', label: '审核', icon: 'M4 5h16v14H4zM4 13h4l2 3h4l2-3h4' },
+  { key: 'sources', label: '仓库', icon: 'M4 6c0 1.7 3.6 3 8 3s8-1.3 8-3M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3v12c0 1.7-3.6 3-8 3s-8-1.3-8-3V6z' },
   { key: 'logs', label: '日志', icon: 'M4 5h16v14H4zM7 9l3 3-3 3M12 15h5' },
   { key: 'changelog', label: '更新日志', icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7' },
   { key: 'settings', label: '设置', icon: 'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M11 16v4' }

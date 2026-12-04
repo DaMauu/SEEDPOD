@@ -43,7 +43,7 @@ function toggleChip(c) {
 function onButton() {
   const t = String(props.r.t || '')
   if (t.indexOf('源资源标题') >= 0) {
-    if (window.PTA && window.PTA.toast) window.PTA.toast('在待审核页选中条目，点「回填源标题」')
+    if (window.PTA && window.PTA.toast) window.PTA.toast('在审核页选中条目，点「回填源标题」')
     location.hash = '#queue'
     return
   }

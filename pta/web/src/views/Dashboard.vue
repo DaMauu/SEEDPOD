@@ -58,9 +58,9 @@
       </div>
     </div>
     <div class="card">
-      <div class="panel-head"><h2>待审核</h2><a href="#queue" id="dash-pending-all">全部</a></div>
+      <div class="panel-head"><h2>审核</h2><a href="#queue" id="dash-pending-all">全部</a></div>
       <div class="list" id="dash-pending">
-        <div v-if="!pending.length" class="empty">没有待审核的条目</div>
+        <div v-if="!pending.length" class="empty">没有待审条目</div>
         <div v-for="(it, i) in pending" :key="i" class="list-item">
           <div style="flex:1;min-width:0">
             <div class="t-main">{{ it.cn || it.title }}</div>

@@ -235,7 +235,7 @@ module.exports = async function run(ctx) {
       await page.click('#confirm-yes');
       await page.waitForTimeout(900);
       need((await page.locator('#dl-page').innerText()).indexOf('1 / 1') >= 0, '归档后分页没回 1/1：' + (await page.locator('#dl-page').innerText()));
-      need((await page.locator('#dl-body').innerText()).indexOf('数据清单还是空的') >= 0, '归档后没显示空状态：' + (await page.locator('#dl-body').innerText()));
+      need((await page.locator('#dl-body').innerText()).indexOf('仓库还是空的') >= 0, '归档后没显示空状态：' + (await page.locator('#dl-body').innerText()));
       await page.close();
     });
 

@@ -12,7 +12,7 @@
     </div>
     <div class="fg-actions">
       <button class="btn primary slim" id="flow-run" type="button" :disabled="sched.running" @click="$emit('run-round')">{{ sched.running ? '跑着呢…' : '跑一轮' }}</button>
-      <a class="btn ghost slim" href="#queue">去待审核</a>
+      <a class="btn ghost slim" href="#queue">去审核</a>
     </div>
   </section>
 </template>

@@ -19,7 +19,7 @@
         <option value="skipped">跳过</option>
         <option value="archived">归档</option>
       </select>
-      <select v-model="mark" class="select slim" id="dl-mark" title="禁转 / 独占 / DIY / 限转 按标题关键词判；未满 7 天按站上发布时间判；都只打标不过滤，点行内标签可手动开关">
+      <select v-model="mark" class="select slim" id="dl-mark" title="禁转 / 独占 / DIY / 限转 / HR 按标题关键词判；未满 7 天按站上发布时间判；点行内标签可手动开关">
         <option value="">全部标记</option>
         <option value="any">有任意标记</option>
         <option value="noRedistribute">禁转</option>
@@ -27,6 +27,7 @@
         <option value="diy">DIY</option>
         <option value="limited">限转</option>
         <option value="limitedDays">未满 7 天</option>
+        <option value="hr">HR</option>
         <option value="existing">已有（重复）</option>
       </select>
       <span class="t-sub" id="dl-targets-text" title="来自流程页的全局目标站；一条会依次查所有预设站">目标站：{{ targetLabel }}</span>
@@ -55,6 +56,7 @@
               <i v-if="r.seeders" class="cat-site">做种 {{ r.seeders }}</i>
               <em v-if="r.existing" class="chip warn" :title="r.dupNote || '跟队列/本地库/已发布里的某条重复'">已有</em>
               <i v-if="r.dupeBy === 'manual'" class="cat-site">手工查重</i>
+              <em v-if="riskLabel(r)" class="chip risk-chip" :title="riskTitle(r)">{{ riskLabel(r) }}</em>
               <template v-if="r.dupe">
                 <a v-if="r.dupeUrl" class="chip" :class="dupeTone(r.dupe)" :href="r.dupeUrl" target="_blank" rel="noopener noreferrer" :title="dupeTip(r)">{{ dupeText(r) }}</a>
                 <em v-else class="chip" :class="dupeTone(r.dupe)" :title="dupeTip(r)">{{ dupeText(r) }}</em>
@@ -62,13 +64,15 @@
               <button v-for="k in markKeys" :key="k" class="mark-btn" :class="{ on: r.marks[k] }" type="button" @click="toggleMark(r, k)">{{ markLabel(k, r.marks[k]) }}</button>
             </span>
           </span>
-          <span>
-            <em v-if="r.type" class="chip np">{{ r.type }}</em>
-            <span v-else class="soft">—</span>
+          <span class="dl-meta">
+            <span>
+              <em v-if="r.type" class="chip np">{{ r.type }}</em>
+              <span v-else class="soft">—</span>
+            </span>
+            <span class="soft">{{ r.res }}</span>
+            <span class="soft">{{ r.size }}</span>
+            <span class="soft">{{ r.time }}</span>
           </span>
-          <span class="soft">{{ r.res }}</span>
-          <span class="soft">{{ r.size }}</span>
-          <span class="soft">{{ r.time }}</span>
           <span><span class="badge" :class="r.status === 'published' ? 'green' : r.status === 'selected' ? 'amber' : ''">{{ r.statusTxt }}</span></span>
           <span class="dl-ops">
             <template v-if="r.status === 'archived'">
@@ -107,8 +111,8 @@ const PAGE_SIZE = 100
 const LOAD_MAX = 2000
 const ST_TXT = { new: '待筛选', selected: '已送审', published: '已发布', skipped: '跳过', archived: '归档' }
 const CAT_CN = { movie: '电影', tv: '剧集', show: '综艺', anime: '动漫', doc: '纪录', music: '音乐', sport: '体育', other: '其他' }
-const markKeys = ['noRedistribute', 'exclusive', 'diy', 'limited', 'limitedDays']
-const MARK_LABEL = { noRedistribute: '禁转', exclusive: '独占', diy: 'DIY', limited: '限转', limitedDays: '未满 7 天' }
+const markKeys = ['noRedistribute', 'exclusive', 'diy', 'limited', 'limitedDays', 'hr']
+const MARK_LABEL = { noRedistribute: '禁转', exclusive: '独占', diy: 'DIY', limited: '限转', limitedDays: '未满 7 天', hr: 'HR' }
 
 const q = ref('')
 const site = ref('')
@@ -294,7 +298,7 @@ const countText = computed(() => {
   if (total.value > LOAD_MAX) t += '（只读了前 ' + LOAD_MAX + ' 条）'
   return t
 })
-const emptyText = computed(() => rowsAll.value.length ? '没有匹配的条目' : '数据清单还是空的，去流程页点「抓一页」')
+const emptyText = computed(() => rowsAll.value.length ? '没有匹配的条目' : '仓库还是空的，去流程页点「抓一页」')
 
 let qTimer = null
 watch(q, () => {
@@ -348,6 +352,16 @@ async function setStatus(r, next) {
     toast((j && j.error && j.error.message) || '操作失败')
   } catch (e) { toast('请求发不出去') } finally { delete rowBusy[lock] }
 }
+function riskLabel(r) {
+  if (!r) return ''
+  if (r.marks && r.marks.hr) return ''
+  if (r.sourceHrRule || (r.dupeMatch && r.dupeMatch.target && r.dupeMatch.target.hr)) return 'HR'
+  return ''
+}
+function riskTitle(r) {
+  if (r && (r.sourceHrRule || (r.dupeMatch && r.dupeMatch.target && r.dupeMatch.target.hr))) return '目标站有 HR 要求'
+  return ''
+}
 function dupeWarn(r) {
   return !!(r && (r.existing || ['dupe', 'same', 'other'].indexOf(String(r.dupe || '')) >= 0))
 }
@@ -387,7 +401,7 @@ async function sendOne(r) {
       const d = j.data || {}
       const why = Object.keys(d.byReason || {})[0]
       const info = (d.selectedInfo || [])[0]
-      toast(d.selected ? ('已送进待审核 · ' + (info ? (info.medium + ' → ' + info.version) : '版本已通过')) : ('没送审：' + (why || '条件不符')))
+      toast(d.selected ? ('已送进审核 · ' + (info ? (info.medium + ' → ' + info.version) : '版本已通过')) : ('没送审：' + (why || '条件不符')))
       loadSources()
       if (window.__ptaLoadOverview) window.__ptaLoadOverview()
       return
@@ -490,7 +504,7 @@ function archiveSkipped() {
 }
 function exportJson() {
   const rows = rowsAll.value
-  if (!rows.length) { toast('数据清单还是空的，没有可导出的'); return }
+  if (!rows.length) { toast('仓库还是空的，没有可导出的'); return }
   const url = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' }))
   const a = document.createElement('a')
   a.href = url
@@ -529,6 +543,8 @@ onUnmounted(() => {
 .dl-title b { font-size: 12.5px; font-weight: 500; color: var(--ink); display: block; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.35; }
 .dl-foot { display: flex; align-items: center; gap: 8px; padding: 10px 22px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .dl-foot .spacer { flex: 1; }
+.risk-chip { background: #fee4e2; color: #b42318; border: 1px solid #fecdca; }
+.dl-meta { display: contents; }
 .dl-row.is-archived { opacity: .55; }
 .dl-row.is-archived .dl-title b { text-decoration: line-through; }
 .dl-ops { display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
@@ -537,7 +553,7 @@ onUnmounted(() => {
 .mark-row{display:flex;gap:6px;margin-top:4px;align-items:center;flex-wrap:wrap}
 .cat-site{font-style:normal;font-size:10.5px;color:#9aa0b0;margin-right:2px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mark-btn{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid #d8dbe6;background:#fff;color:#8b90a0}
-.mark-btn.on{background:#eef0ff;border-color:#b9bdf0;color:#4f46e5}
+.mark-btn.on{background:#fee4e2;border-color:#fecdca;color:#b42318}
 .link-btn.danger{color:var(--red,#d92d20)}
 @media (max-width: 900px) {
 .dl-head { display: none; }
@@ -585,4 +601,12 @@ onUnmounted(() => {
 :global(.view[data-view="sources"]) { height: calc(100vh - 150px); display: flex; flex-direction: column; justify-content: center; }
 @media (max-width: 900px) {
   :global(.view[data-view="sources"]) { height: auto; justify-content: flex-start; }
-}</style>
+}@media (max-width: 600px) {
+  .dl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; padding: 10px 12px; }
+  .dl-row > span:first-child { flex: 1 1 100%; }
+  .dl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex: 1 1 100%; }
+  .dl-meta > span { white-space: nowrap; }
+  .dl-row > span:nth-child(3) { margin-left: auto; }
+  .dl-row .dl-ops { flex: 1 1 100%; }
+}
+</style>

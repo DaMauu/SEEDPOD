@@ -219,13 +219,14 @@ defineEmits(['maps', 'save', 'change'])
 
 @media (max-width: 700px) {
   .pub-card .flow-group {
-    background: #f8fafc;
-    border: 1px solid #edf0f4;
-    border-radius: 10px;
-    padding: 10px 12px 6px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #eef0f4;
+    border-radius: 0;
+    padding: 0 0 8px;
     margin: 0 0 10px;
   }
-  .pub-card .flow-group:last-child { margin-bottom: 0; }
+  .pub-card .flow-group:last-child { border-bottom: 0; margin-bottom: 0; }
   .pub-card .flow-group .flow-ttl { margin-bottom: 6px; }
   .pub-card .flow-group .set-fields { padding-left: 0; gap: 0; }
   .pub-card .flow-group .set-fields .set-field {

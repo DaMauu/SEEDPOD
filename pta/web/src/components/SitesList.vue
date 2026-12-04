@@ -11,10 +11,10 @@
           <span class="si-txt">
             <b>{{ s.title }}</b>
             <span class="si-sub">
-              <span class="si-arch-inline"><i class="arch-dot" :class="archCls(s)"></i>{{ archShort(s) }}</span>
               <span v-if="s.ready" class="si-ready">
                 <em v-for="r in readyChips(s.ready)" :key="r.short" class="rd" :class="r.state" :title="r.label">{{ r.short }}</em>
               </span>
+              <span class="si-arch-inline"><i class="arch-dot" :class="archCls(s)"></i>{{ archShort(s) }}</span>
             </span>
           </span>
           <span class="si-mode">{{ modeTxt(s) }}</span>
