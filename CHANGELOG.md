@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.7.862 · 2026-12-04
+
+### frontend-regress 拆分
+- `pta/web/checks/frontend-regress.js` 从 884 行降到 514 行。
+- 队列批量发布/批准、详情同步、重放与多目标回查用例拆到 `frontend-regress/queue-batch.js`；调用顺序和检查项不变。
+- frontend-regress 单跑 51/51；质量审计 100/SSS，最大代码文件提示消失。
+
 ## v0.7.861 · 2026-12-04
 
 ### api-v2 契约检查拆分
