@@ -1,5 +1,14 @@
 # 更新日志
 
+## v0.7.856 · 2026-12-04
+
+### Docker 构建与运行修复
+- `.dockerignore` 不再排除 `pta/web`，修复 `COPY pta/web` 构建失败。
+- 运行镜像补上 `pta/web/shared`（服务端 `rule-registry.json` 依赖），修复容器启动 `MODULE_NOT_FOUND`。
+- compose 同时支持 `PANEL_USER`/`PANEL_PASS` 和旧 `PTA_USER`/`PTA_PASS`。
+- 备份/恢复文档和脚本头路径改到 `pta/server/scripts`。
+- 加静态检查：`.dockerignore` 不排前端源码、镜像带 `web/shared`、compose 有面板账号变量。
+
 ## v0.7.855 · 2026-12-04
 
 ### HR 1 小时模拟验收

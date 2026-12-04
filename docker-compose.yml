@@ -15,9 +15,12 @@ services:
       TZ: Asia/Shanghai
       PTA_PORT: 8080
       PTA_DATA: /data
+      PANEL_USER: "${PANEL_USER:-}"
+      PANEL_PASS: "${PANEL_PASS:-}"
+      # 兼容旧变量名；PANEL_* 优先
       PTA_USER: "${PTA_USER:-}"
       PTA_PASS: "${PTA_PASS:-}"
-      # Telegram 通知：留空则用面板里保存的加密配置
+      # Telegram 通知：留空则用面板里保存的配置
       TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
       TELEGRAM_ALLOWED_USER_ID: "${TELEGRAM_ALLOWED_USER_ID:-}"
       # PTA_NOTIFY_WEBHOOK: "${PTA_NOTIFY_WEBHOOK:-}"

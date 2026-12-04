@@ -1,16 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-04 12:45（当前 v0.7.855；新窗口先读「当前交接」）
+最后更新：2026-12-04 14:10（当前 v0.7.856；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.855`，已推送并部署；HR 1 小时模拟验收通过；调度抓取每站每轮最多 1 页。
+- 版本：`0.7.856`，已推送并部署；Docker 构建/运行修复并通过额外服务器验收；HR 1 小时模拟验收通过。
 - 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`；任务结构：`pta/docs/AUTO-PUBLISH-TASKS.md`。
 - 线上：`0.7.851`；catalog 100 条，queue 1 条重复候选待复验，tasks 有历史记录待清理。
 - 主循环演练（2026-12-02）：来源站抓 1 页 100 条 → 目标版本全部时入库 5 条 → 初筛 2 条 → 目标测试站查重 2 条（1 次请求，均保留）→ 终审 2 条 ready → 预览字段正常 → 注入演练“会通过 qB 加种”，未真发布。BDInfo 临时关闭后已恢复；测试词条已清空。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.855）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.856）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -22,6 +22,7 @@
 - 全链路复验发现（2026-12-04）：同一条 105MB 候选再次上传时，目标站返回“该种子已存在”，旧逻辑因“种子已”误判成功并抓了侧栏 `details.php?id=422257`，随后回查失败。已修为明确 `TARGET_EXISTS` 跳过；目标结果/任务/队列都标 `skipped`，不注入 qB、不重复建任务。真实站已用同一条候选复验：任务/队列 `skipped`，未新建目标种。
 - HR 模拟验收（2026-12-04）：不下载真实 HR 种，用模拟 qB 统计验证 1 小时 HR：3599 秒不达标、3600 秒达标；30 分钟保持 `hr`，60 分钟转 `done`。1 小时只存在检查夹具，生产仍按源站解析的 minHours/minRatio。
 - HR 探测（2026-12-04）：按单站 5 次预算，1 次列表 + 4 条近期详情（`917944`、`917507`、`917513`、`917508`）均未发现 HR，列表 tags 也没有 HR。按规则停手，没有继续翻页或换账号。源站 HR 真实长跑仍缺一条 HR 种；需要指定候选或允许后续再探测。catalog/queue/tasks 已清空，flow 恢复电影/剧集 + 原盘，`realPublish=false`。
+- Docker 真实验收（2026-12-04）：额外 Debian 12 测试机，新建非 root 用户 `dockertest`（docker 组），成功 `docker pull/run hello-world`、`docker pull node:22-alpine`。按原样构建面板镜像在 `COPY pta/web` 失败；修复 `.dockerignore` 后构建成功，但容器启动缺 `web/shared/rule-registry.json`；补 `COPY --from=build .../web/shared` 后重建成功，`/api/health` 200、登录成功、`/api/dev` 正常。测试面板容器/镜像/数据已清理，基础镜像和 `dockertest` 用户保留；测试机保留 Docker。
 - 默认整轮真实验收（2026-12-04）：只让猫主站到期，`/api/scheduler/run` 默认步骤 102 秒返回；crawl 1 页 added 5 → screen 5 选 1 → dedupe 1 → review ready 1 → publish `realPublish off` 跳过。catalog/queue/tasks 已清空，crawl-state 已恢复。
 - 整轮抓取发现（2026-12-04）：默认调度抓取会从当前页一直翻到站点结束，真实站点翻 7 页以上、每页 60 秒，手动整轮请求会断开。已改为每站每轮最多 1 页，剩余页下一轮继续；加 scheduler-crawl 检查。
 - 保留清理真实验收（2026-12-04）：把 152 字节测试种加进 qB，建 8 天前 done 任务，跑真实 `runCleanup`；qB 种删除、本地 `.torrent` 删除；两个 qB 时日志按 hash 记 1 个。测试任务和 `torrentRetentionAt` 已清掉。

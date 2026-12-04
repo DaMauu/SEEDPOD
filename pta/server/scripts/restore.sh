@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 恢复 SEEDPOD 数据：只覆盖备份里存在的文件，保留日志和其他运行文件。
-# 用法：bash pta/scripts/restore.sh <backup.tar.gz> [数据目录]
+# 用法：bash pta/server/scripts/restore.sh <backup.tar.gz> [数据目录]
 # 目标已有 seedpod.db 时默认拒绝；确认覆盖用 FORCE=1。
 set -euo pipefail
 BACKUP="${1:?用法: restore.sh <backup.tar.gz> [data-dir]}"

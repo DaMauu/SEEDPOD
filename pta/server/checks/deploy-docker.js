@@ -26,6 +26,7 @@ check('Dockerfile 多阶段、非 root、数据卷和健康检查', function () 
   need(/npm ci --omit=dev/.test(s), '运行阶段没装生产依赖');
   need(/COPY pta\/server/.test(s), '没复制 server');
   need(/COPY --from=build .*pta\/web\/dist/.test(s), '没复制构建产物');
+  need(/COPY --from=build .*pta\/web\/shared/.test(s), '没复制 web/shared（rule-registry）');
   need(/VOLUME \["\/data"\]/.test(s), '缺少数据卷');
   need(/HEALTHCHECK/.test(s), '缺少健康检查');
   need(!/COPY .*\bdata\b/.test(s), '镜像不该复制 data');
@@ -41,9 +42,15 @@ check('compose 挂载 /data、限制本机端口、配置账号环境', function
   const s = read('docker-compose.yml');
   need(/\.\/data:\/data/.test(s), '没有挂载 data');
   need(/PTA_DATA: \/data/.test(s), '没有 PTA_DATA');
-  need(/PTA_USER:/.test(s) && /PTA_PASS:/.test(s), '缺少面板账号环境');
+  need(/PANEL_USER:/.test(s) && /PANEL_PASS:/.test(s), '缺少 PANEL_USER/PANEL_PASS（文档用的账号变量）');
+  need(/PTA_USER:/.test(s) && /PTA_PASS:/.test(s), '缺少旧 PTA_USER/PTA_PASS 兼容');
   need(/127\.0\.0\.1.*8080/.test(s), '默认没限制本机端口');
   need(/restart: unless-stopped/.test(s), '缺少 restart 策略');
+});
+
+check('.dockerignore 不排除前端源码', function () {
+  const s = read('.dockerignore');
+  need(!/^pta\/web$/m.test(s), '.dockerignore 仍排除 pta/web，Dockerfile 的 COPY pta/web 会失败');
 });
 
 check('entrypoint 先修属主再降权', function () {

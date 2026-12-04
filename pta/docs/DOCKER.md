@@ -73,16 +73,16 @@ curl -s http://127.0.0.1:8080/api/health
 
 ```bash
 # 备份（可先 docker compose stop，热备也安全）
-bash pta/scripts/backup.sh ./data ./seedpod-backup-$(date +%Y%m%d-%H%M%S).tar.gz
+bash pta/server/scripts/backup.sh ./data ./seedpod-backup-$(date +%Y%m%d-%H%M%S).tar.gz
 
 # 恢复：先停容器；目标已有 seedpod.db 时默认拒绝，确认覆盖加 FORCE=1
 docker compose stop
-FORCE=1 bash pta/scripts/restore.sh ./seedpod-backup-YYYYmmdd-HHMMSS.tar.gz ./data
+FORCE=1 bash pta/server/scripts/restore.sh ./seedpod-backup-YYYYmmdd-HHMMSS.tar.gz ./data
 docker compose up -d
 curl -s http://127.0.0.1:8080/api/health
 ```
 
-- 备份包含 `seedpod.db`、`.secret`、`site-defs/`、`site-pack.json`、`library.json` 等；不包含日志和旧备份。
+- 备份包含 `seedpod.db`、`.secret`、`setting.env`、`sites.json`、`site-urls.json`、`presets.json`、`cookies.json`、`library.json`、`site-status.json` 等当前运行文件；不包含日志、旧备份和 `data/torrents` 缓存。
 - SQLite 用 `VACUUM INTO` 做一致性快照，避免 WAL 未合并导致丢数据；没有 `node:sqlite` 时回退 `db + WAL + SHM` 一起备份。
 - 恢复会先清掉旧 `seedpod.db-wal` / `seedpod.db-shm`，避免新旧状态拼在一起。
 - 如果用了外部 `SECRET_FILE`，那份密钥要单独备份。

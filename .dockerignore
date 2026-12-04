@@ -10,7 +10,6 @@ pta/data
 pta/docs
 pta/fixtures
 pta/scripts
-pta/web
 pta/data/site-arch.local.csv
 docs
 scripts

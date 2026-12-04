@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 备份 SEEDPOD 数据：SQLite 一致性快照、密钥、私有站点配置；不含日志和旧备份。
-# 用法：bash pta/scripts/backup.sh [数据目录] [输出文件]
+# 用法：bash pta/server/scripts/backup.sh [数据目录] [输出文件]
 set -euo pipefail
 DATA="${PTA_DATA:-${1:-data}}"
 OUT="${2:-seedpod-backup-$(date +%Y%m%d-%H%M%S).tar.gz}"
