@@ -23,6 +23,7 @@
 - HR 模拟验收（2026-12-04）：不下载真实 HR 种，用模拟 qB 统计验证 1 小时 HR：3599 秒不达标、3600 秒达标；30 分钟保持 `hr`，60 分钟转 `done`。1 小时只存在检查夹具，生产仍按源站解析的 minHours/minRatio。
 - HR 探测（2026-12-04）：按单站 5 次预算，1 次列表 + 4 条近期详情（`917944`、`917507`、`917513`、`917508`）均未发现 HR，列表 tags 也没有 HR。按规则停手，没有继续翻页或换账号。源站 HR 真实长跑仍缺一条 HR 种；需要指定候选或允许后续再探测。catalog/queue/tasks 已清空，flow 恢复电影/剧集 + 原盘，`realPublish=false`。
 - 调度配置（2026-12-04）：调度保持 `on=false`（不擅自无人值守），间隔改回 60 分钟；`test.pterclub.net` 停用为抓取来源，但仍保留为目标站；启用来源只剩 `52pt.site`、`pterclub.net`。
+- Docker 0.7.860 最终验收（2026-12-04）：额外测试机重建含多目标/非视频代码的镜像成功；health 200、登录成功、`/api/dev` 版本 0.7.860；测试容器/镜像/数据已清理，临时 SSH key 已删除。
 - 非视频真实验收（2026-12-04）：电子书 313KB / 12 做种 → 猫测试站 id `2731` → 回查 → 辅种 → 任务 `done`；目标 `type=408 / source_sel=15（Other）`，队列/published/catalog 正常。已删除目标种、qB 源种/目标种和本地记录，flow 恢复。task-publish 补电子书任务链检查。
 - 仓库模板（2026-12-04）：`.github` issue/PR 模板加入面板模块、Node/部署环境、`run.sh` 自查；根 README 已有面板导航。
 - 多目标任务引擎（2026-12-04）：一个队列条目一个 PublishTask，`targetHosts` 覆盖 `targetSite` + `targets`；终审检查全部目标，上传/回查/辅种/落账全部执行；任务面板显示多目标。检查 task-factory 6/6、task-publish 15/15、review-branches 8/8。
