@@ -608,5 +608,6 @@ onUnmounted(() => {
   .dl-meta > span { white-space: nowrap; }
   .dl-row > span:nth-child(3) { margin-left: auto; }
   .dl-row .dl-ops { flex: 1 1 100%; }
+  .mark-btn { min-height: 36px; padding: 6px 12px; font-size: 12px; }
 }
 </style>

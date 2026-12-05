@@ -43,7 +43,7 @@ function seedDb() {
   for (let i = 1; i <= 305; i++) {
     const host = 'site-' + String(i).padStart(3, '0') + '.example'
     const title = i === 1 ? '这是一个比较长的站点名称示例' : '测试站点 ' + String(i).padStart(3, '0')
-    ins.run(host, JSON.stringify({ url: 'https://' + host + '/index.php', arch: i % 3 === 0 ? 'UNIT3D' : (i % 3 === 1 ? 'NP' : 'GZ'), title, base: true }), now)
+    ins.run(host, JSON.stringify({ meta: { name: title, nameZh: title, engine: i % 3 === 0 ? 'unit3d' : (i % 3 === 1 ? 'nexusphp' : 'gazelle') }, search: { cats: { movie: ['401'] } }, publish: {}, settings: {} }), now)
   }
   const log = db.prepare('INSERT INTO logs(ts, level, src, msg) VALUES(?, ?, ?, ?)')
   const logs = [
@@ -247,6 +247,36 @@ async function run() {
       need(where + '-pagescroll', r.footBottom !== null && r.footBottom <= r.innerH + 4, '仓库滚到底后分页栏还不在视口内：' + JSON.stringify(r))
     }
 
+    /* 上传字段编辑器只在“识别过上传表单”的站点出现（后端识别要联网，检查不发真实请求），
+       所以直接读构建后的 CSS 文本：删除按钮在桌面上 ≥22px，窄屏触控 ≥36px。 */
+    const checkUploadField = async (where, width) => {
+      const css = await page.evaluate(async () => {
+        const href = [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.getAttribute('href') || '').find(h => h)
+        if (!href) return ''
+        const r = await fetch(href, { cache: 'no-store' })
+        return r.ok ? r.text() : ''
+      })
+      /* 用出现位置判断规则在哪个媒体块里：先找最近的 @media 起点，再和块尾比较 */
+      const hits = []
+      for (let i = css.indexOf('.upload-del'); i >= 0; i = css.indexOf('.upload-del', i + 1)) {
+        const open = css.indexOf('{', i)
+        const close = css.indexOf('}', open)
+        if (open < 0 || close < 0) continue
+        const body = css.slice(i, close + 1)
+        if (!/^\.upload-del(\[|\s*\{|\s*,)/.test(body)) continue
+        const at = css.lastIndexOf('@media', i)
+        const prevClose = css.lastIndexOf('}', i)
+        const head = at > prevClose ? css.slice(at, css.indexOf('{', at)) : ''
+        const w = /max-width:\s*(\d+)px/.exec(head)
+        hits.push({ media: head.replace(/@media\s*/, '').slice(0, 24), cap: w ? Number(w[1]) : null, body: body })
+      }
+      const narrow = hits.filter(h => h.cap !== null && h.cap >= width)
+      if (width <= 600) {
+        const ws = narrow.map(h => parseFloat((/(?:min-)?width:\s*(\d+(?:\.\d+)?)px/.exec(h.body) || [])[1]) || 0)
+        need(where, ws.length > 0 && Math.max.apply(null, ws) >= 36, '上传字段删除按钮窄屏触控宽度不足：' + JSON.stringify(hits.map(h => h.media + ':' + h.body.slice(0, 40))))
+      }
+    }
+
     const checkSources = async (where) => {
       const r = await page.evaluate(() => {
         const body = document.querySelector('#dl-body')
@@ -266,6 +296,13 @@ async function run() {
       }
       need(where, r.ops && r.ops.right <= r.iw + 1, '送审/归档操作区超出视口')
       need(where, r.bar && r.bar.right <= r.iw + 1, '筛选栏超出视口')
+      if (r.iw <= 600) {
+        const mark = await page.evaluate(() => {
+          const b = [...document.querySelectorAll('#dl-body .mark-btn')].find(x => x.getBoundingClientRect().width > 0)
+          return b ? Math.round(b.getBoundingClientRect().height) : null
+        })
+        need(where + '-tap', mark === null || mark >= 36, '仓库标记按钮触控高度不足：' + mark)
+      }
     }
 
     const clickQueueTab = async (label) => {
@@ -302,6 +339,15 @@ async function run() {
         need(where, r.title && r.title.h <= 32, '待审核标题被挤成多行')
         need(where, r.grid && r.grid.right <= r.iw + 1, '待审核卡片超出视口')
       }
+    }
+
+    /* 窄屏触控高度：小按钮抬到 36px 才点得准；查不到元素就跳过 */
+    const checkTapHeight = async (where, selector) => {
+      const h = await page.evaluate(sel => {
+        const b = [...document.querySelectorAll(sel)].find(x => x.getBoundingClientRect().width > 0)
+        return b ? Math.round(b.getBoundingClientRect().height) : null
+      }, selector)
+      need(where, h === null || h >= 36, selector + ' 触控高度不足：' + h)
     }
 
     const checkLogs = async (where) => {
@@ -490,17 +536,26 @@ async function run() {
         await measureBase(view, width)
         if (view === 'dashboard') await checkDashboard(where)
         if (view === 'sites') await checkSites(where)
+        if (view === 'sites' && (width === 390 || width === 1280)) await checkUploadField('sites@' + width + '-upload', width)
         if (view === 'sources') await checkSources(where)
         if (view === 'sources' && width === 1280) await checkPageScroll(where)
         if (view === 'logs') await checkLogs(where)
         if (view === 'settings') await checkSettings(where)
         if (view === 'changelog') await checkChangelog(where)
-        if (view === 'crawl') await checkCrawl(where)
+        if (view === 'crawl') {
+          await checkCrawl(where)
+          if (width <= 600) await checkTapHeight(where, '[data-view="crawl"] .task-ops .mini')
+        }
         if (view === 'queue') {
           await clickQueueTab('已通过')
           await checkQueue(where + '-empty', true)
           await clickQueueTab('全部')
           await checkQueue(where + '-full', false)
+          if (width <= 600) {
+            await clickQueueTab('失败')
+            await checkTapHeight(where, '[data-view="queue"] .qf-replay')
+            await clickQueueTab('全部')
+          }
         }
         ok(where, '布局检查完成')
       }

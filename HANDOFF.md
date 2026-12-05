@@ -3314,6 +3314,8 @@ node pta/scripts/audit-quality.js --project pta --fail
 
 ## 现在是什么状态
 
+- 版本 0.7.890（2026-12-05）：手机端（≤600px）仓库标记、失败重排、任务面板、上传字段删除四处按钮抬到 36px；responsive-layout 加触控高度与上传删除按钮 CSS 断言；站点页种子改成 `meta` + `search` 结构。
+- 上传字段编辑器只有「识别过上传表单」的站点才渲染，而后端识别要联网，所以这条检查读构建 CSS 而不是点真实站点。
 - 前端：`pta/web-src` 是 Vite + Vue 3 SFC，七个页面（dashboard/sites/crawl/queue/sources/logs/settings）+ 登录页；构建产物在 `pta/web/dist`。
 - 后端：`pta/server/app-fastify.js`（Fastify + SQLite），数据目录由 `PTA_DATA` / `DEPLOY_DIR` 指定，systemd 服务 `seedpod` 监听 8080。
 - 运行时站点数据是四个 JSON：`data/sites.json`（定义 + settings）、`data/site-urls.json`（Base64 网址）、`data/presets.json`（全局类型/站点字段模板）、`data/cookies.json`（AES-GCM 密文）；SQLite 只存词条、队列、日志、配置等。

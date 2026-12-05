@@ -5,7 +5,13 @@
       <span class="sd-cookie-res">{{ open ? '字段名和模板可改' : '' }}</span>
     </div>
     <template v-if="open">
-      <div v-for="(f, i) in fields" :key="'ue' + i" class="upload-edit-row">
+      <!-- 字段全空时显示一行占位：布局和触控都能验，不会存进配置 -->
+      <div v-if="!fields.length" class="upload-edit-row is-empty">
+        <input class="input" disabled placeholder="暂无字段">
+        <input class="input" disabled placeholder="点添加字段">
+        <button class="btn ghost slim upload-del" type="button" disabled title="删除字段">×</button>
+      </div>
+      <div v-for="(f, i) in fields" :key="'ue' + i" class="upload-edit-row" :data-ue-row="i">
         <input v-model="f.name" class="input" placeholder="字段名">
         <input v-model="f.template" class="input" placeholder="{title}">
         <button class="btn ghost slim upload-del" type="button" title="删除字段" @click="remove(i)">×</button>
@@ -78,6 +84,13 @@ watch([fields, fileField], emitChange, { deep: true })
 .upload-edit-bar { margin: 6px 0 2px; }
 .upload-edit-row { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr) 24px; gap: 4px; align-items: center; padding: 2px 0; }
 .upload-edit-row .input { width: 100%; height: 24px; font-size: 10.5px; padding: 0 6px; border-radius: 7px; }
-.upload-del { width: 22px; height: 22px; padding: 0; line-height: 20px; font-size: 13px; }
+.upload-del { width: 22px; height: 22px; min-width: 22px; padding: 0; line-height: 20px; font-size: 13px; }
+.upload-edit-row.is-empty .input { color: var(--muted-2); }
 .upload-file-row .input { width: 120px; height: 24px; font-size: 10.5px; padding: 0 6px; }
+@media (max-width: 600px) {
+  /* 窄屏触控：删除按钮和输入框都抬到 36px */
+  .upload-del { width: 36px; height: 36px; min-width: 36px; box-sizing: border-box; padding: 0; line-height: 34px; font-size: 16px; }
+  .upload-edit-row .input, .upload-file-row .input { height: 36px; font-size: 12px; }
+  .upload-edit-row { grid-template-columns: minmax(0, .95fr) minmax(0, 1.15fr) 36px; }
+}
 </style>
