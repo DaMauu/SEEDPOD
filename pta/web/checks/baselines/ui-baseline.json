@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-05T03:45:40.180Z",
+  "at": "2026-12-05T04:04:32.928Z",
   "files": {
     "App.vue": "27ab0e3ac966fa10",
     "components/CrawlCard.vue": "9b855b3cf6814038",
@@ -12,7 +12,7 @@
     "components/ScreenDedupeCard.vue": "252b64d5b1dcd102",
     "components/SiteDetail.vue": "0ded50dbd3781cd2",
     "components/SiteMapModal.vue": "f40fcd6586728036",
-    "components/SitesList.vue": "5926bb7afd270f07",
+    "components/SitesList.vue": "5b59028458fc176e",
     "components/SitesModals.vue": "edb19f29bcccb0ff",
     "components/SitesStats.vue": "c414b8fa9052cfed",
     "components/SitesToolbar.vue": "244c88048a074386",

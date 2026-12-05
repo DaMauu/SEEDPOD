@@ -141,9 +141,9 @@ function go(n) {
 .arch-dot.oth { background: #64748b; }
 .arch-dot.unk { background: #c9cedb; }
 /* 站点名下只有一行：登录/搜索/发布/上传 + 架构，一律不换行 */
-.si-sub { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; margin-top: 2px; min-width: 0; overflow: hidden; }
-.si-sub .si-ready { display: flex; gap: 7px; margin-top: 0; line-height: 1; flex: 0 0 auto; }
-.si-sub > .si-arch-inline { flex: 0 0 auto; font-weight: 400; margin-left: auto; padding-left: 8px; }
+.si-sub { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; font-size: 9.5px; line-height: 1; margin-top: 2px; min-width: 0; overflow: hidden; }
+.si-sub .si-ready { display: flex; gap: 7px; margin-top: 0; line-height: 1; flex: 0 0 auto; font-size: 9.5px; }
+.si-sub > .si-arch-inline { flex: 0 0 auto; font-weight: 400; color: var(--muted-2); }
 .si-login { font-size: 11.5px; color: var(--muted); }
 .si-login.ok { color: var(--green); }
 .si-login.bad { color: var(--red); }
