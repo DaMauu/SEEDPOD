@@ -288,11 +288,9 @@ async function run() {
       })
       need(where, r.body && r.body.sw <= r.body.cw + 1, '仓库横向溢出')
       if (r.iw <= 900) {
-        /* 手记端取消内层滚动：面板高度随内容，不出现滚到一半的嵌套滚动 */
-        need(where + '-scroll', r.panel && (r.panel.oy === 'visible' || r.panel.sh <= r.panel.ch + 2), '仓库窄屏还在内层滚动：' + JSON.stringify({ oy: r.panel && r.panel.oy, sh: r.panel && r.panel.sh, ch: r.panel && r.panel.ch }))
-        /* 窄屏整页滚动：可以有一屏高的上限，但不能多套嵌套滚动；列表本体不能锁成半屏 */
-        const cut = r.body && r.body.sh > 400 && r.body.ch + 2 < r.body.sh
-        need(where + '-scroll', !cut, '仓库窄屏列表被锁在半屏高：' + JSON.stringify({ oy: r.body && r.body.oy, sh: r.body && r.body.sh, ch: r.body && r.body.ch }))
+        /* 窄屏保留内层滚动：列表在面板里自己滚，筛选栏和分页一直留在眼前 */
+        need(where + '-scroll', r.body && r.body.oy === 'auto', '仓库窄屏列表没有内层滚动：' + JSON.stringify({ oy: r.body && r.body.oy }))
+        need(where + '-scroll', r.panel && r.panel.ch <= 640, '仓库窄屏面板没有高度上限：' + JSON.stringify({ ch: r.panel && r.panel.ch }))
       }
       need(where, r.ops && r.ops.right <= r.iw + 1, '送审/归档操作区超出视口')
       need(where, r.bar && r.bar.right <= r.iw + 1, '筛选栏超出视口')
@@ -328,7 +326,8 @@ async function run() {
       need(where, r.detail && r.detail.right <= r.iw + 1, '队列详情超出视口')
       if (r.iw <= 900) {
         need(where, r.list && r.detail && r.list.x === r.detail.x && Math.abs(r.list.w - r.detail.w) <= 1, '小屏队列列表/详情不同宽')
-        need(where + '-scroll', !r.items || r.items.oy === 'visible' || r.items.sh <= r.items.ch + 2, '审核窄屏列表还在内层滚动：' + JSON.stringify(r.items && { oy: r.items.oy, sh: r.items.sh, ch: r.items.ch }))
+        need(where + '-scroll', !r.items || r.items.oy === 'auto', '审核窄屏列表没有内层滚动：' + JSON.stringify(r.items && { oy: r.items.oy }))
+        need(where + '-scroll', !r.list || r.list.h <= 420, '审核窄屏列表没有高度上限：' + JSON.stringify(r.list && { h: r.list.h }))
       }
       if (r.item) {
         /* 列表行不能把页面撑到几千像素：行高了要自己滚，标题最多两行 */

@@ -3314,6 +3314,7 @@ node pta/scripts/audit-quality.js --project pta --fail
 
 ## 现在是什么状态
 
+- 版本 0.7.891（2026-12-06）· v0.7.891：按用户要求把审核、仓库手机端恢复成固定高度内层滚动（0.7.889 改成整页长条被否），容器问题仍用 0.7.889 的写法。
 - 版本 0.7.890（2026-12-05）：手机端（≤600px）仓库标记、失败重排、任务面板、上传字段删除四处按钮抬到 36px；responsive-layout 加触控高度与上传删除按钮 CSS 断言；站点页种子改成 `meta` + `search` 结构。
 - 上传字段编辑器只有「识别过上传表单」的站点才渲染，而后端识别要联网，所以这条检查读构建 CSS 而不是点真实站点。
 - 前端：`pta/web-src` 是 Vite + Vue 3 SFC，七个页面（dashboard/sites/crawl/queue/sources/logs/settings）+ 登录页；构建产物在 `pta/web/dist`。

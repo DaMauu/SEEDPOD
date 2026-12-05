@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-05T13:44:29.899Z",
+  "at": "2026-12-05T16:06:54.964Z",
   "files": {
     "App.vue": "5c7e7f2217a7018d",
     "components/CrawlCard.vue": "9b855b3cf6814038",
@@ -37,9 +37,9 @@
     "views/Dashboard.vue": "86b8a734524621b4",
     "views/Logs.vue": "5fcd3b2d1717075d",
     "views/Nodes.vue": "0bd0ea59751dd38b",
-    "views/Queue.vue": "8add4e45aba9980a",
+    "views/Queue.vue": "71d84e6d2552e909",
     "views/Settings.vue": "e25f48ddf702f987",
     "views/Sites.vue": "be3df9c132b3ef56",
-    "views/Sources.vue": "e4b86785ce65d57f"
+    "views/Sources.vue": "3e6e0e1477436404"
   }
 }

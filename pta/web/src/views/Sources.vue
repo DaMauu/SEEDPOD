@@ -586,9 +586,9 @@ onUnmounted(() => {
 .dl-head { height: 34px; }
 .dl-row { min-height: 44px; font-size: 12px; }
 .dl-wrap { height: auto; flex: 0 0 auto; width: 100%; }
-/* 窄屏整页滚动：面板不锁高度，列表也不再自己滚 */
-.dl-panel { flex: 0 0 auto; height: auto; max-height: none; }
-#dl-body { overflow: visible; }
+/* 窄屏面板给个高度上限，列表在面板里自己滚，筛选栏和分页一直留在眼前 */
+.dl-panel { flex: 0 0 auto; height: auto; max-height: 620px; }
+#dl-body { overflow-y: auto; }
 
 @media (max-width: 600px) {
 .dl-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
