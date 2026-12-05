@@ -4,34 +4,22 @@
 .t-main { font-weight: 500; color: var(--ink); font-size: 13.5px; }
 .t-sub { font-size: 11.5px; color: var(--muted-2); margin-top: 3px; }
 /* right-side floating rail on wide screens */
-@media (min-width: 1320px) {
-}
-@media (min-width: 1320px) {
-}
+
 /* give the right rail breathing room */
-@media (min-width: 1320px) { }
-@media (min-width: 1320px) {
-}
+
 /* more breathing room from the browser edge */
 /* top row two columns, bottom three */
-@media (min-width: 1320px) {
-}
+
 /* restore full content width, compact rail */
-@media (min-width: 1320px) {
-}
 
 .live { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; color: var(--green); margin-left: 8px; }
 .live i { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 1.6s infinite; }
 @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
 /* icon rail */
 .dock-item svg { width: 17px; height: 17px; flex: 0 0 17px; }
-@media (min-width: 1320px) {
-}
-@media (min-width: 1320px) { }
-@media (min-width: 1320px) { }
+
 /* topbar menu */
-@media (min-width: 1320px) { }
-@media (min-width: 1320px) { }
+
 /* rail 80px from browser edge */
 /* nav lives in the top-right menu */
 /* restore side rail, nav also in menu */
@@ -40,8 +28,6 @@
   .dock-label { display: none; }
 }
 /* dock hugs the card right edge (constant ~16px gap), never nearer than 80px to the window edge */
-@media (min-width: 1320px) {
-}
 
 /* no-reload views */
 .view[hidden] { display: none !important; }
@@ -49,7 +35,7 @@
 @keyframes viewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .view.active { animation: none; } }
 /* dock a touch further right */
-@media (min-width: 1320px) { }
+
 .pills-row { display: flex; align-items: center; gap: 14px; }
 @media (min-width: 1320px) { .dock { align-items: stretch; gap: 3px; border-radius: 20px; padding: 6px;
     left: auto; top: 50%; bottom: auto;
@@ -61,7 +47,5 @@
 @media (max-width: 1319px) { .view { padding-bottom: 64px; } }
 @media (min-width: 1320px) { .main { padding-bottom: 36px; } }
 
-
 /* 页脚贴底：内容短时不被吊在中间；底部横条区间给它留高度 */
-@media (min-width: 901px) and (max-width: 1099px) {
-}
+

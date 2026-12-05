@@ -55,8 +55,6 @@ defineEmits(['maps', 'save', 'change'])
 .flow-group :deep(.set-field .cat-row), .flow-group :deep(.set-field .pick-row) { justify-content: flex-start; }
 .flow-group :deep(.set-fields) {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 18px}
 .flow-group :deep(.set-field) {display:block;padding:5px 0;border-bottom:0;min-width:0}
-.flow-group :deep(.set-field .lbl) {margin-bottom:3px}
-.flow-group :deep(.set-field .lbl span) {font-size:12.5px;line-height:1.35}
 .flow-group :deep(.set-field .ctl), .flow-group :deep(.set-field .ctl > .input), .flow-group :deep(.set-field .ctl > .select) {width:100%}
 .flow-group {padding:7px 12px 6px;margin:0 0 7px}
 .flow-group :deep(.set-fields) {gap:0 12px}
@@ -129,7 +127,6 @@ defineEmits(['maps', 'save', 'change'])
   margin: 0 0 8px; padding: 0;
   font-size: 13px; font-weight: 650; color: var(--ink); letter-spacing: -.01em;
 }
-.pub-card .flow-group .set-fields { display: flex; flex-direction: column; gap: 6px; padding-left: 0; }
 .pub-card .flow-group .set-fields .set-field.pair {
   display: flex !important; flex-direction: column !important; align-items: stretch;
   gap: 6px; padding: 0;
@@ -137,14 +134,10 @@ defineEmits(['maps', 'save', 'change'])
 .pub-card .flow-group .set-fields .set-field.pair .pair-item {
   width: 100% !important; flex: 1 1 auto !important; justify-content: space-between; gap: 6px;
 }
-.pub-card .flow-group .set-fields .set-field.pair .pair-item .pair-lbl { white-space: normal; }
 .pub-card .flow-group .set-fields .set-field.pair .pair-item.target { flex-direction: column; align-items: stretch; }
-.pub-card .flow-group .set-fields .set-field.pair .pair-item.target .ctl { width: 100%; }
 .pub-card .flow-group .set-fields .set-field.pair .pair-item.target .target-pick { width: 100%; }
 .pub-card .flow-group .set-fields .set-field.pair .pair-item.target .target-pick .tp-info { flex-wrap: wrap; }
 .pub-card .flow-group .set-fields .set-field.pair .pair-item.grow { flex-direction: column; align-items: stretch; min-width: 0; }
-.pub-card .flow-group .set-fields .set-field.pair .pair-item.grow .ctl { width: 100%; }
-.pub-card .flow-group .set-fields .set-field.pair .pair-item.grow .ctl > .input { width: 100%; max-width: none; }
 @media (max-width: 1200px) {
 .pub-card.pub-card .drawer-body { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 16px 18px; }
 .pub-card .flow-group { border-right: 0; border-bottom: 1px solid #f2f4f7; padding: 0 0 10px; }

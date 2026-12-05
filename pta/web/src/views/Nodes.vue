@@ -107,7 +107,7 @@ const nodes = ref([])
 const modalOpen = ref(false)
 const editing = ref('')
 const form = reactive({ kind: 'qb', name: '', url: '', user: '', pass: '', disableAuth: false, watchPath: '' })
-const busy = reactive({ saveDownloader: false, test: false, cats: false })
+const busy = reactive({ save: false, test: false, cats: false })
 let catsSeq = 0
 const testResult = ref('')
 const passBroken = ref(false)
@@ -332,9 +332,6 @@ onUnmounted(() => {
 @media (max-width: 760px) {
 .nodes-grid { grid-template-columns: 1fr; }
 }
-.nodes-inner { padding: 16px 20px 20px; }
-.nodes-inner .nodes-sum { margin-bottom: 14px; }
-.nodes-inner .nodes-grid { gap: 12px; }
 .nodes-inner { padding: 14px 20px 18px; }
 .nodes-inner .nodes-sum { display: flex; gap: 10px; background: none; border-radius: 0; margin-bottom: 12px; }
 .nodes-inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -374,7 +371,6 @@ onUnmounted(() => {
 .drawer .drawer-body-flush { padding: 0 22px 10px; }
 .nodes-inner { border-top: 0; }
 .nodes-inner .nodes-grid { background: transparent; border: 0; border-radius: 0; }
-.node-row { padding: 9px 2px; }
 .drawer .drawer-body-flush { padding-bottom: 8px; }
 .nodes-inner { padding-left: 0; padding-right: 0; }
 .node-row {
