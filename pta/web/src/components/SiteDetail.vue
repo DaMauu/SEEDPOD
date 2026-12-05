@@ -242,7 +242,7 @@ const archOptions = [
 /* 分类 key/中文名来自全局预设，站点只保存 key 和 ID */
 const s = computed(function () { return props.site || {} })
 const host = computed(function () { return (props.site && props.site.name) || '' })
-const detail = reactive({ def: null, preset: null, catalog: null, items: [] })
+const detail = reactive({ def: null, preset: null })
 const form = reactive({ url: '', cookie: '', override: false, ovInterval: '', ovDetail: false, priority: 'normal' })
 const defText = ref('')
 const defReady = ref(true)
@@ -435,12 +435,6 @@ function paramTxt() {
   if (!mode && !param) return Object.keys(catGroups.value).length ? 'cat（按分类 id 筛）' : '—'
   return (mode || '—') + (param ? ' · ' + param : '')
 }
-function catalogTxt() {
-  const c = detail.catalog
-  if (!c || !c.total) return '这个站还没有词条'
-  const b = c.byStatus || {}
-  return '共 ' + c.total + ' 条 · 待筛选 ' + (b.new || 0) + ' · 已送审 ' + (b.selected || 0) + ' · 已发 ' + (b.published || 0)
-}
 function sampleTxt(site) {
   const d = detail.def
   if (!d) return site.def ? (site.def.groups || 0) + ' 组分类' : '还没采样'
@@ -482,8 +476,6 @@ async function loadDetail(target) {
   form.cookie = ''
   detail.def = null
   detail.preset = null
-  detail.catalog = null
-  detail.items = []
   presetPreview.value = null
   try {
     const rs = await Promise.all([
@@ -491,11 +483,10 @@ async function loadDetail(target) {
         return r.json().catch(function () { return null }).then(function (body) { return { status: r.status, body: body } })
       }).catch(function () { return { status: 0, body: null } }),
       fetch('/api/sites/' + encodeURIComponent(h) + '/search', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null }),
-      fetch('/api/catalog?site=' + encodeURIComponent(h) + '&limit=6', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null }),
       fetch('/api/credentials/' + encodeURIComponent(h), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null }).catch(function () { return null })
     ])
     if (host.value !== h) return
-    const dj = rs[0], pj = rs[1], cj = rs[2], ckj = rs[3]
+    const dj = rs[0], pj = rs[1], ckj = rs[2]
     if (ckj && ckj.ok && ckj.data) form.cookie = ckj.data.hasCookie ? String(ckj.data.cookie || '') : ''
     defReady.value = false
     if (dj && dj.body && dj.body.ok && dj.body.data) {
@@ -509,10 +500,6 @@ async function loadDetail(target) {
       defText.value = ''
     }
     if (pj && pj.ok) detail.preset = (pj.data && pj.data.preset) || null
-    if (cj && cj.ok) {
-      detail.catalog = { total: cj.data.total || 0, byStatus: cj.data.byStatus || {} }
-      detail.items = cj.data.items || []
-    }
   } catch (e) { reportError('SiteDetail', e) }
 }
 async function patchConfig(patch) {

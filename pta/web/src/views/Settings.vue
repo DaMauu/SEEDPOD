@@ -123,7 +123,6 @@ import { reportError } from '../utils/errors'
 import { toast, confirmBox, loggedIn, viewVisible } from '../utils/ui'
 
 const version = ref('读取中…')
-const user = ref('读取中…')
 const account = reactive({ user: '', current: '', next: '', confirm: '', saving: false, msg: '' })
 const notify = reactive({ telegram: false, webhook: false, source: '', chat: '', token: '', events: 'error', settingFile: 'setting.env', saving: false, testing: false, testMsg: '' })
 const keyState = reactive({ ok: null, source: '', reason: '', path: '' })
@@ -142,19 +141,18 @@ const keyText = computed(() => {
 async function loadSettings() {
   if (loaded || !loggedIn()) return
   try {
-    const [h, s, nt, dv, ac] = await Promise.all([
+    const [h, nt, dv, ac] = await Promise.all([
       fetch('/api/health', { credentials: 'same-origin' }).then(r => r.json()).catch(() => null),
-      fetch('/api/session', { credentials: 'same-origin' }).then(r => r.json()).catch(() => null),
       fetch('/api/notify', { credentials: 'same-origin' }).then(r => r.json()).catch(() => null),
       fetch('/api/dev', { credentials: 'same-origin' }).then(r => r.json()).catch(() => null),
       fetch('/api/account', { credentials: 'same-origin' }).then(r => r.json()).catch(() => null)
     ])
     if (h && h.ok) version.value = 'v' + h.data.version
-    if (s && s.ok) user.value = s.data.user || '—'
-    if (ac && ac.ok) { account.user = ac.data.user || ''; if (!user.value || user.value === '读取中…') user.value = account.user }
+    if (ac && ac.ok) account.user = ac.data.user || ''
     if (nt && nt.ok) applyNotify(nt.data)
     if (dv && dv.ok && dv.data) { if (dv.data.crypto) Object.assign(keyState, dv.data.crypto); if (dv.data.paths) Object.assign(paths, dv.data.paths) }
-    loaded = !!(h && h.ok || s && s.ok || nt && nt.ok || dv && dv.ok)
+    loaded = !!(h && h.ok || nt && nt.ok || dv && dv.ok)
+    if (loaded && timer) { clearInterval(timer); timer = null }
   } catch (e) { reportError('Settings', e); loaded = false }
 }
 async function saveAccount() {
@@ -170,7 +168,6 @@ async function saveAccount() {
       body: JSON.stringify({ user: account.user, currentPass: account.current, newPass: account.next })
     })).json()
     if (j && j.ok) {
-      user.value = j.data.user || account.user
       account.user = j.data.user || account.user
       account.current = ''
       account.next = ''
@@ -260,7 +257,7 @@ function logout() {
   })
 }
 function clearCache() {
-  confirmBox('清空本地缓存', '会清掉浏览器里存的站点设置、流程设置和分类映射，服务器数据不动。确定？', () => {
+  confirmBox('清空本地缓存', '只清浏览器里记住的当前站点和目标站，服务器数据不动。确定？', () => {
     try { localStorage.clear() } catch (e) { reportError('Settings', e) }
     toast('本地缓存已清空，正在刷新')
     setTimeout(() => location.reload(), 700)

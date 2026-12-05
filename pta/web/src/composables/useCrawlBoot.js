@@ -11,16 +11,16 @@ export function useCrawlBoot(opts) {
 
   let booted = false
   let loading = false
+  let sitesLoaded = false
   async function ensureCrawlPage() {
     if (!viewVisible('crawl') || !loggedIn() || loading) return
-    if (sites.value.length && gates.loaded) {
+    if (sitesLoaded && gates.loaded) {
       if (!booted) { loadFlow(); booted = true }
       return
     }
     loading = true
     try {
-      if (!sites.value.length) await loadSites()
-      if (!sites.value.length) return
+      if (!sitesLoaded) { await loadSites(); sitesLoaded = true }
       if (!gates.loaded) await loadGates()
       if (!booted) { loadFlow(); booted = true }
     } finally { loading = false }

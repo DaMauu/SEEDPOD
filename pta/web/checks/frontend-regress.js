@@ -485,6 +485,7 @@ function seedDb() {
     });
 
     await require('./frontend-regress/polling')({ browser: browser, BASE: BASE, check: check, need: need });
+    await require('./frontend-regress/site-detail-requests')({ browser: browser, BASE: BASE, check: check, need: need });
 
     await check('直达设置页登录后数据能加载', async function () {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });

@@ -74,6 +74,7 @@ async function loadLogs() {
       rows.value = (j.data || []).map(x => ({ id: x.id, t: localTime(x.ts) || x.t, lvl: x.lvl, tag: x.tag, msg: x.msg }))
       lastId.value = rows.value.length ? rows.value[rows.value.length - 1].id : 0
       loaded = true
+      if (timer) { clearInterval(timer); timer = null }
       scrollDown()
       connect()
     }
