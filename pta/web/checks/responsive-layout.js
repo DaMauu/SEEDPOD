@@ -36,7 +36,8 @@ async function waitUp() {
 function seedDb() {
   const db = new DatabaseSync(path.join(DATA, 'seedpod.db'))
   db.exec(`CREATE TABLE IF NOT EXISTS sites (host TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at TEXT);
-    CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, level TEXT, src TEXT, msg TEXT);`)
+    CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, level TEXT, src TEXT, msg TEXT);
+    CREATE TABLE IF NOT EXISTS catalog (id TEXT PRIMARY KEY, site TEXT, site_id TEXT, infohash TEXT, title TEXT, status TEXT, data TEXT NOT NULL, created_at TEXT, updated_at TEXT);`)
   const now = new Date().toISOString()
   const ins = db.prepare('INSERT OR REPLACE INTO sites(host, data, updated_at) VALUES(?, ?, ?)')
   for (let i = 1; i <= 305; i++) {
@@ -54,6 +55,12 @@ function seedDb() {
     ['error', '发布', '真发布默认关闭，未发送请求']
   ]
   logs.forEach(function (x, i) { log.run(new Date(Date.now() - i * 60000).toISOString(), x[0], x[1], x[2]) })
+  const cat = db.prepare('INSERT OR REPLACE INTO catalog(id, site, site_id, infohash, title, status, data, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)')
+  for (let i = 1; i <= 30; i++) {
+    const id = 'layout_cat_' + i
+    cat.run(id, 'site-001.example', String(i), '', '仓库行 ' + i + ' 2024 2160p UHD Blu-ray', 'new',
+      JSON.stringify({ id: id, site: 'site-001.example', siteId: String(i), title: '仓库行 ' + i + ' 2024 2160p UHD Blu-ray', status: 'new', version: '2160p', size: '61.8 GB', addedAt: Date.now() - i * 60000 }), now, now)
+  }
   db.close()
 
   fs.writeFileSync(path.join(DATA, 'site-status.json'), JSON.stringify({
@@ -212,15 +219,51 @@ async function run() {
       await page.waitForTimeout(150)
     }
 
+    /* 整页必须真能滚：仓库页列表最长，刷新后从顶部滚到底部必须落到最后一行附近 */
+    const checkPageScroll = async (where) => {
+      await page.evaluate(() => { location.hash = '#sources' })
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.waitForTimeout(2000)
+      const r = await page.evaluate(async () => {
+        window.scrollTo(0, 0)
+        await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)))
+        const el = document.querySelector('[data-view="sources"]')
+        const html = document.documentElement
+        const maxTop = Math.max(0, html.scrollHeight - innerHeight)
+        window.scrollTo(0, maxTop)
+        await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)))
+        const lands = Math.round(window.scrollY)
+        const rows = document.querySelectorAll('#dl-body .dl-row').length
+        const foot = document.querySelector('.dl-foot')
+        const footBottom = foot ? Math.round(foot.getBoundingClientRect().bottom) : null
+        window.scrollTo(0, 0)
+        return { tall: el ? el.scrollHeight : 0, maxTop, lands, rows, innerH: innerHeight, htmlH: html.scrollHeight, footBottom }
+      })
+      /* 只有列表够长才要求整页滚：短列表本来就不该把页面撑长 */
+      if (r.rows < 20) return
+      need(where + '-pagescroll', r.maxTop > 0, '仓库长列表没有把页面撑高：' + JSON.stringify(r))
+      if (r.maxTop <= 0) return
+      need(where + '-pagescroll', Math.abs(r.lands - r.maxTop) <= 4, '仓库整页滚不到底部：' + JSON.stringify(r))
+      need(where + '-pagescroll', r.footBottom !== null && r.footBottom <= r.innerH + 4, '仓库滚到底后分页栏还不在视口内：' + JSON.stringify(r))
+    }
+
     const checkSources = async (where) => {
       const r = await page.evaluate(() => {
-        const body = document.querySelector('[data-view="sources"] #dl-body')
-        const ops = document.querySelector('[data-view="sources"] .dl-ops')
-        const bar = document.querySelector('[data-view="sources"] .dl-bar')
-        const box = e => e ? { right: Math.round(e.getBoundingClientRect().right), cw: e.clientWidth, sw: e.scrollWidth } : null
-        return { body: box(body), ops: box(ops), bar: box(bar), iw: innerWidth }
+        const body = document.querySelector('#dl-body')
+        const ops = document.querySelector('.dl-ops')
+        const bar = document.querySelector('.dl-bar')
+        const panel = document.querySelector('.dl-panel')
+        const box = e => e ? { right: Math.round(e.getBoundingClientRect().right), cw: e.clientWidth, sw: e.scrollWidth, ch: e.clientHeight, sh: e.scrollHeight, oy: getComputedStyle(e).overflowY } : null
+        return { body: box(body), panel: box(panel), ops: box(ops), bar: box(bar), iw: innerWidth }
       })
-      need(where, r.body && r.body.sw <= r.body.cw + 1, '数据清单横向溢出')
+      need(where, r.body && r.body.sw <= r.body.cw + 1, '仓库横向溢出')
+      if (r.iw <= 900) {
+        /* 手记端取消内层滚动：面板高度随内容，不出现滚到一半的嵌套滚动 */
+        need(where + '-scroll', r.panel && (r.panel.oy === 'visible' || r.panel.sh <= r.panel.ch + 2), '仓库窄屏还在内层滚动：' + JSON.stringify({ oy: r.panel && r.panel.oy, sh: r.panel && r.panel.sh, ch: r.panel && r.panel.ch }))
+        /* 窄屏整页滚动：可以有一屏高的上限，但不能多套嵌套滚动；列表本体不能锁成半屏 */
+        const cut = r.body && r.body.sh > 400 && r.body.ch + 2 < r.body.sh
+        need(where + '-scroll', !cut, '仓库窄屏列表被锁在半屏高：' + JSON.stringify({ oy: r.body && r.body.oy, sh: r.body && r.body.sh, ch: r.body && r.body.ch }))
+      }
       need(where, r.ops && r.ops.right <= r.iw + 1, '送审/归档操作区超出视口')
       need(where, r.bar && r.bar.right <= r.iw + 1, '筛选栏超出视口')
     }
@@ -240,13 +283,19 @@ async function run() {
         const item = document.querySelector('[data-view="queue"] .q-item')
         const title = document.querySelector('[data-view="queue"] .qd-title-row h2')
         const grid = document.querySelector('[data-view="queue"] .qd-pubinfo')
-        const box = e => e ? { x: Math.round(e.getBoundingClientRect().x), right: Math.round(e.getBoundingClientRect().right), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) } : null
-        return { list: box(list), detail: box(detail), item: box(item), title: box(title), grid: box(grid), iw: innerWidth }
+        const items = document.querySelector('[data-view="queue"] .queue-items')
+        const box = e => e ? { x: Math.round(e.getBoundingClientRect().x), right: Math.round(e.getBoundingClientRect().right), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height), ch: e.clientHeight, sh: e.scrollHeight, oy: getComputedStyle(e).overflowY } : null
+        return { list: box(list), items: box(items), detail: box(detail), item: box(item), title: box(title), grid: box(grid), iw: innerWidth }
       })
       need(where, r.list && r.list.right <= r.iw + 1, '队列列表超出视口')
       need(where, r.detail && r.detail.right <= r.iw + 1, '队列详情超出视口')
       if (r.iw <= 900) {
         need(where, r.list && r.detail && r.list.x === r.detail.x && Math.abs(r.list.w - r.detail.w) <= 1, '小屏队列列表/详情不同宽')
+        need(where + '-scroll', !r.items || r.items.oy === 'visible' || r.items.sh <= r.items.ch + 2, '审核窄屏列表还在内层滚动：' + JSON.stringify(r.items && { oy: r.items.oy, sh: r.items.sh, ch: r.items.ch }))
+      }
+      if (r.item) {
+        /* 列表行不能把页面撑到几千像素：行高了要自己滚，标题最多两行 */
+        need(where, r.item.h <= 120, '队列条目高度失控：' + r.item.h)
       }
       if (!empty) {
         need(where, r.item, '队列没有条目')
@@ -260,11 +309,12 @@ async function run() {
         const bar = document.querySelector('[data-view="logs"] .log-bar')
         const buttons = [...document.querySelectorAll('[data-view="logs"] .log-bar button')]
         const panel = document.querySelector('[data-view="logs"] .log-panel')
-        const box = e => e ? { right: Math.round(e.getBoundingClientRect().right), cw: e.clientWidth, sw: e.scrollWidth } : null
+        const box = e => e ? { right: Math.round(e.getBoundingClientRect().right), cw: e.clientWidth, sw: e.scrollWidth, ch: e.clientHeight, sh: e.scrollHeight } : null
         return { bar: box(bar), panel: box(panel), buttons: buttons.map(b => ({ t: b.textContent.trim(), right: Math.round(b.getBoundingClientRect().right), cw: b.clientWidth, sw: b.scrollWidth })), iw: innerWidth }
       })
       need(where, r.bar && r.bar.right <= r.iw + 1, '日志工具条超出视口')
       need(where, r.panel && r.panel.right <= r.iw + 1, '日志面板超出视口')
+      if (r.iw <= 900) need(where + '-scroll', !r.panel || r.panel.sh <= r.panel.ch + 2, '日志窄屏还在内层滚动：' + JSON.stringify(r.panel && { sh: r.panel.sh, ch: r.panel.ch }))
       r.buttons.forEach(b => need(where, b.sw <= b.cw + 1, '日志按钮文字溢出：' + b.t))
     }
 
@@ -441,6 +491,7 @@ async function run() {
         if (view === 'dashboard') await checkDashboard(where)
         if (view === 'sites') await checkSites(where)
         if (view === 'sources') await checkSources(where)
+        if (view === 'sources' && width === 1280) await checkPageScroll(where)
         if (view === 'logs') await checkLogs(where)
         if (view === 'settings') await checkSettings(where)
         if (view === 'changelog') await checkChangelog(where)

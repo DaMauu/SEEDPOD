@@ -200,6 +200,6 @@ onUnmounted(() => {
 :global(.view[data-view="logs"]) { height: calc(100vh - 150px); min-height: 420px; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; }
 @media (max-width: 900px) {
   :global(.view[data-view="logs"]) { height: auto; min-height: 0; overflow: visible; }
-  .log-panel { flex: 0 0 auto; height: 420px; }
+  .log-panel { flex: 0 0 auto; height: auto; max-height: none; overflow: visible; }
 }
 </style>

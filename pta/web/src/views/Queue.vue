@@ -803,8 +803,8 @@ onUnmounted(() => {
 @media (max-width: 900px) {
   .queue-split { flex-direction: column; gap: 10px; height: auto; align-items: stretch; }
   .queue-list, .queue-detail { width: 100%; max-width: none; flex: 0 0 auto; }
-  .queue-list { max-height: 46vh; }
-  .queue-items { overflow-y: auto; }
+  .queue-list { max-height: none; }
+  .queue-items { overflow-y: visible; }
   .qd-head { flex-direction: column; gap: 6px; }
   .qd-id { width: 100%; }
   .qd-meta { margin-top: 4px; gap: 6px 14px; }

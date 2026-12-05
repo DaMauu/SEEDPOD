@@ -586,7 +586,9 @@ onUnmounted(() => {
 .dl-head { height: 34px; }
 .dl-row { min-height: 44px; font-size: 12px; }
 .dl-wrap { height: auto; flex: 0 0 auto; width: 100%; }
-.dl-panel { flex: 0 0 auto; height: auto; max-height: 620px; }
+/* 窄屏整页滚动：面板不锁高度，列表也不再自己滚 */
+.dl-panel { flex: 0 0 auto; height: auto; max-height: none; }
+#dl-body { overflow: visible; }
 
 @media (max-width: 600px) {
 .dl-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
@@ -598,10 +600,8 @@ onUnmounted(() => {
 #dl-export { grid-column: 1 / -1; }
 }
 
-:global(.view[data-view="sources"]) { height: calc(100vh - 150px); display: flex; flex-direction: column; justify-content: center; }
-@media (max-width: 900px) {
-  :global(.view[data-view="sources"]) { height: auto; justify-content: flex-start; }
-}@media (max-width: 600px) {
+/* 仓库页不锁视口高度：锁了之后列表超出部分会把整页撑出滚动区，滚到一半就断 */
+:global(.view[data-view="sources"]) { height: auto; display: flex; flex-direction: column; justify-content: flex-start; }@media (max-width: 600px) {
   .dl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; padding: 10px 12px; }
   .dl-row > span:first-child { flex: 1 1 100%; }
   .dl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex: 1 1 100%; }

@@ -31,8 +31,9 @@
 
 /* no-reload views */
 .view[hidden] { display: none !important; }
+/* 只淡入不改 transform：带 transform 的元素会成为固定容器，超长页面无法滚动 */
 .view.active { animation: viewIn .16s ease-out; }
-@keyframes viewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .view.active { animation: none; } }
 /* dock a touch further right */
 
