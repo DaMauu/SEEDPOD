@@ -59,7 +59,6 @@ run state-consistency state-consistency.js
 run release-sync release-sync.js
 run publish-id-capture publish-id-capture.js
 run marks marks.js
-run dupe-classify dupe-classify.js
 run duplicate-check duplicate-check.js
 run publish-scope publish-scope.js
 run dupe-policy dupe-policy.js

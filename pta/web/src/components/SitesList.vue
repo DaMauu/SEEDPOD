@@ -14,7 +14,7 @@
               <span v-if="s.ready" class="si-ready">
                 <em v-for="r in readyChips(s.ready)" :key="r.short" class="rd" :class="r.state" :title="r.label">{{ r.short }}</em>
               </span>
-              <span class="si-arch-inline"><i class="arch-dot" :class="archCls(s)"></i>{{ archShort(s) }}</span>
+              <b class="si-arch-inline"><i class="arch-dot" :class="archCls(s)"></i>{{ archShort(s) }}</b>
             </span>
           </span>
           <span class="si-mode">{{ modeTxt(s) }}</span>
@@ -89,7 +89,8 @@ function go(n) {
 .site-item.on .si-txt b { color: var(--accent); }
 .si-txt { flex: 1; min-width: 0; }
 .si-txt b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.si-txt span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.si-txt > .si-sub { display: flex; min-width: 0; }
+.si-txt > span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .site-item .site-pick { width: 14px; height: 14px; flex: 0 0 14px; accent-color: var(--accent); cursor: pointer; opacity: .45; transition: opacity .12s; }
 .site-item:hover .site-pick, .site-item .site-pick:checked { opacity: 1; }
 .drawer-body-flush .sites-bar { padding: 16px 20px 0; margin-bottom: 12px; }
@@ -106,7 +107,8 @@ function go(n) {
 .sites-wrap .site-item { padding: 8px 10px; }
 .sites-wrap .site-item + .site-item { margin-top: 1px; }
 .sites-wrap .si-txt b { font-size: 13px; }
-.sites-wrap .si-txt span { font-size: 11px; }
+.sites-wrap .si-txt > span { font-size: 11px; }
+.sites-wrap .si-txt .si-sub { font-size: 10px; }
 .sites-panel { background: #fff; border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
 .st-head, .site-item {
   display: grid; grid-template-columns: 26px minmax(0, 1fr) 104px 72px 92px 116px 40px;
@@ -123,7 +125,7 @@ function go(n) {
 .si-txt { min-width: 0; }
 .si-txt b { display: block; font-size: 12px; font-weight: 600; color: var(--ink);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.si-txt span { display: block; font-size: 10.5px; color: var(--muted-2); }
+.si-txt > span { display: block; font-size: 10.5px; color: var(--muted-2); }
 .si-txt > .si-ready { display: flex; gap: 7px; margin-top: 2px; line-height: 1; }
 .si-ready .rd { display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-size: 9.5px;
   line-height: 1; color: var(--muted-2); white-space: nowrap; }
@@ -138,8 +140,10 @@ function go(n) {
 .arch-dot.gz { background: #0891b2; }
 .arch-dot.oth { background: #64748b; }
 .arch-dot.unk { background: #c9cedb; }
-.si-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
-.si-sub .si-ready { display: flex; gap: 7px; margin-top: 0; line-height: 1; }
+/* 站点名下只有一行：登录/搜索/发布/上传 + 架构，一律不换行 */
+.si-sub { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; margin-top: 2px; min-width: 0; overflow: hidden; }
+.si-sub .si-ready { display: flex; gap: 7px; margin-top: 0; line-height: 1; flex: 0 0 auto; }
+.si-sub > .si-arch-inline { flex: 0 0 auto; font-weight: 400; margin-left: auto; padding-left: 8px; }
 .si-login { font-size: 11.5px; color: var(--muted); }
 .si-login.ok { color: var(--green); }
 .si-login.bad { color: var(--red); }
@@ -184,13 +188,13 @@ function go(n) {
 .sites-rows { flex: 0 0 auto; max-height: none; overflow: visible; }
 }
 
-/* ===== 站点列 + 右侧详情：布满卡片 ===== */
+/* ===== 站点列 + 右侧详情 ===== */
 .sites-work { flex: 1; min-height: 0; display: flex; background: #fff; border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
 .sites-work .sites-list { width: clamp(280px, 30%, 400px); flex: 0 0 clamp(280px, 30%, 400px); min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #fff; }
 .sites-work .st-head { grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 0 16px; height: 34px; }
-.sites-work .site-item { grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 4px 16px; height: auto; min-height: 42px; }
 .sites-work .si-txt b { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.3; }
 .sites-work .si-mode, .sites-work .si-last { display: none; }
+.sites-work .site-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 4px 16px; height: auto; min-height: 42px; }
 .sites-work .sites-rows { flex: 1; min-height: 0; max-height: none; overflow: hidden; }
 .sites-work .sites-pager-wrap { flex: 0 0 auto; padding: 8px 10px 10px; border-top: 1px solid var(--line); background: #fff; }
 .sites-work .sites-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fafbfd; }

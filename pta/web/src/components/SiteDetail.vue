@@ -770,7 +770,8 @@ watch(host, function (h, old) {
 .site-item.on .si-txt b { color: var(--accent); }
 .si-txt { flex: 1; min-width: 0; }
 .si-txt b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.si-txt span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.si-txt > .si-sub { display: flex; min-width: 0; }
+.si-txt > span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .site-detail { flex: 1; min-width: 0; background: #fff; border-radius: 14px; box-shadow: var(--shadow); padding: 24px 26px; overflow-y: auto; }
 .sd-top { display: flex; align-items: center; gap: 14px; }
 .sd-id { min-width: 0; }
@@ -848,7 +849,7 @@ watch(host, function (h, old) {
 .sites-wrap .site-item + .site-item { margin-top: 1px; }
 .sites-wrap .ava { width: 26px; height: 26px; flex: 0 0 26px; font-size: 10px; }
 .sites-wrap .si-txt b { font-size: 13px; }
-.sites-wrap .si-txt span { font-size: 11px; }
+.sites-wrap .si-txt > span { font-size: 11px; }
 .sites-wrap .sd-scroll { overflow-y: auto; }
 .sd-field .pick-row { justify-content: flex-start; }
 .sd-form .set-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 34px; }
@@ -876,7 +877,8 @@ watch(host, function (h, old) {
 .si-txt { min-width: 0; }
 .si-txt b { display: block; font-size: 12px; font-weight: 600; color: var(--ink);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.si-txt span { display: block; font-size: 10.5px; color: var(--muted-2); }
+.si-txt > .si-sub { display: flex; min-width: 0; }
+.si-txt > span { display: block; font-size: 10.5px; color: var(--muted-2); }
 .si-arch .chip { font-size: 10px; }
 .si-login { font-size: 11.5px; color: var(--muted); }
 .si-login.ok { color: var(--green); }

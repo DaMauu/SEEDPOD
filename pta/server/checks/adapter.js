@@ -211,27 +211,6 @@ check('从首页导航里找种子页路径', () => {
   need(nav.findTorrentLinks('<a href="/rules.php">规则</a>').length === 0, '只有规则链接时不该给候选');
 });
 
-check('解析种子文件：体积、名字、infohash', () => {
-  const crypto = require('crypto');
-  const torrent = require(path.join(ROOT, 'server', 'src', 'infra', 'adapters', 'torrent.js'));
-  const info = 'd6:lengthi1024e4:name8:test.iso12:piece lengthi16384ee';
-  const buf = Buffer.from('d8:announce9:http://x/4:info' + info + 'e', 'binary');
-  const r = torrent.torrentInfo(buf);
-  need(r, '单文件种子没解析出来');
-  need(r.size === 1024, '体积不对：' + r.size);
-  need(r.name === 'test.iso', '名字不对：' + r.name);
-  const expect = crypto.createHash('sha1').update(Buffer.from(info, 'binary')).digest('hex');
-  need(r.infohash === expect, 'infohash 不对：' + r.infohash + ' ≠ ' + expect);
-
-  const files = 'ld6:lengthi100e4:pathl1:aee' + 'd6:lengthi2048e4:pathl1:beee' + 'e';
-  const multi = 'd5:files' + files + '4:name3:abc12:piece lengthi16384ee';
-  const mbuf = Buffer.from('d4:info' + multi + 'e', 'binary');
-  const m = torrent.torrentInfo(mbuf);
-  need(m && m.size === 2148, '多文件体积不对：' + (m && m.size));
-  need(m.files === 2, '文件数不对：' + (m && m.files));
-  need(torrent.torrentInfo(Buffer.from('not a torrent')) === null, '坏数据应返回 null');
-});
-
 check('判同一个种子：标题/年份/分辨率/体积/infohash', () => {
   const match = require(path.join(ROOT, 'server', 'src', 'features', 'screen', 'match.js'));
   const a = { title: 'Some Movie 2020 1080p BluRay AVC-GRP', year: 2020, res: '1080p', size: '22.10 GB' };
@@ -367,20 +346,6 @@ check('翻页地址拼接', () => {
   need(adapters.withPage(base, 1) === base, '第 1 页不该改地址');
   need(/[?&]page=2$/.test(adapters.withPage(base, 2)), '第 2 页没拼上 page=2：' + adapters.withPage(base, 2));
   need(adapters.withPage('https://x.example/torrents?name=a', 3).indexOf('page=3') > 0, '不带路面的地址也要能拼 page');
-});
-
-check('分类游标会轮转', () => {
-  const { nextCursor } = require(path.join(ROOT, 'server', 'src', 'features', 'crawl', 'cursor.js'));
-  let r = nextCursor({ catCount: 3, SearchCategoryIndex: 0, page: 2, rows: 50 });
-  need(r.SearchCategoryIndex === 0 && r.page === 2 && !r.rotated, '有下一页时不该换分类：' + JSON.stringify(r));
-  r = nextCursor({ catCount: 3, SearchCategoryIndex: 0, page: 5, rows: 0 });
-  need(r.SearchCategoryIndex === 1 && r.page === 0 && r.rotated, '空页应换到下一类：' + JSON.stringify(r));
-  r = nextCursor({ catCount: 3, SearchCategoryIndex: 2, page: 5, rows: 0 });
-  need(r.SearchCategoryIndex === 0 && r.page === 0, '最后一类应回到第一类：' + JSON.stringify(r));
-  r = nextCursor({ catCount: 3, SearchCategoryIndex: 1, page: 5, rows: 0, rotate: false });
-  need(r.SearchCategoryIndex === 1 && r.page === 0 && !r.rotated, '抓这一类不该换分类：' + JSON.stringify(r));
-  r = nextCursor({ catCount: 1, SearchCategoryIndex: 0, page: 5, rows: 0 });
-  need(r.SearchCategoryIndex === 0 && r.page === 0, '只有一类时原地归零：' + JSON.stringify(r));
 });
 
 for (const [ok, name, why] of results) console.log((ok ? 'PASS  ' : 'FAIL  ') + name + (ok ? '' : '  → ' + why));

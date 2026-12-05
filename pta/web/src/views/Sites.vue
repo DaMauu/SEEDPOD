@@ -541,7 +541,8 @@ function onKey(e) {
 .hidden-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 12px; }
 .hidden-row b { font-weight: 600; }
 .si-txt b { display: block; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.si-txt span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.si-txt > .si-sub { display: flex; min-width: 0; }
+.si-txt > span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .site-item .site-pick { width: 14px; height: 14px; flex: 0 0 14px; accent-color: var(--accent); cursor: pointer; opacity: .45; transition: opacity .12s; }
 .site-item:hover .site-pick, .site-item .site-pick:checked { opacity: 1; }
 .drawer-body-flush .sites-bar { padding: 16px 20px 0; margin-bottom: 12px; }
@@ -558,7 +559,7 @@ function onKey(e) {
 .sites-wrap .site-item { padding: 8px 10px; }
 .sites-wrap .site-item + .site-item { margin-top: 1px; }
 .sites-wrap .si-txt b { font-size: 13px; }
-.sites-wrap .si-txt span { font-size: 11px; }
+.sites-wrap .si-txt > span { font-size: 11px; }
 .sites-panel { background: #fff; border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
 .st-head, .site-item {
   display: grid; grid-template-columns: 26px minmax(0, 1fr) 104px 72px 92px 116px 40px;
@@ -575,7 +576,8 @@ function onKey(e) {
 .si-txt { min-width: 0; }
 .si-txt b { display: block; font-size: 12px; font-weight: 600; color: var(--ink);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.si-txt span { display: block; font-size: 10.5px; color: var(--muted-2); }
+.si-txt > .si-sub { display: flex; min-width: 0; }
+.si-txt > span { display: block; font-size: 10.5px; color: var(--muted-2); }
 .si-arch .chip { font-size: 10px; }
 .si-login { font-size: 11.5px; color: var(--muted); }
 .si-login.ok { color: var(--green); }

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-04T19:30:36.598Z",
+  "at": "2026-12-05T03:45:40.180Z",
   "files": {
     "App.vue": "27ab0e3ac966fa10",
     "components/CrawlCard.vue": "9b855b3cf6814038",
@@ -10,9 +10,9 @@
     "components/RuleControl.vue": "349c888a3153a2a1",
     "components/SchedulerBar.vue": "ea5e921926989002",
     "components/ScreenDedupeCard.vue": "252b64d5b1dcd102",
-    "components/SiteDetail.vue": "e2f799b0a54e83fe",
+    "components/SiteDetail.vue": "0ded50dbd3781cd2",
     "components/SiteMapModal.vue": "f40fcd6586728036",
-    "components/SitesList.vue": "9b9286c282f6004c",
+    "components/SitesList.vue": "5926bb7afd270f07",
     "components/SitesModals.vue": "edb19f29bcccb0ff",
     "components/SitesStats.vue": "c414b8fa9052cfed",
     "components/SitesToolbar.vue": "244c88048a074386",
@@ -39,7 +39,7 @@
     "views/Nodes.vue": "92eff546c133a052",
     "views/Queue.vue": "71d84e6d2552e909",
     "views/Settings.vue": "c1255b0efff8747f",
-    "views/Sites.vue": "42472c9bc5639b73",
+    "views/Sites.vue": "b3f92aa8b255a460",
     "views/Sources.vue": "3e5b88a5d9c880b9"
   }
 }
