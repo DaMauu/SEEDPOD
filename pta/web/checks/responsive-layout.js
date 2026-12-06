@@ -292,6 +292,7 @@ async function run() {
         need(where + '-scroll', r.body && r.body.oy === 'auto', '仓库窄屏列表没有内层滚动：' + JSON.stringify({ oy: r.body && r.body.oy }))
         const srcDoc = await page.evaluate(() => ({ docH: document.documentElement.scrollHeight, innerH: innerHeight }))
         need(where + '-scroll', srcDoc.docH <= srcDoc.innerH + 180, '仓库窄屏整页被列表撑长：' + JSON.stringify(srcDoc))
+        need(where + '-height', r.panel && r.panel.ch >= 300, '仓库窄屏列表框被锁太小：' + JSON.stringify({ ch: r.panel && r.panel.ch }))
       }
       need(where, r.ops && r.ops.right <= r.iw + 1, '送审/归档操作区超出视口')
       need(where, r.bar && r.bar.right <= r.iw + 1, '筛选栏超出视口')
@@ -336,6 +337,10 @@ async function run() {
       if (r.item) {
         /* 列表行不能把页面撑到几千像素：行高了要自己滚，标题最多两行 */
         need(where, r.item.h <= 120, '队列条目高度失控：' + r.item.h)
+      }
+      if (r.iw <= 900 && r.detail && r.detail.h > 0) {
+        /* 详情卡片是看信息的地方：至少大半屏，不能跟列表挤成一绺 */
+        need(where + '-detail', r.detail.h >= 480, '审核窄屏详情卡片被锁太小：' + JSON.stringify(r.detail))
       }
       if (!empty) {
         need(where, r.item, '队列没有条目')

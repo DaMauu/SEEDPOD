@@ -586,9 +586,9 @@ onUnmounted(() => {
 .dl-head { height: 34px; }
 .dl-row { min-height: 44px; font-size: 12px; }
 .dl-wrap { height: auto; flex: 0 0 auto; width: 100%; }
-/* 窄屏也锁在一个屏幕里：词条在列表框里自己滚，筛选栏和分页一直在眼前，整页不被词条撑长 */
-.dl-wrap { height: calc(100vh - 190px); }
-.dl-panel { flex: 1 1 auto; min-height: 0; max-height: none; }
+/* 窄屏列表在框里滚，至少给到近一屏高：筛选栏和分页一直在眼前，词条再多也不撑长整页 */
+.dl-wrap { height: calc(100vh - 190px); min-height: calc(100vh - 190px); display: flex; flex-direction: column; }
+.dl-panel { flex: 1 1 auto; min-height: 340px; max-height: none; }
 
 @media (max-width: 600px) {
 .dl-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }

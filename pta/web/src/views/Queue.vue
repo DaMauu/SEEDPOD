@@ -804,15 +804,17 @@ onUnmounted(() => {
   /* 手机端锁一屏：审核条目在列表框里自己滚，详情在下面独立滚，整页不被条目撑长 */
   :global(.view[data-view="queue"]) { height: calc(100vh - 150px); min-height: 420px; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; }
   .queue-split { flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; align-items: stretch; }
-  .queue-list { width: 100%; max-width: none; flex: 0 0 auto; max-height: 46vh; }
-  .queue-detail { width: 100%; max-width: none; flex: 1 1 0; min-height: 0; }
+  .queue-list { width: 100%; max-width: none; flex: 0 0 auto; max-height: 34vh; }
+  /* 详情卡片别被锁成小条：给它整屏高度，信息完整显示，整页滚到它就行 */
+  .queue-detail { width: 100%; max-width: none; flex: 0 0 auto; min-height: calc(100vh - 260px); }
   .queue-items { overflow-y: auto; }
   .qd-head { flex-direction: column; gap: 6px; }
   .qd-id { width: 100%; }
   .qd-meta { margin-top: 4px; gap: 6px 14px; }
-  .queue-detail { overflow: hidden; }
-  .qd-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  .qd-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+  /* 详情不再自己滚：卡片按内容撑高，整页往上滚看完整 */
+  .queue-detail { overflow: visible; }
+  .qd-body { display: block; }
+  .qd-scroll { flex: none; min-height: 0; overflow: visible; }
 }
 
 @media (max-width: 600px) {

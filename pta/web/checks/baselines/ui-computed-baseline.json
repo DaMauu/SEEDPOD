@@ -820,7 +820,7 @@
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "333.641px",
+      "height": "640px",
       "paddingTop": "14px",
       "paddingBottom": "10px",
       "paddingLeft": "12px",
@@ -833,21 +833,21 @@
       "gridTemplateColumns": "none",
       "flexDirection": "column",
       "gap": "normal",
-      "overflowY": "hidden",
+      "overflowY": "visible",
       "color": "rgb(17, 24, 39)",
       "backgroundColor": "rgb(255, 255, 255)",
       "rect": [
         12,
         441,
         336,
-        334
+        640
       ]
     },
     ".qd-body": {
-      "display": "flex",
+      "display": "block",
       "position": "static",
       "width": "312px",
-      "height": "309.641px",
+      "height": "616px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -867,7 +867,7 @@
         24,
         455,
         312,
-        310
+        616
       ]
     },
     ".qd-actions": {
@@ -892,7 +892,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         24,
-        639,
+        907,
         312,
         126
       ]
@@ -2400,7 +2400,7 @@
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "330.641px",
+      "height": "640px",
       "paddingTop": "14px",
       "paddingBottom": "10px",
       "paddingLeft": "12px",
@@ -2413,21 +2413,21 @@
       "gridTemplateColumns": "none",
       "flexDirection": "column",
       "gap": "normal",
-      "overflowY": "hidden",
+      "overflowY": "visible",
       "color": "rgb(17, 24, 39)",
       "backgroundColor": "rgb(255, 255, 255)",
       "rect": [
         12,
         444,
         366,
-        331
+        640
       ]
     },
     ".qd-body": {
-      "display": "flex",
+      "display": "block",
       "position": "static",
       "width": "342px",
-      "height": "306.641px",
+      "height": "616px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2447,7 +2447,7 @@
         24,
         458,
         342,
-        307
+        616
       ]
     },
     ".qd-actions": {
@@ -2472,7 +2472,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         24,
-        681,
+        910,
         342,
         84
       ]
@@ -3980,7 +3980,7 @@
       "display": "flex",
       "position": "static",
       "width": "744px",
-      "height": "419.641px",
+      "height": "640px",
       "paddingTop": "18px",
       "paddingBottom": "14px",
       "paddingLeft": "20px",
@@ -3993,21 +3993,21 @@
       "gridTemplateColumns": "none",
       "flexDirection": "column",
       "gap": "normal",
-      "overflowY": "hidden",
+      "overflowY": "visible",
       "color": "rgb(17, 24, 39)",
       "backgroundColor": "rgb(255, 255, 255)",
       "rect": [
         12,
         355,
         744,
-        420
+        640
       ]
     },
     ".qd-body": {
-      "display": "flex",
+      "display": "block",
       "position": "static",
       "width": "704px",
-      "height": "387.641px",
+      "height": "608px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -4027,7 +4027,7 @@
         32,
         373,
         704,
-        388
+        608
       ]
     },
     ".qd-actions": {
@@ -4052,7 +4052,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         32,
-        719,
+        807,
         704,
         42
       ]
