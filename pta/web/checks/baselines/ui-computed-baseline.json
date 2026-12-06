@@ -739,7 +739,7 @@
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "822.516px",
+      "height": "554px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -759,7 +759,7 @@
         12,
         221,
         336,
-        823
+        554
       ]
     },
     ".queue-list": {
@@ -820,7 +820,7 @@
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "602.156px",
+      "height": "333.641px",
       "paddingTop": "14px",
       "paddingBottom": "10px",
       "paddingLeft": "12px",
@@ -833,21 +833,21 @@
       "gridTemplateColumns": "none",
       "flexDirection": "column",
       "gap": "normal",
-      "overflowY": "visible",
+      "overflowY": "hidden",
       "color": "rgb(17, 24, 39)",
       "backgroundColor": "rgb(255, 255, 255)",
       "rect": [
         12,
         441,
         336,
-        602
+        334
       ]
     },
     ".qd-body": {
-      "display": "block",
+      "display": "flex",
       "position": "static",
       "width": "312px",
-      "height": "578.156px",
+      "height": "309.641px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -867,7 +867,7 @@
         24,
         455,
         312,
-        578
+        310
       ]
     },
     ".qd-actions": {
@@ -892,7 +892,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         24,
-        907,
+        639,
         312,
         126
       ]
@@ -901,7 +901,7 @@
       "display": "flex",
       "position": "static",
       "width": "360px",
-      "height": "1203.31px",
+      "height": "934.797px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -921,7 +921,7 @@
         0,
         0,
         360,
-        1203
+        935
       ]
     },
     ".dock": {
@@ -984,7 +984,7 @@
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "914.391px",
+      "height": "710px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1004,7 +1004,7 @@
         12,
         89,
         336,
-        914
+        710
       ]
     },
     ".dl-bar": {
@@ -1038,7 +1038,7 @@
       "display": "flex",
       "position": "static",
       "width": "336px",
-      "height": "620px",
+      "height": "415.609px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -1058,7 +1058,7 @@
         12,
         383,
         336,
-        620
+        416
       ]
     },
     ".dl-head": {
@@ -1092,7 +1092,7 @@
       "display": "flex",
       "position": "static",
       "width": "360px",
-      "height": "1163.19px",
+      "height": "934.797px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -1112,7 +1112,7 @@
         0,
         0,
         360,
-        1163
+        935
       ]
     },
     ".dock": {
@@ -2319,7 +2319,7 @@
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "780.516px",
+      "height": "551px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2339,7 +2339,7 @@
         12,
         224,
         366,
-        781
+        551
       ]
     },
     ".queue-list": {
@@ -2400,7 +2400,7 @@
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "560.156px",
+      "height": "330.641px",
       "paddingTop": "14px",
       "paddingBottom": "10px",
       "paddingLeft": "12px",
@@ -2413,21 +2413,21 @@
       "gridTemplateColumns": "none",
       "flexDirection": "column",
       "gap": "normal",
-      "overflowY": "visible",
+      "overflowY": "hidden",
       "color": "rgb(17, 24, 39)",
       "backgroundColor": "rgb(255, 255, 255)",
       "rect": [
         12,
         444,
         366,
-        560
+        331
       ]
     },
     ".qd-body": {
-      "display": "block",
+      "display": "flex",
       "position": "static",
       "width": "342px",
-      "height": "536.156px",
+      "height": "306.641px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2447,7 +2447,7 @@
         24,
         458,
         342,
-        536
+        307
       ]
     },
     ".qd-actions": {
@@ -2472,7 +2472,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         24,
-        910,
+        681,
         342,
         84
       ]
@@ -2481,7 +2481,7 @@
       "display": "flex",
       "position": "static",
       "width": "390px",
-      "height": "1164.31px",
+      "height": "934.797px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -2501,7 +2501,7 @@
         0,
         0,
         390,
-        1164
+        935
       ]
     },
     ".dock": {
@@ -2564,7 +2564,7 @@
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "914.391px",
+      "height": "710px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2584,7 +2584,7 @@
         12,
         89,
         366,
-        914
+        710
       ]
     },
     ".dl-bar": {
@@ -2618,7 +2618,7 @@
       "display": "flex",
       "position": "static",
       "width": "366px",
-      "height": "620px",
+      "height": "415.609px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -2638,7 +2638,7 @@
         12,
         383,
         366,
-        620
+        416
       ]
     },
     ".dl-head": {
@@ -2672,7 +2672,7 @@
       "display": "flex",
       "position": "static",
       "width": "390px",
-      "height": "1163.19px",
+      "height": "934.797px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -2692,7 +2692,7 @@
         0,
         0,
         390,
-        1163
+        935
       ]
     },
     ".dock": {
@@ -3899,7 +3899,7 @@
       "display": "flex",
       "position": "static",
       "width": "744px",
-      "height": "728.125px",
+      "height": "640px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -3919,7 +3919,7 @@
         12,
         135,
         744,
-        728
+        640
       ]
     },
     ".queue-list": {
@@ -3980,7 +3980,7 @@
       "display": "flex",
       "position": "static",
       "width": "744px",
-      "height": "507.766px",
+      "height": "419.641px",
       "paddingTop": "18px",
       "paddingBottom": "14px",
       "paddingLeft": "20px",
@@ -3993,21 +3993,21 @@
       "gridTemplateColumns": "none",
       "flexDirection": "column",
       "gap": "normal",
-      "overflowY": "visible",
+      "overflowY": "hidden",
       "color": "rgb(17, 24, 39)",
       "backgroundColor": "rgb(255, 255, 255)",
       "rect": [
         12,
         355,
         744,
-        508
+        420
       ]
     },
     ".qd-body": {
-      "display": "block",
+      "display": "flex",
       "position": "static",
       "width": "704px",
-      "height": "475.766px",
+      "height": "387.641px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -4027,7 +4027,7 @@
         32,
         373,
         704,
-        476
+        388
       ]
     },
     ".qd-actions": {
@@ -4052,7 +4052,7 @@
       "backgroundColor": "rgba(0, 0, 0, 0)",
       "rect": [
         32,
-        807,
+        719,
         704,
         42
       ]
@@ -4061,7 +4061,7 @@
       "display": "flex",
       "position": "static",
       "width": "768px",
-      "height": "1022.92px",
+      "height": "934.797px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -4081,7 +4081,7 @@
         0,
         0,
         768,
-        1023
+        935
       ]
     },
     ".dock": {
@@ -4144,7 +4144,7 @@
       "display": "flex",
       "position": "static",
       "width": "744px",
-      "height": "712px",
+      "height": "710px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -4164,7 +4164,7 @@
         12,
         89,
         744,
-        712
+        710
       ]
     },
     ".dl-bar": {
@@ -4198,7 +4198,7 @@
       "display": "flex",
       "position": "static",
       "width": "744px",
-      "height": "620px",
+      "height": "618px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -4218,7 +4218,7 @@
         12,
         181,
         744,
-        620
+        618
       ]
     },
     ".dl-head": {
@@ -4252,7 +4252,7 @@
       "display": "flex",
       "position": "static",
       "width": "768px",
-      "height": "960.797px",
+      "height": "934.797px",
       "paddingTop": "0px",
       "paddingBottom": "96px",
       "paddingLeft": "12px",
@@ -4272,7 +4272,7 @@
         0,
         0,
         768,
-        961
+        935
       ]
     },
     ".dock": {
@@ -5724,7 +5724,7 @@
       "display": "flex",
       "position": "static",
       "width": "1166px",
-      "height": "466.562px",
+      "height": "710px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -5744,7 +5744,7 @@
         57,
         74,
         1166,
-        467
+        710
       ]
     },
     ".dl-bar": {
@@ -5778,7 +5778,7 @@
       "display": "flex",
       "position": "static",
       "width": "1166px",
-      "height": "372.562px",
+      "height": "616px",
       "paddingTop": "0px",
       "paddingBottom": "0px",
       "paddingLeft": "0px",
@@ -5798,7 +5798,7 @@
         57,
         168,
         1166,
-        373
+        616
       ]
     },
     ".dl-head": {

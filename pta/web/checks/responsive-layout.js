@@ -288,9 +288,10 @@ async function run() {
       })
       need(where, r.body && r.body.sw <= r.body.cw + 1, '仓库横向溢出')
       if (r.iw <= 900) {
-        /* 窄屏保留内层滚动：列表在面板里自己滚，筛选栏和分页一直留在眼前 */
+        /* 窄屏锁一屏：列表在面板里自己滚，筛选栏和分页一直留在眼前，整页不被词条撑长 */
         need(where + '-scroll', r.body && r.body.oy === 'auto', '仓库窄屏列表没有内层滚动：' + JSON.stringify({ oy: r.body && r.body.oy }))
-        need(where + '-scroll', r.panel && r.panel.ch <= 640, '仓库窄屏面板没有高度上限：' + JSON.stringify({ ch: r.panel && r.panel.ch }))
+        const srcDoc = await page.evaluate(() => ({ docH: document.documentElement.scrollHeight, innerH: innerHeight }))
+        need(where + '-scroll', srcDoc.docH <= srcDoc.innerH + 180, '仓库窄屏整页被列表撑长：' + JSON.stringify(srcDoc))
       }
       need(where, r.ops && r.ops.right <= r.iw + 1, '送审/归档操作区超出视口')
       need(where, r.bar && r.bar.right <= r.iw + 1, '筛选栏超出视口')
@@ -312,6 +313,9 @@ async function run() {
     }
 
     const checkQueue = async (where, empty) => {
+      /* 先量整页高度：多开一条待审就能看出整页有没有被条目撑长 */
+      const docM = await page.evaluate(() => ({ docH: document.documentElement.scrollHeight, innerH: innerHeight }))
+      if (docM.innerH <= 900) need(where + '-scroll', docM.docH <= docM.innerH + 180, '审核窄屏整页被条目撑长：' + JSON.stringify(docM))
       const r = await page.evaluate(() => {
         const list = document.querySelector('[data-view="queue"] .queue-list')
         const detail = document.querySelector('[data-view="queue"] .queue-detail')
@@ -327,7 +331,7 @@ async function run() {
       if (r.iw <= 900) {
         need(where, r.list && r.detail && r.list.x === r.detail.x && Math.abs(r.list.w - r.detail.w) <= 1, '小屏队列列表/详情不同宽')
         need(where + '-scroll', !r.items || r.items.oy === 'auto', '审核窄屏列表没有内层滚动：' + JSON.stringify(r.items && { oy: r.items.oy }))
-        need(where + '-scroll', !r.list || r.list.h <= 420, '审核窄屏列表没有高度上限：' + JSON.stringify(r.list && { h: r.list.h }))
+
       }
       if (r.item) {
         /* 列表行不能把页面撑到几千像素：行高了要自己滚，标题最多两行 */
@@ -546,6 +550,19 @@ async function run() {
           if (width <= 600) await checkTapHeight(where, '[data-view="crawl"] .task-ops .mini')
         }
         if (view === 'queue') {
+          /* 再加 15 条待审：条目一多，整页也不该被撑长（检查完删掉，不能污染队列计数） */
+          if (width <= 900) {
+            await page.evaluate(async () => {
+              for (let i = 0; i < 15; i++) {
+                await fetch('/api/queue', {
+                  method: 'POST', headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({ title: '响应式积压检查 ' + i + ' 2024 2160p UHD Blu-ray', site: 'site-001.example', targetSite: 'site-002.example', status: 'pending', cat: 'movie', res: '2160p', size: '61.8 GB' })
+                })
+              }
+            })
+            await page.reload({ waitUntil: 'domcontentloaded' })
+            await page.waitForTimeout(1500)
+          }
           await clickQueueTab('已通过')
           await checkQueue(where + '-empty', true)
           await clickQueueTab('全部')
@@ -554,6 +571,17 @@ async function run() {
             await clickQueueTab('失败')
             await checkTapHeight(where, '[data-view="queue"] .qf-replay')
             await clickQueueTab('全部')
+          }
+          if (width <= 900) {
+            const left = await page.evaluate(async () => {
+              const j = await (await fetch('/api/queue?status=pending&limit=50')).json()
+              const items = (j && j.data && (j.data.items || j.data.list)) || []
+              for (const it of items.filter(x => /^响应式积压检查/.test(x.title || ''))) {
+                await fetch('/api/queue/' + it.id, { method: 'DELETE' })
+              }
+              return items.filter(x => /^响应式积压检查/.test(x.title || '')).length
+            })
+            need(where, left > 0, '积压检查条目没造出来，整页撑长测不到')
           }
         }
         ok(where, '布局检查完成')

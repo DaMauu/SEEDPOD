@@ -801,16 +801,18 @@ onUnmounted(() => {
 }
 
 @media (max-width: 900px) {
-  .queue-split { flex-direction: column; gap: 10px; height: auto; align-items: stretch; }
-  .queue-list, .queue-detail { width: 100%; max-width: none; flex: 0 0 auto; }
-  .queue-list { max-height: 46vh; }
+  /* 手机端锁一屏：审核条目在列表框里自己滚，详情在下面独立滚，整页不被条目撑长 */
+  :global(.view[data-view="queue"]) { height: calc(100vh - 150px); min-height: 420px; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; }
+  .queue-split { flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; align-items: stretch; }
+  .queue-list { width: 100%; max-width: none; flex: 0 0 auto; max-height: 46vh; }
+  .queue-detail { width: 100%; max-width: none; flex: 1 1 0; min-height: 0; }
   .queue-items { overflow-y: auto; }
   .qd-head { flex-direction: column; gap: 6px; }
   .qd-id { width: 100%; }
   .qd-meta { margin-top: 4px; gap: 6px 14px; }
-  .queue-detail { height: auto; overflow: visible; }
-  .qd-body { display: block; }
-  .qd-scroll { height: auto; overflow: visible; }
+  .queue-detail { overflow: hidden; }
+  .qd-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .qd-scroll { flex: 1; min-height: 0; overflow-y: auto; }
 }
 
 @media (max-width: 600px) {
