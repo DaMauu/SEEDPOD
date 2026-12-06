@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-06T12:13:21.818Z",
+  "at": "2026-12-06T17:30:32.692Z",
   "files": {
     "App.vue": "5c7e7f2217a7018d",
-    "components/CrawlCard.vue": "9b855b3cf6814038",
+    "components/CrawlCard.vue": "5df45958f5232d8d",
     "components/FlowGates.vue": "b02572c481e8d50b",
     "components/PublishCard.vue": "59f6415b85c1f847",
     "components/QueueFailures.vue": "640c6e1382ca357e",
@@ -32,7 +32,7 @@
     "styles/11-dock.css": "4a14965d2370b4b0",
     "styles/index.css": "8f90d9215d33427a",
     "views/Changelog.vue": "7d21f25b5f7cce75",
-    "views/Crawl.css": "a0c237b288e38b0c",
+    "views/Crawl.css": "561fc72ef9514efb",
     "views/Crawl.vue": "6fdf154ebc3924e1",
     "views/Dashboard.vue": "86b8a734524621b4",
     "views/Logs.vue": "5fcd3b2d1717075d",
@@ -40,6 +40,6 @@
     "views/Queue.vue": "62b7af455e69738f",
     "views/Settings.vue": "e25f48ddf702f987",
     "views/Sites.vue": "be3df9c132b3ef56",
-    "views/Sources.vue": "07497eb37fb5c704"
+    "views/Sources.vue": "6d2e289163254c97"
   }
 }

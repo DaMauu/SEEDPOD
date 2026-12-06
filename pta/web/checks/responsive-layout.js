@@ -288,11 +288,21 @@ async function run() {
       })
       need(where, r.body && r.body.sw <= r.body.cw + 1, '仓库横向溢出')
       if (r.iw <= 900) {
-        /* 窄屏锁一屏：列表在面板里自己滚，筛选栏和分页一直留在眼前，整页不被词条撑长 */
+        /* 窄屏：词条在列表框里自己滚，整页能往下滚到分页和页脚，且不被裁 */
         need(where + '-scroll', r.body && r.body.oy === 'auto', '仓库窄屏列表没有内层滚动：' + JSON.stringify({ oy: r.body && r.body.oy }))
-        const srcDoc = await page.evaluate(() => ({ docH: document.documentElement.scrollHeight, innerH: innerHeight }))
-        need(where + '-scroll', srcDoc.docH <= srcDoc.innerH + 180, '仓库窄屏整页被列表撑长：' + JSON.stringify(srcDoc))
         need(where + '-height', r.panel && r.panel.ch >= 300, '仓库窄屏列表框被锁太小：' + JSON.stringify({ ch: r.panel && r.panel.ch }))
+        /* 列表框最底（分页栏）必须能滚进视口 */
+        const reach = await page.evaluate(() => {
+          const foot = document.querySelector('.dl-foot')
+          if (!foot) return null
+          foot.scrollIntoView({ block: 'end' })
+          const v = document.querySelector('[data-view="sources"]')
+          const r = foot.getBoundingClientRect()
+          return { top: Math.round(r.top), bot: Math.round(r.bottom), innerH: innerHeight, viewCH: v.clientHeight, viewSH: v.scrollHeight }
+        })
+        need(where + '-reach', reach && reach.bot <= reach.innerH + 1, '仓库分页栏滚不进视口：' + JSON.stringify(reach))
+        need(where + '-reach', reach && reach.viewSH <= reach.viewCH + 2, '仓库页面内容被裁：' + JSON.stringify(reach))
+        await page.evaluate(() => window.scrollTo(0, 0))
       }
       need(where, r.ops && r.ops.right <= r.iw + 1, '送审/归档操作区超出视口')
       need(where, r.bar && r.bar.right <= r.iw + 1, '筛选栏超出视口')
@@ -437,6 +447,27 @@ async function run() {
       need(where, r.body && r.body.right <= r.iw + 1, '更新日志超出视口')
     }
 
+    const checkCrawlCut = async (where) => {
+      if (await page.evaluate(() => innerWidth) > 900) return
+      /* 窄屏：每张卡自身高度等于内容高度（内容没被 overflow:hidden 裁掉），抓取卡不超 600px */
+      const cards = await page.evaluate(() => [...document.querySelectorAll('[data-view="crawl"] #crawl-panel > *')]
+        .filter(el => el.getBoundingClientRect().height > 0)
+        .map(el => {
+          const t = (el.querySelector('.drawer-title') || el).innerText.slice(0, 8).replace(/\n/g, ' ')
+          return { t, h: Math.round(el.getBoundingClientRect().height), sh: el.scrollHeight }
+        }))
+      const cut = cards.filter(c => c.sh > c.h + 4)
+      need(where + '-cut', cut.length === 0, '流程页卡片内容被裁：' + JSON.stringify(cut))
+      const crawlCard = cards.find(c => /抓取/.test(c.t))
+      need(where + '-grab', crawlCard && crawlCard.h <= 600, '流程页抓取卡手机上太长：' + JSON.stringify(crawlCard))
+      /* 整页能滚到底：页面高度跟内容一致，不被裁 */
+      const pg = await page.evaluate(() => {
+        const v = document.querySelector('[data-view="crawl"]')
+        return { viewCH: v.clientHeight, viewSH: v.scrollHeight }
+      })
+      need(where + '-cut', pg.viewSH <= pg.viewCH + 2, '流程页内容被裁：' + JSON.stringify(pg))
+    }
+
     const checkCrawl = async (where) => {
       const before = await page.evaluate(() => {
         const rows = [...document.querySelectorAll('[data-view="crawl"] .node-row')]
@@ -552,6 +583,7 @@ async function run() {
         if (view === 'changelog') await checkChangelog(where)
         if (view === 'crawl') {
           await checkCrawl(where)
+          await checkCrawlCut(where)
           if (width <= 600) await checkTapHeight(where, '[data-view="crawl"] .task-ops .mini')
         }
         if (view === 'queue') {

@@ -72,8 +72,4 @@ defineEmits(['update:sourceHost', 'show-plan', 'save-fetch', 'toggle-fetch-chip'
 .crawl-plan-url { word-break: break-all; }
 .crawl-plan-warn { margin: 6px 0 0 16px; color: var(--amber); font-size: 11px; }
 .crawl-plan-box em { display: block; margin-top: 6px; font-style: normal; font-size: 10.5px; color: var(--muted-2); }
-@media (max-width: 900px) {
-  .crawl-head-tools { width: 100%; }
-  .crawl-source { width: 100%; max-width: none; }
-}
 </style>

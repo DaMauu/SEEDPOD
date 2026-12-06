@@ -131,3 +131,11 @@
 .drawers .drawer-meta, .drawers :deep(.drawer-meta) { font-size: 11.5px; color: var(--muted); }
 .drawers .drawer-body, .drawers :deep(.drawer-body) { padding: 2px 22px 10px; }
 /* ===== 发布区：三级层级 + 单行左右排布，无内嵌卡片/横线 ===== */
+
+/* 手机：抓取卡 8 组 chip 竖排太长，改成一列标签 + 右侧横滚 chip，整张卡不被撑到上千像素 */
+@media (max-width: 900px) {
+  .crawl-card :deep(.preset-row) { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+  .crawl-card :deep(.preset-row .lbl) { flex: 0 0 62px; margin: 0; padding-top: 0; }
+  .crawl-card :deep(.preset-row .pick-row) { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 6px 0; gap: 6px; margin-left: 0; }
+  .crawl-card :deep(.preset-row .pick-row .cat-chip) { flex: 0 0 auto; white-space: nowrap; }
+}

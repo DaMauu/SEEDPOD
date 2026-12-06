@@ -581,14 +581,16 @@ onUnmounted(() => {
 }
 @media (max-width: 900px) {
 .dl-ops { min-width: 0; max-width: 100%; flex-wrap: wrap; justify-content: flex-start; white-space: normal; }
+/* 词条框最多 60% 屏高，行多就在框里滚，整页不会拉很长 */
+#dl-body { max-height: 60vh; }
 }
 
 .dl-head { height: 34px; }
 .dl-row { min-height: 44px; font-size: 12px; }
 .dl-wrap { height: auto; flex: 0 0 auto; width: 100%; }
-/* 窄屏列表在框里滚，至少给到近一屏高：筛选栏和分页一直在眼前，词条再多也不撑长整页 */
-.dl-wrap { height: calc(100vh - 190px); min-height: calc(100vh - 190px); display: flex; flex-direction: column; }
-.dl-panel { flex: 1 1 auto; min-height: 340px; max-height: none; }
+/* 页面自然撑高，列表在框里滚；窄屏最多 60vh（见下方 900px 断点），整页滚到底能看到分页和页脚 */
+.dl-wrap { height: auto; display: flex; flex-direction: column; }
+.dl-panel { flex: 0 0 auto; min-height: 0; max-height: none; }
 
 @media (max-width: 600px) {
 .dl-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch; }
@@ -600,11 +602,8 @@ onUnmounted(() => {
 #dl-export { grid-column: 1 / -1; }
 }
 
-/* 手机端仓库页固定一屏高，列表内部滚动；桌面保持高度随内容，长列表整页能滚到底 */
-:global(.view[data-view="sources"]) { height: auto; display: flex; flex-direction: column; justify-content: flex-start; }
-@media (max-width: 900px) {
-  :global(.view[data-view="sources"]) { height: calc(100vh - 150px); min-height: 420px; overflow: hidden; }
-}@media (max-width: 600px) {
+/* 仓库页高度随内容，长列表整页能滚到底；不再锁一屏，免得页脚和分页被裁在滚动区外 */
+:global(.view[data-view="sources"]) { height: auto; display: flex; flex-direction: column; justify-content: flex-start; }@media (max-width: 600px) {
   .dl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; padding: 10px 12px; }
   .dl-row > span:first-child { flex: 1 1 100%; }
   .dl-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex: 1 1 100%; }
