@@ -36,14 +36,13 @@ async function waitUp() {
 function seedDb() {
   const db = new DatabaseSync(path.join(DATA, 'seedpod.db'))
   db.exec(`CREATE TABLE IF NOT EXISTS sites (host TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at TEXT);
-    CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, level TEXT, src TEXT, msg TEXT);
-    CREATE TABLE IF NOT EXISTS catalog (id TEXT PRIMARY KEY, site TEXT, site_id TEXT, infohash TEXT, title TEXT, status TEXT, data TEXT NOT NULL, created_at TEXT, updated_at TEXT);`)
+    CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, level TEXT, src TEXT, msg TEXT);`)
   const now = new Date().toISOString()
   const ins = db.prepare('INSERT OR REPLACE INTO sites(host, data, updated_at) VALUES(?, ?, ?)')
   for (let i = 1; i <= 305; i++) {
     const host = 'site-' + String(i).padStart(3, '0') + '.example'
     const title = i === 1 ? '这是一个比较长的站点名称示例' : '测试站点 ' + String(i).padStart(3, '0')
-    ins.run(host, JSON.stringify({ meta: { name: title, nameZh: title, engine: i % 3 === 0 ? 'unit3d' : (i % 3 === 1 ? 'nexusphp' : 'gazelle') }, search: { cats: { movie: ['401'] } }, publish: {}, settings: {} }), now)
+    ins.run(host, JSON.stringify({ url: 'https://' + host + '/index.php', arch: i % 3 === 0 ? 'UNIT3D' : (i % 3 === 1 ? 'NP' : 'GZ'), title, base: true }), now)
   }
   const log = db.prepare('INSERT INTO logs(ts, level, src, msg) VALUES(?, ?, ?, ?)')
   const logs = [
@@ -55,12 +54,6 @@ function seedDb() {
     ['error', '发布', '真发布默认关闭，未发送请求']
   ]
   logs.forEach(function (x, i) { log.run(new Date(Date.now() - i * 60000).toISOString(), x[0], x[1], x[2]) })
-  const cat = db.prepare('INSERT OR REPLACE INTO catalog(id, site, site_id, infohash, title, status, data, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)')
-  for (let i = 1; i <= 30; i++) {
-    const id = 'layout_cat_' + i
-    cat.run(id, 'site-001.example', String(i), '', '仓库行 ' + i + ' 2024 2160p UHD Blu-ray', 'new',
-      JSON.stringify({ id: id, site: 'site-001.example', siteId: String(i), title: '仓库行 ' + i + ' 2024 2160p UHD Blu-ray', status: 'new', version: '2160p', size: '61.8 GB', addedAt: Date.now() - i * 60000 }), now, now)
-  }
   db.close()
 
   fs.writeFileSync(path.join(DATA, 'site-status.json'), JSON.stringify({
@@ -219,100 +212,17 @@ async function run() {
       await page.waitForTimeout(150)
     }
 
-    /* 整页必须真能滚：仓库页列表最长，刷新后从顶部滚到底部必须落到最后一行附近 */
-    const checkPageScroll = async (where) => {
-      await page.evaluate(() => { location.hash = '#sources' })
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await page.waitForTimeout(2000)
-      const r = await page.evaluate(async () => {
-        window.scrollTo(0, 0)
-        await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)))
-        const el = document.querySelector('[data-view="sources"]')
-        const html = document.documentElement
-        const maxTop = Math.max(0, html.scrollHeight - innerHeight)
-        window.scrollTo(0, maxTop)
-        await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)))
-        const lands = Math.round(window.scrollY)
-        const rows = document.querySelectorAll('#dl-body .dl-row').length
-        const foot = document.querySelector('.dl-foot')
-        const footBottom = foot ? Math.round(foot.getBoundingClientRect().bottom) : null
-        window.scrollTo(0, 0)
-        return { tall: el ? el.scrollHeight : 0, maxTop, lands, rows, innerH: innerHeight, htmlH: html.scrollHeight, footBottom }
-      })
-      /* 只有列表够长才要求整页滚：短列表本来就不该把页面撑长 */
-      if (r.rows < 20) return
-      need(where + '-pagescroll', r.maxTop > 0, '仓库长列表没有把页面撑高：' + JSON.stringify(r))
-      if (r.maxTop <= 0) return
-      need(where + '-pagescroll', Math.abs(r.lands - r.maxTop) <= 4, '仓库整页滚不到底部：' + JSON.stringify(r))
-      need(where + '-pagescroll', r.footBottom !== null && r.footBottom <= r.innerH + 4, '仓库滚到底后分页栏还不在视口内：' + JSON.stringify(r))
-    }
-
-    /* 上传字段编辑器只在“识别过上传表单”的站点出现（后端识别要联网，检查不发真实请求），
-       所以直接读构建后的 CSS 文本：删除按钮在桌面上 ≥22px，窄屏触控 ≥36px。 */
-    const checkUploadField = async (where, width) => {
-      const css = await page.evaluate(async () => {
-        const href = [...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.getAttribute('href') || '').find(h => h)
-        if (!href) return ''
-        const r = await fetch(href, { cache: 'no-store' })
-        return r.ok ? r.text() : ''
-      })
-      /* 用出现位置判断规则在哪个媒体块里：先找最近的 @media 起点，再和块尾比较 */
-      const hits = []
-      for (let i = css.indexOf('.upload-del'); i >= 0; i = css.indexOf('.upload-del', i + 1)) {
-        const open = css.indexOf('{', i)
-        const close = css.indexOf('}', open)
-        if (open < 0 || close < 0) continue
-        const body = css.slice(i, close + 1)
-        if (!/^\.upload-del(\[|\s*\{|\s*,)/.test(body)) continue
-        const at = css.lastIndexOf('@media', i)
-        const prevClose = css.lastIndexOf('}', i)
-        const head = at > prevClose ? css.slice(at, css.indexOf('{', at)) : ''
-        const w = /max-width:\s*(\d+)px/.exec(head)
-        hits.push({ media: head.replace(/@media\s*/, '').slice(0, 24), cap: w ? Number(w[1]) : null, body: body })
-      }
-      const narrow = hits.filter(h => h.cap !== null && h.cap >= width)
-      if (width <= 600) {
-        const ws = narrow.map(h => parseFloat((/(?:min-)?width:\s*(\d+(?:\.\d+)?)px/.exec(h.body) || [])[1]) || 0)
-        need(where, ws.length > 0 && Math.max.apply(null, ws) >= 36, '上传字段删除按钮窄屏触控宽度不足：' + JSON.stringify(hits.map(h => h.media + ':' + h.body.slice(0, 40))))
-      }
-    }
-
     const checkSources = async (where) => {
       const r = await page.evaluate(() => {
-        const body = document.querySelector('#dl-body')
-        const ops = document.querySelector('.dl-ops')
-        const bar = document.querySelector('.dl-bar')
-        const panel = document.querySelector('.dl-panel')
-        const box = e => e ? { right: Math.round(e.getBoundingClientRect().right), cw: e.clientWidth, sw: e.scrollWidth, ch: e.clientHeight, sh: e.scrollHeight, oy: getComputedStyle(e).overflowY } : null
-        return { body: box(body), panel: box(panel), ops: box(ops), bar: box(bar), iw: innerWidth }
+        const body = document.querySelector('[data-view="sources"] #dl-body')
+        const ops = document.querySelector('[data-view="sources"] .dl-ops')
+        const bar = document.querySelector('[data-view="sources"] .dl-bar')
+        const box = e => e ? { right: Math.round(e.getBoundingClientRect().right), cw: e.clientWidth, sw: e.scrollWidth } : null
+        return { body: box(body), ops: box(ops), bar: box(bar), iw: innerWidth }
       })
-      need(where, r.body && r.body.sw <= r.body.cw + 1, '仓库横向溢出')
-      if (r.iw <= 900) {
-        /* 窄屏：词条在列表框里自己滚，整页能往下滚到分页和页脚，且不被裁 */
-        need(where + '-scroll', r.body && r.body.oy === 'auto', '仓库窄屏列表没有内层滚动：' + JSON.stringify({ oy: r.body && r.body.oy }))
-        need(where + '-height', r.panel && r.panel.ch >= 300, '仓库窄屏列表框被锁太小：' + JSON.stringify({ ch: r.panel && r.panel.ch }))
-        /* 列表框最底（分页栏）必须能滚进视口 */
-        const reach = await page.evaluate(() => {
-          const foot = document.querySelector('.dl-foot')
-          if (!foot) return null
-          foot.scrollIntoView({ block: 'end' })
-          const v = document.querySelector('[data-view="sources"]')
-          const r = foot.getBoundingClientRect()
-          return { top: Math.round(r.top), bot: Math.round(r.bottom), innerH: innerHeight, viewCH: v.clientHeight, viewSH: v.scrollHeight }
-        })
-        need(where + '-reach', reach && reach.bot <= reach.innerH + 1, '仓库分页栏滚不进视口：' + JSON.stringify(reach))
-        need(where + '-reach', reach && reach.viewSH <= reach.viewCH + 2, '仓库页面内容被裁：' + JSON.stringify(reach))
-        await page.evaluate(() => window.scrollTo(0, 0))
-      }
+      need(where, r.body && r.body.sw <= r.body.cw + 1, '数据清单横向溢出')
       need(where, r.ops && r.ops.right <= r.iw + 1, '送审/归档操作区超出视口')
       need(where, r.bar && r.bar.right <= r.iw + 1, '筛选栏超出视口')
-      if (r.iw <= 600) {
-        const mark = await page.evaluate(() => {
-          const b = [...document.querySelectorAll('#dl-body .mark-btn')].find(x => x.getBoundingClientRect().width > 0)
-          return b ? Math.round(b.getBoundingClientRect().height) : null
-        })
-        need(where + '-tap', mark === null || mark >= 36, '仓库标记按钮触控高度不足：' + mark)
-      }
     }
 
     const clickQueueTab = async (label) => {
@@ -324,33 +234,19 @@ async function run() {
     }
 
     const checkQueue = async (where, empty) => {
-      /* 先量整页高度：多开一条待审就能看出整页有没有被条目撑长 */
-      const docM = await page.evaluate(() => ({ docH: document.documentElement.scrollHeight, innerH: innerHeight }))
-      if (docM.innerH <= 900) need(where + '-scroll', docM.docH <= docM.innerH + 180, '审核窄屏整页被条目撑长：' + JSON.stringify(docM))
       const r = await page.evaluate(() => {
         const list = document.querySelector('[data-view="queue"] .queue-list')
         const detail = document.querySelector('[data-view="queue"] .queue-detail')
         const item = document.querySelector('[data-view="queue"] .q-item')
         const title = document.querySelector('[data-view="queue"] .qd-title-row h2')
         const grid = document.querySelector('[data-view="queue"] .qd-pubinfo')
-        const items = document.querySelector('[data-view="queue"] .queue-items')
-        const box = e => e ? { x: Math.round(e.getBoundingClientRect().x), right: Math.round(e.getBoundingClientRect().right), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height), ch: e.clientHeight, sh: e.scrollHeight, oy: getComputedStyle(e).overflowY } : null
-        return { list: box(list), items: box(items), detail: box(detail), item: box(item), title: box(title), grid: box(grid), iw: innerWidth }
+        const box = e => e ? { x: Math.round(e.getBoundingClientRect().x), right: Math.round(e.getBoundingClientRect().right), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height) } : null
+        return { list: box(list), detail: box(detail), item: box(item), title: box(title), grid: box(grid), iw: innerWidth }
       })
       need(where, r.list && r.list.right <= r.iw + 1, '队列列表超出视口')
       need(where, r.detail && r.detail.right <= r.iw + 1, '队列详情超出视口')
       if (r.iw <= 900) {
         need(where, r.list && r.detail && r.list.x === r.detail.x && Math.abs(r.list.w - r.detail.w) <= 1, '小屏队列列表/详情不同宽')
-        need(where + '-scroll', !r.items || r.items.oy === 'auto', '审核窄屏列表没有内层滚动：' + JSON.stringify(r.items && { oy: r.items.oy }))
-
-      }
-      if (r.item) {
-        /* 列表行不能把页面撑到几千像素：行高了要自己滚，标题最多两行 */
-        need(where, r.item.h <= 120, '队列条目高度失控：' + r.item.h)
-      }
-      if (r.iw <= 900 && r.detail && r.detail.h > 0) {
-        /* 详情卡片是看信息的地方：至少大半屏，不能跟列表挤成一绺 */
-        need(where + '-detail', r.detail.h >= 480, '审核窄屏详情卡片被锁太小：' + JSON.stringify(r.detail))
       }
       if (!empty) {
         need(where, r.item, '队列没有条目')
@@ -359,26 +255,16 @@ async function run() {
       }
     }
 
-    /* 窄屏触控高度：小按钮抬到 36px 才点得准；查不到元素就跳过 */
-    const checkTapHeight = async (where, selector) => {
-      const h = await page.evaluate(sel => {
-        const b = [...document.querySelectorAll(sel)].find(x => x.getBoundingClientRect().width > 0)
-        return b ? Math.round(b.getBoundingClientRect().height) : null
-      }, selector)
-      need(where, h === null || h >= 36, selector + ' 触控高度不足：' + h)
-    }
-
     const checkLogs = async (where) => {
       const r = await page.evaluate(() => {
         const bar = document.querySelector('[data-view="logs"] .log-bar')
         const buttons = [...document.querySelectorAll('[data-view="logs"] .log-bar button')]
         const panel = document.querySelector('[data-view="logs"] .log-panel')
-        const box = e => e ? { right: Math.round(e.getBoundingClientRect().right), cw: e.clientWidth, sw: e.scrollWidth, ch: e.clientHeight, sh: e.scrollHeight } : null
+        const box = e => e ? { right: Math.round(e.getBoundingClientRect().right), cw: e.clientWidth, sw: e.scrollWidth } : null
         return { bar: box(bar), panel: box(panel), buttons: buttons.map(b => ({ t: b.textContent.trim(), right: Math.round(b.getBoundingClientRect().right), cw: b.clientWidth, sw: b.scrollWidth })), iw: innerWidth }
       })
       need(where, r.bar && r.bar.right <= r.iw + 1, '日志工具条超出视口')
       need(where, r.panel && r.panel.right <= r.iw + 1, '日志面板超出视口')
-      if (r.iw <= 900) need(where + '-scroll', !r.panel || r.panel.sh <= r.panel.ch + 2, '日志窄屏还在内层滚动：' + JSON.stringify(r.panel && { sh: r.panel.sh, ch: r.panel.ch }))
       r.buttons.forEach(b => need(where, b.sw <= b.cw + 1, '日志按钮文字溢出：' + b.t))
     }
 
@@ -445,27 +331,6 @@ async function run() {
       })
       need(where, r.body && r.body.sw <= r.body.cw + 1, '更新日志横向溢出')
       need(where, r.body && r.body.right <= r.iw + 1, '更新日志超出视口')
-    }
-
-    const checkCrawlCut = async (where) => {
-      if (await page.evaluate(() => innerWidth) > 900) return
-      /* 窄屏：每张卡自身高度等于内容高度（内容没被 overflow:hidden 裁掉），抓取卡不超 600px */
-      const cards = await page.evaluate(() => [...document.querySelectorAll('[data-view="crawl"] #crawl-panel > *')]
-        .filter(el => el.getBoundingClientRect().height > 0)
-        .map(el => {
-          const t = (el.querySelector('.drawer-title') || el).innerText.slice(0, 8).replace(/\n/g, ' ')
-          return { t, h: Math.round(el.getBoundingClientRect().height), sh: el.scrollHeight }
-        }))
-      const cut = cards.filter(c => c.sh > c.h + 4)
-      need(where + '-cut', cut.length === 0, '流程页卡片内容被裁：' + JSON.stringify(cut))
-      const crawlCard = cards.find(c => /抓取/.test(c.t))
-      need(where + '-grab', crawlCard && crawlCard.h <= 600, '流程页抓取卡手机上太长：' + JSON.stringify(crawlCard))
-      /* 整页能滚到底：页面高度跟内容一致，不被裁 */
-      const pg = await page.evaluate(() => {
-        const v = document.querySelector('[data-view="crawl"]')
-        return { viewCH: v.clientHeight, viewSH: v.scrollHeight }
-      })
-      need(where + '-cut', pg.viewSH <= pg.viewCH + 2, '流程页内容被裁：' + JSON.stringify(pg))
     }
 
     const checkCrawl = async (where) => {
@@ -575,51 +440,16 @@ async function run() {
         await measureBase(view, width)
         if (view === 'dashboard') await checkDashboard(where)
         if (view === 'sites') await checkSites(where)
-        if (view === 'sites' && (width === 390 || width === 1280)) await checkUploadField('sites@' + width + '-upload', width)
         if (view === 'sources') await checkSources(where)
-        if (view === 'sources' && width === 1280) await checkPageScroll(where)
         if (view === 'logs') await checkLogs(where)
         if (view === 'settings') await checkSettings(where)
         if (view === 'changelog') await checkChangelog(where)
-        if (view === 'crawl') {
-          await checkCrawl(where)
-          await checkCrawlCut(where)
-          if (width <= 600) await checkTapHeight(where, '[data-view="crawl"] .task-ops .mini')
-        }
+        if (view === 'crawl') await checkCrawl(where)
         if (view === 'queue') {
-          /* 再加 15 条待审：条目一多，整页也不该被撑长（检查完删掉，不能污染队列计数） */
-          if (width <= 900) {
-            await page.evaluate(async () => {
-              for (let i = 0; i < 15; i++) {
-                await fetch('/api/queue', {
-                  method: 'POST', headers: { 'content-type': 'application/json' },
-                  body: JSON.stringify({ title: '响应式积压检查 ' + i + ' 2024 2160p UHD Blu-ray', site: 'site-001.example', targetSite: 'site-002.example', status: 'pending', cat: 'movie', res: '2160p', size: '61.8 GB' })
-                })
-              }
-            })
-            await page.reload({ waitUntil: 'domcontentloaded' })
-            await page.waitForTimeout(1500)
-          }
           await clickQueueTab('已通过')
           await checkQueue(where + '-empty', true)
           await clickQueueTab('全部')
           await checkQueue(where + '-full', false)
-          if (width <= 600) {
-            await clickQueueTab('失败')
-            await checkTapHeight(where, '[data-view="queue"] .qf-replay')
-            await clickQueueTab('全部')
-          }
-          if (width <= 900) {
-            const left = await page.evaluate(async () => {
-              const j = await (await fetch('/api/queue?status=pending&limit=50')).json()
-              const items = (j && j.data && (j.data.items || j.data.list)) || []
-              for (const it of items.filter(x => /^响应式积压检查/.test(x.title || ''))) {
-                await fetch('/api/queue/' + it.id, { method: 'DELETE' })
-              }
-              return items.filter(x => /^响应式积压检查/.test(x.title || '')).length
-            })
-            need(where, left > 0, '积压检查条目没造出来，整页撑长测不到')
-          }
         }
         ok(where, '布局检查完成')
       }

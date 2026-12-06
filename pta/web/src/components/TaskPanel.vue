@@ -145,6 +145,5 @@ onBeforeUnmount(function () { if (timer) clearInterval(timer) })
   .task-row { grid-template-columns: 40px 70px minmax(0, 1fr); }
   .task-ops { grid-column: 1 / -1; justify-content: flex-start; }
   .task-err { grid-column: 1 / -1; max-width: none; }
-  .task-ops .mini { min-height: 36px; height: auto; padding: 0 12px; font-size: 12px; }
 }
 </style>

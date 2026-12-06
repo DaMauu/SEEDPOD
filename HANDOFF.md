@@ -1,16 +1,16 @@
 # HANDOFF · SEEDPOD 面板
 
-最后更新：2026-12-05 18:40（当前 v0.7.889；新窗口先读「当前交接」）
+最后更新：2026-12-06（当前 v0.7.882 回退版；新窗口先读「当前交接」）
 
 ## 当前交接（先读这一段）
 
 ### 现在的状态
 
-- 版本：`0.7.889`，全线整理第四批（整页滚动修复 + 手机端取消内层滚动）。
+- 版本：`0.7.882`（回退版），代码整体退回 `3434a9f7`，撤销 0.7.884～0.7.894 的前端改动；后端数据与接口未动。
 - 项目主线：`pta/docs/PRODUCT-NORTH-STAR.md`；角色分工：`pta/docs/AGENT-ROSTER.md`；任务结构：`pta/docs/AUTO-PUBLISH-TASKS.md`。
 - 线上：`0.7.851`；catalog 100 条，queue 1 条重复候选待复验，tasks 有历史记录待清理。
 - 主循环演练（2026-12-02）：来源站抓 1 页 100 条 → 目标版本全部时入库 5 条 → 初筛 2 条 → 目标测试站查重 2 条（1 次请求，均保留）→ 终审 2 条 ready → 预览字段正常 → 注入演练“会通过 qB 加种”，未真发布。BDInfo 临时关闭后已恢复；测试词条已清空。
-- 检查：`pta/server/checks/run.sh` 全绿（0.7.889）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
+- 检查：`pta/server/checks/run.sh` 全绿（0.7.885）；`setting.env` 已恢复 Telegram 两项，通知状态为 file。
 - 密码：线上 `setting.env` 已出现 `PANEL_PASS` 明文，`PANEL_PASS_HASH` 已删除；旧哈希自动转换生效。
 - 账号迁移：`data/setting.env` 已生成（0600），`secrets.env` 已并入删除；面板账号和通知 token 来源均为 file。
 - 验证：临时会话请求 `/api/notify` 返回 200、`no-store`、token 存在；`/api/account` 返回 source=file、file=setting.env；临时会话已删除。
@@ -3314,12 +3314,6 @@ node pta/scripts/audit-quality.js --project pta --fail
 
 ## 现在是什么状态
 
-- 版本 0.7.894（2026-12-06）· v0.7.894：撤掉仓库页锁一屏裁切（分页/页脚能滚到）；流程页抓取卡手机端 chip 横滑，整卡 556px；检查断言分页可达、卡片不被裁。
-- 版本 0.7.893（2026-12-06）· v0.7.893：审核详情卡片手机端至少整屏高、按内容撑开；仓库列表框至少 340px；检查断言详情 ≥480px、列表 ≥300px。
-- 版本 0.7.892（2026-12-06）· v0.7.892：审核、仓库手机端锁一屏，词条在列表框内滚，整页不被撑长；检查断言整页高度不再随条数增长。
-- 版本 0.7.891（2026-12-06）· v0.7.891：按用户要求把审核、仓库手机端恢复成固定高度内层滚动（0.7.889 改成整页长条被否），容器问题仍用 0.7.889 的写法。
-- 版本 0.7.890（2026-12-05）：手机端（≤600px）仓库标记、失败重排、任务面板、上传字段删除四处按钮抬到 36px；responsive-layout 加触控高度与上传删除按钮 CSS 断言；站点页种子改成 `meta` + `search` 结构。
-- 上传字段编辑器只有「识别过上传表单」的站点才渲染，而后端识别要联网，所以这条检查读构建 CSS 而不是点真实站点。
 - 前端：`pta/web-src` 是 Vite + Vue 3 SFC，七个页面（dashboard/sites/crawl/queue/sources/logs/settings）+ 登录页；构建产物在 `pta/web/dist`。
 - 后端：`pta/server/app-fastify.js`（Fastify + SQLite），数据目录由 `PTA_DATA` / `DEPLOY_DIR` 指定，systemd 服务 `seedpod` 监听 8080。
 - 运行时站点数据是四个 JSON：`data/sites.json`（定义 + settings）、`data/site-urls.json`（Base64 网址）、`data/presets.json`（全局类型/站点字段模板）、`data/cookies.json`（AES-GCM 密文）；SQLite 只存词条、队列、日志、配置等。

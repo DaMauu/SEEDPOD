@@ -213,7 +213,6 @@ window.__ptaLoadOverview = function () {
     .then(function (j) { if (j && j.ok) window.__ptaOverview = j.data; }).catch(function (e) { reportError('App.overview', e) })
 }
 let timer = null
-let authTimer = null
 function onUnauthorized() {
   if (!authed.value) return
   setAuthed(false)
@@ -226,12 +225,11 @@ onMounted(function () {
   applyHash()
   probeAuth()
   timer = setInterval(loadStats, 30000)
-  authTimer = setInterval(probeAuth, 60000)
+  setInterval(probeAuth, 60000)
 })
 onUnmounted(function () {
   window.removeEventListener('hashchange', applyHash)
   window.removeEventListener('pta-unauthorized', onUnauthorized)
   if (timer) clearInterval(timer)
-  if (authTimer) clearInterval(authTimer)
 })
 </script>

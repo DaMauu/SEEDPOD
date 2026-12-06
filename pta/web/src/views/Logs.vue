@@ -74,7 +74,6 @@ async function loadLogs() {
       rows.value = (j.data || []).map(x => ({ id: x.id, t: localTime(x.ts) || x.t, lvl: x.lvl, tag: x.tag, msg: x.msg }))
       lastId.value = rows.value.length ? rows.value[rows.value.length - 1].id : 0
       loaded = true
-      if (timer) { clearInterval(timer); timer = null }
       scrollDown()
       connect()
     }
@@ -156,12 +155,16 @@ onUnmounted(() => {
 .log-bar .spacer { flex: 1; }
 .log-bar .btn { flex: 0 0 auto; white-space: nowrap; }
 .log-panel { flex: 1; min-height: 0; overflow-y: auto; background: #fff; border-radius: 14px; box-shadow: var(--shadow); padding: 8px 20px; }
+.log-row { display: grid; grid-template-columns: 76px 56px 110px minmax(0,1fr); gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.log-row:last-child { border-bottom: 0; }
 .log-ts { color: var(--muted-2); font-family: var(--mono, ui-monospace, monospace); font-size: 11px; }
 .log-tag { font-size: 10px; letter-spacing: .4px; color: var(--muted); }
 .log-row.warn .log-tag { color: var(--amber); }
 .log-row.error .log-tag { color: var(--red); }
 .log-src { color: var(--muted); font-size: 11.5px; }
+.log-msg { color: var(--ink); }
 .log-row.error .log-msg { color: var(--red); }
+.log-panel { padding: 4px 18px; }
 .log-panel { padding-right: 24px; }
 .log-panel {
   background: #0b100e; border: 1px solid #16241b; border-radius: 14px;
@@ -200,6 +203,5 @@ onUnmounted(() => {
 :global(.view[data-view="logs"]) { height: calc(100vh - 150px); min-height: 420px; display: flex; flex-direction: column; justify-content: flex-start; overflow: hidden; }
 @media (max-width: 900px) {
   :global(.view[data-view="logs"]) { height: auto; min-height: 0; overflow: visible; }
-  .log-panel { flex: 0 0 auto; height: auto; max-height: none; overflow: visible; }
-}
-</style>
+  .log-panel { flex: 0 0 auto; height: 420px; }
+}</style>

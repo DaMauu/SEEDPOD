@@ -127,6 +127,5 @@ onMounted(load)
 @media (max-width: 600px) {
   .qf-next { display: none; }
   .qf-row { gap: 6px; padding: 6px; }
-  .qf-replay { min-height: 36px; height: auto; padding: 0 10px; font-size: 11px; line-height: 34px; }
 }
 </style>

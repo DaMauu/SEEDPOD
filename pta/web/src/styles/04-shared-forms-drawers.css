@@ -35,8 +35,7 @@
 /* 全局隐藏滚动条（仍可滚动） */
 * { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
 *::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }
-/* html 不要写 height: 100%：height 会让根元素吞掉超出的内容，长页面无法滚动 */
-html, body { min-height: 100%; overflow-x: hidden; }
+html, body { height: 100%; overflow-x: hidden; }
 .drawer-body-flush { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
 /* 站点独立页 */
 .drawer:not(.open) .drawer-desc { display: block; }
